@@ -459,6 +459,7 @@
             .animate-fade-in { animation: none; }
         }
     </style>
+    @stack('styles')
 </head>
 
 <body class="min-h-screen bg-surface-dim">
@@ -548,6 +549,47 @@
                         {{ $unreadMessagesCount }}
                     </span>
                     @endif
+                </a>
+
+                <!-- DSS Section (SPK TOPSIS Mitra Asuransi) -->
+                <div class="mt-6 mb-2 px-3">
+                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">DSS Asuransi (TOPSIS)</div>
+                </div>
+
+                <a href="{{ route('dss.dashboard') }}"
+                    class="sidebar-link {{ request()->routeIs('dss.dashboard') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">analytics</span>
+                    <span class="font-medium text-sm">Dashboard DSS</span>
+                </a>
+
+                <a href="{{ route('dss.topsis') }}"
+                    class="sidebar-link {{ request()->routeIs('dss.topsis') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">calculate</span>
+                    <span class="font-medium text-sm">Matriks TOPSIS</span>
+                </a>
+
+                <a href="{{ route('dss.simulation') }}"
+                    class="sidebar-link {{ request()->routeIs('dss.simulation') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">tune</span>
+                    <span class="font-medium text-sm">Simulasi Bobot</span>
+                </a>
+
+                <a href="{{ route('dss.criteria.index') }}"
+                    class="sidebar-link {{ request()->routeIs('dss.criteria.*') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">rule</span>
+                    <span class="font-medium text-sm">Kriteria &amp; Bobot</span>
+                </a>
+
+                <a href="{{ route('dss.alternatives.index') }}"
+                    class="sidebar-link {{ request()->routeIs('dss.alternatives.*') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">verified_user</span>
+                    <span class="font-medium text-sm">Mitra Asuransi</span>
+                </a>
+
+                <a href="{{ route('dss.reports.index') }}"
+                    class="sidebar-link {{ request()->routeIs('dss.reports.*') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">assignment</span>
+                    <span class="font-medium text-sm">Laporan &amp; Snapshot</span>
                 </a>
             </nav>
 
@@ -751,6 +793,7 @@
             }
         });
     </script>
+    @stack('scripts')
 </body>
 
 </html>

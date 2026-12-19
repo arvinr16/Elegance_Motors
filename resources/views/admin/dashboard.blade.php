@@ -104,6 +104,17 @@
                     </div>
                     <span class="material-symbols-outlined text-outline shrink-0">arrow_forward</span>
                 </a>
+
+                <a href="{{ route('dss.dashboard') }}" class="flex items-center gap-3 p-3 rounded-lg bg-metallic-start/10 border border-metallic-start/25 hover:bg-metallic-start/15 transition-colors group">
+                    <div class="w-10 h-10 rounded-lg bg-metallic-start/15 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-metallic-start text-[20px]">analytics</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-bold text-primary truncate">SPK Mitra Asuransi (TOPSIS)</div>
+                        <div class="text-xs text-on-surface-var truncate">Kelola rekomendasi &amp; mitra resmi</div>
+                    </div>
+                    <span class="material-symbols-outlined text-metallic-start shrink-0">arrow_forward</span>
+                </a>
             </div>
         </div>
     </div>

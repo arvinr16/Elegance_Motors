@@ -3,21 +3,21 @@
 
 @section('content')
 <main class="relative z-10 pt-20 sm:pt-24">
-    <!-- Hero Gallery Carousel -->
-    <section class="px-5 sm:px-8 lg:px-margin-desktop py-8 md:py-12 max-w-container-max mx-auto">
-        <div class="mb-5">
+    <!-- Hero Gallery & Product Description -->
+    <section class="px-5 sm:px-8 lg:px-margin-desktop pt-6 sm:pt-8 pb-10 md:pb-16 max-w-container-max mx-auto">
+        <div class="mb-4 sm:mb-5">
             <a href="{{ route('cars.index') }}" class="inline-flex items-center gap-2 font-label-sm text-xs text-outline hover:text-primary transition-colors uppercase tracking-wider">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
                 Kembali ke Inventory
             </a>
         </div>
 
-        <div class="flex flex-col lg:flex-row gap-8 lg:gap-gutter">
-            <!-- Gallery Carousel -->
+        <div class="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-gutter">
+            <!-- Left Column: Gallery Carousel + Close Product Description -->
             <div class="lg:w-2/3">
                 @if($car->images->count() > 0)
                 <!-- Main Image Display -->
-                <div id="carGalleryStage" class="relative group rounded-xl overflow-hidden glass-card aspect-video mb-3.5 sm:mb-4 select-none touch-pan-y"
+                <div id="carGalleryStage" class="relative group rounded-xl overflow-hidden glass-card aspect-video select-none touch-pan-y"
                     data-total="{{ $car->images->count() }}">
                     @foreach($car->images as $index => $img)
                     <img id="gallery-img-{{ $index }}"
@@ -42,6 +42,9 @@
                     <!-- Badges -->
                     <div class="absolute bottom-3 left-3 sm:bottom-5 sm:left-5 flex flex-wrap gap-2 z-10">
                         <span class="bg-surface-container-highest/85 backdrop-blur px-2.5 sm:px-3 py-1 rounded-lg font-label-sm text-[11px] sm:text-label-sm text-primary uppercase">{{ $car->brand->name }}</span>
+                        @if($car->carType)
+                        <span class="bg-black/70 backdrop-blur px-2.5 sm:px-3 py-1 rounded-lg font-label-sm text-[11px] sm:text-label-sm text-white uppercase">{{ $car->carType->name }}</span>
+                        @endif
                         <span class="{{ $car->status === 'available' ? 'bg-metallic-start' : 'bg-surface-container-highest' }} px-2.5 sm:px-3 py-1 rounded-lg font-label-sm text-[11px] sm:text-label-sm text-white uppercase">
                             {{ $car->status_label }}
                         </span>
@@ -57,7 +60,7 @@
 
                 <!-- Thumbnail Strip -->
                 @if($car->images->count() > 1)
-                <div class="flex gap-2.5 sm:gap-3 overflow-x-auto pb-2 no-scrollbar">
+                <div class="flex gap-2.5 sm:gap-3 overflow-x-auto pt-3 pb-1 no-scrollbar">
                     @foreach($car->images as $index => $img)
                     <button type="button" data-slide-index="{{ $index }}"
                         id="thumb-{{ $index }}"
@@ -70,14 +73,38 @@
                 @endif
                 @else
                 <!-- Fallback jika tidak ada galeri -->
-                <div class="relative group rounded-xl overflow-hidden glass-card aspect-video mb-4">
+                <div class="relative group rounded-xl overflow-hidden glass-card aspect-video">
                     <img src="{{ $car->primary_image_url }}" alt="{{ $car->name }}" class="w-full h-full object-cover">
                 </div>
                 @endif
+
+                <!-- Product Description (Placed Directly Close Underneath Unit Photos) -->
+                <div class="glass-card p-5 sm:p-7 rounded-xl mt-4 sm:mt-5" data-reveal>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-outline-variant/30">
+                        <div>
+                            <span class="font-label-sm text-[11px] text-metallic-start uppercase tracking-widest block">Deskripsi Unit</span>
+                            <h2 class="font-headline-md text-xl sm:text-2xl font-bold text-primary mt-0.5">Tentang Mobil Ini</h2>
+                        </div>
+                        @if($car->fuel_type || $car->seats || $car->engine_capacity)
+                        <div class="flex flex-wrap gap-1.5">
+                            @if($car->engine_capacity)
+                            <span class="font-label-sm text-[11px] px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface-variant">{{ $car->engine_capacity }}</span>
+                            @endif
+                            @if($car->fuel_type)
+                            <span class="font-label-sm text-[11px] px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface-variant">{{ $car->fuel_type }}</span>
+                            @endif
+                            @if($car->seats)
+                            <span class="font-label-sm text-[11px] px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface-variant">{{ $car->seats }} Kursi</span>
+                            @endif
+                        </div>
+                        @endif
+                    </div>
+                    <p class="text-on-surface-variant font-body-lg text-sm sm:text-base leading-relaxed whitespace-pre-line">{{ $car->description }}</p>
+                </div>
             </div>
 
-            <!-- Specs & Action -->
-            <div class="lg:w-1/3 flex flex-col gap-6">
+            <!-- Right Column: Specs & Action (Sticky on Desktop) -->
+            <div class="lg:w-1/3 lg:sticky lg:top-24 flex flex-col gap-6">
                 <div class="glass-card p-5 sm:p-7 lg:p-8 rounded-xl border-l-4 border-l-metallic-start tilt-card">
                     <h1 class="font-headline-md text-2xl sm:text-headline-md font-bold text-primary mb-1.5">{{ $car->name }}</h1>
                     <p class="font-body-lg text-sm sm:text-body-lg text-on-surface-variant mb-6">{{ $car->brand->name }} &middot; {{ $car->year }}</p>
@@ -118,13 +145,7 @@
         </div>
     </section>
 
-    <!-- Description -->
-    <section class="px-5 sm:px-8 lg:px-margin-desktop py-14 md:py-24 lg:py-section-gap max-w-container-max mx-auto" data-reveal>
-        <h2 class="font-headline-xl text-3xl sm:text-4xl lg:text-headline-xl font-bold text-primary text-center mb-8 sm:mb-12 lg:mb-16 text-glow">Tentang Mobil Ini</h2>
-        <div class="glass-card p-6 sm:p-8 lg:p-10 rounded-2xl tilt-card max-w-4xl mx-auto">
-            <p class="text-on-surface-variant font-body-lg text-base sm:text-body-lg leading-relaxed whitespace-pre-line">{{ $car->description }}</p>
-        </div>
-    </section>
+    @include('components.official-insurance-partners', ['officialPartners' => $officialPartners ?? []])
 
     <!-- Inquiry CTA -->
     <section class="bg-surface-container-low/90 py-16 md:py-24 lg:py-section-gap border-y border-outline-variant/20" data-reveal>

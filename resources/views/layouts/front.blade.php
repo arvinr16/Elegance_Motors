@@ -243,8 +243,8 @@
     /* Subtle GPU Scroll Reveal */
     [data-reveal] {
       opacity: 0;
-      transform: translate3d(0, 20px, 0);
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 14px, 0);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
 
@@ -336,7 +336,13 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
     ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 99px; }
+
+    @media print {
+      #main-nav, footer, .mouse-glow, .bg-grid-animate, .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+    }
   </style>
+  @stack('styles')
 
   <!-- Tailwind Runtime Config (Token-driven for synced White & Dark mode) -->
   <script id="tailwind-config">
@@ -600,6 +606,7 @@
       });
     })();
   </script>
+  @stack('scripts')
 </body>
 
 </html>

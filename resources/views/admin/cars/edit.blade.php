@@ -17,13 +17,24 @@
     <div class="admin-card p-5 sm:p-6">
         <h3 class="text-primary font-bold mb-4">Informasi Dasar</h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
             <div>
                 <label class="admin-label">Merek (Brand) <span class="text-metallic-start">*</span></label>
                 <select name="brand_id" class="admin-input" required>
                     @foreach($brands as $brand)
                     <option value="{{ $brand->id }}" {{ old('brand_id', $car->brand_id) == $brand->id ? 'selected' : '' }}>
                         {{ $brand->name }}
+                    </option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="admin-label">Kategori Sistem Pakar (ES)</label>
+                <select name="car_type_id" class="admin-input">
+                    <option value="">-- Pilih Tipe Mobil --</option>
+                    @foreach($carTypes ?? [] as $type)
+                    <option value="{{ $type->id }}" {{ old('car_type_id', $car->car_type_id) == $type->id ? 'selected' : '' }}>
+                        {{ $type->code }} — {{ $type->name }}
                     </option>
                     @endforeach
                 </select>
@@ -52,7 +63,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 mt-4 sm:mt-5">
             <div>
                 <label class="admin-label">Transmisi</label>
                 <select name="transmission" class="admin-input">
@@ -62,8 +73,32 @@
                 </select>
             </div>
             <div>
+                <label class="admin-label">Bahan Bakar</label>
+                <select name="fuel_type" class="admin-input">
+                    <option value="">-- Pilih --</option>
+                    @foreach(['Bensin', 'Diesel', 'Hybrid', 'Listrik (EV)'] as $fuel)
+                    <option value="{{ $fuel }}" {{ old('fuel_type', $car->fuel_type) == $fuel ? 'selected' : '' }}>{{ $fuel }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="admin-label">Kapasitas Kursi</label>
+                <input type="number" name="seats" value="{{ old('seats', $car->seats) }}" min="2" max="16" class="admin-input">
+            </div>
+            <div>
                 <label class="admin-label">Kilometer</label>
                 <input type="number" name="mileage" value="{{ old('mileage', $car->mileage) }}" min="0" class="admin-input">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
+            <div>
+                <label class="admin-label">Kapasitas Mesin (Opsional)</label>
+                <input type="text" name="engine_capacity" value="{{ old('engine_capacity', $car->engine_capacity) }}" placeholder="Contoh: 2.5L Hybrid" class="admin-input">
+            </div>
+            <div>
+                <label class="admin-label">Ringkasan Spesifikasi ES (Opsional)</label>
+                <input type="text" name="short_specs" value="{{ old('short_specs', $car->short_specs) }}" placeholder="Contoh: 2.5L Hybrid • Captain Seat • 7 Kursi" class="admin-input">
             </div>
         </div>
 

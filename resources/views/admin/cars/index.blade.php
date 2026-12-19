@@ -23,6 +23,7 @@
                     <th>Foto</th>
                     <th>Nama Mobil</th>
                     <th>Brand</th>
+                    <th>Kategori ES</th>
                     <th>Tahun</th>
                     <th>Harga</th>
                     <th>Status</th>
@@ -38,6 +39,15 @@
                     <td class="font-medium text-primary">{{ $car->name }}</td>
                     <td>
                         <span class="font-mono text-xs text-on-surface-var">{{ $car->brand->name }}</span>
+                    </td>
+                    <td>
+                        @if($car->carType)
+                        <span class="inline-flex items-center gap-1 font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-metallic-start/10 text-metallic-start border border-metallic-start/20 whitespace-nowrap">
+                            {{ $car->carType->code }} • {{ $car->carType->name }}
+                        </span>
+                        @else
+                        <span class="font-mono text-xs text-outline">—</span>
+                        @endif
                     </td>
                     <td><span class="font-mono text-xs">{{ $car->year }}</span></td>
                     <td class="whitespace-nowrap"><span class="font-mono text-xs">{{ $car->price_formatted }}</span></td>
@@ -62,7 +72,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="text-center py-10 text-outline text-sm">
+                    <td colspan="8" class="text-center py-10 text-outline text-sm">
                         Belum ada data mobil. Klik "Tambah Mobil" untuk menambahkan.
                     </td>
                 </tr>

@@ -20,8 +20,9 @@
                 <a href="{{ route('cars.index') }}" class="metallic-cta px-8 sm:px-10 py-4 rounded-lg font-label-sm text-label-sm uppercase tracking-widest text-white font-bold text-center">
                     Explore Collection
                 </a>
-                <a href="{{ route('contact.index') }}" class="px-8 sm:px-10 py-4 rounded-lg border border-outline-variant hover:bg-surface-container-high hover:border-outline transition-colors font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold text-center">
-                    Virtual Showroom
+                <a href="{{ route('es.landing') }}" class="px-8 sm:px-10 py-4 rounded-lg border border-outline-variant hover:bg-surface-container-high hover:border-metallic-start/50 transition-colors font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold text-center inline-flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px] text-metallic-start">psychology</span>
+                    <span>Konsultasi Sistem Pakar</span>
                 </a>
             </div>
         </div>
@@ -96,6 +97,35 @@
     @endif
 </section>
 
+<!-- AI Expert System Banner -->
+<section class="relative z-10 pb-16 md:pb-24 px-5 sm:px-8 lg:px-margin-desktop max-w-container-max mx-auto" data-reveal>
+    <div class="tilt-card glass-card rounded-2xl p-6 sm:p-10 lg:p-12 border border-metallic-start/30 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-metallic-start/15 rounded-full blur-[90px] pointer-events-none"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+            <div class="max-w-2xl">
+                <span class="font-label-sm text-xs text-metallic-start uppercase tracking-[0.2em] block mb-2">
+                    Intelligent Car Advisor &bull; Personal Concierge
+                </span>
+                <h2 class="font-headline-xl text-2xl sm:text-3xl lg:text-4xl font-bold text-primary mb-3">
+                    Bingung Memilih Tipe Mobil yang Paling Pas?
+                </h2>
+                <p class="text-sm sm:text-body-md text-on-surface-variant leading-relaxed">
+                    Gunakan layanan <strong class="text-primary">Sistem Pakar Elegance Motors</strong>. Hanya dalam 5 langkah singkat, sistem menganalisis anggaran, kapasitas penumpang, dan tujuan perjalanan Anda lalu merekomendasikan unit showroom yang siap test drive.
+                </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+                <a href="{{ route('es.reset') }}" class="metallic-cta px-8 py-4 rounded-lg font-label-sm text-xs uppercase tracking-widest text-white font-bold text-center inline-flex items-center justify-center gap-2">
+                    <span>Mulai Konsultasi</span>
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+                <a href="{{ route('es.landing') }}" class="px-6 py-4 rounded-lg border border-outline-variant hover:bg-surface-container-high font-label-sm text-xs uppercase tracking-widest text-primary font-bold text-center transition-colors">
+                    Pelajari Sistem
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- Showroom Experience -->
 <section class="relative z-10 py-16 md:py-24 lg:py-section-gap bg-surface-container-low/90 border-y border-outline-variant/30 dark:border-white/5 overflow-hidden">
     <div class="max-w-container-max mx-auto px-5 sm:px-8 lg:px-margin-desktop grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
@@ -148,6 +178,8 @@
         </div>
     </div>
 </section>
+
+@include('components.official-insurance-partners', ['officialPartners' => $officialPartners ?? []])
 
 <!-- Latest Articles Preview -->
 @if($latestArticles->isNotEmpty())

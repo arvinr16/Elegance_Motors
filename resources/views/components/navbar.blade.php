@@ -10,21 +10,27 @@
         </a>
 
         <!-- Desktop Navigation Links -->
-        <div class="hidden md:flex gap-5 lg:gap-8 items-center">
+        <div class="hidden lg:flex gap-5 xl:gap-7 items-center">
             <a
-                class="{{ request()->routeIs('home') ? 'font-body-md text-sm lg:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm lg:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
+                class="{{ request()->routeIs('home') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
                 href="{{ route('home') }}">Home</a>
             <a
-                class="{{ request()->routeIs('pages.show') ? 'font-body-md text-sm lg:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm lg:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
+                class="{{ request()->routeIs('pages.show') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
                 href="{{ route('pages.show', 'about-us') }}">About</a>
             <a
-                class="{{ request()->routeIs('cars.*') ? 'font-body-md text-sm lg:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm lg:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
+                class="{{ request()->routeIs('cars.*') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
                 href="{{ route('cars.index') }}">Cars</a>
             <a
-                class="{{ request()->routeIs('articles.*') ? 'font-body-md text-sm lg:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm lg:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
+                class="{{ request()->routeIs('es.*') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold inline-flex items-center gap-1.5' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1.5' }}"
+                href="{{ route('es.landing') }}">
+                <span>Sistem Pakar</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-metallic-start"></span>
+            </a>
+            <a
+                class="{{ request()->routeIs('articles.*') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
                 href="{{ route('articles.index') }}">Articles</a>
             <a
-                class="{{ request()->routeIs('contact.*') ? 'font-body-md text-sm lg:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm lg:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
+                class="{{ request()->routeIs('contact.*') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
                 href="{{ route('contact.index') }}">Contact</a>
         </div>
 
@@ -43,15 +49,15 @@
             @guest
             <a
                 href="{{ route('login') }}"
-                class="hidden md:inline-flex items-center bg-primary text-on-primary px-5 lg:px-6 py-2 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-metallic-start hover:text-white transition-colors">
+                class="hidden lg:inline-flex items-center bg-primary text-on-primary px-5 xl:px-6 py-2 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-metallic-start hover:text-white transition-colors">
                 Login
             </a>
             @else
             @if(auth()->user()->is_admin)
-            <div class="hidden md:flex items-center gap-2 lg:gap-3">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-3.5 lg:px-4 py-2 rounded-full bg-metallic-start/10 border border-metallic-start/30 hover:bg-metallic-start/20 transition-colors">
+            <div class="hidden lg:flex items-center gap-2">
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-metallic-start/10 border border-metallic-start/30 hover:bg-metallic-start/20 transition-colors">
                     <span class="material-symbols-outlined text-[16px] text-metallic-start">admin_panel_settings</span>
-                    <span class="text-xs font-medium text-primary whitespace-nowrap">Dashboard<span class="hidden lg:inline"> Admin</span></span>
+                    <span class="text-xs font-medium text-primary whitespace-nowrap">Admin</span>
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -61,7 +67,7 @@
                 </form>
             </div>
             @else
-            <div class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-container-high border border-outline-variant/40">
+            <div class="hidden lg:flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-container-high border border-outline-variant/40">
                 <span class="material-symbols-outlined text-[16px] text-metallic-start">person</span>
                 <span class="text-xs font-medium text-primary max-w-[110px] truncate">{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}" class="ml-1 flex items-center">
@@ -79,7 +85,7 @@
                 aria-label="Open navigation menu"
                 aria-expanded="false"
                 aria-controls="mobile-menu-overlay"
-                class="md:hidden flex flex-col justify-center items-end gap-1.5 p-2 rounded-lg hover:bg-surface-container-high transition-colors"
+                class="lg:hidden flex flex-col justify-center items-end gap-1.5 p-2 rounded-lg hover:bg-surface-container-high transition-colors"
                 id="hamburger-btn">
                 <span class="w-6 h-0.5 bg-on-surface rounded-full"></span>
                 <span class="w-6 h-0.5 bg-on-surface rounded-full"></span>
@@ -94,7 +100,7 @@
     class="fixed inset-0 z-[150] bg-surface/95 flex flex-col p-6 sm:p-8 overflow-y-auto"
     id="mobile-menu-overlay"
     aria-hidden="true">
-    <div class="flex justify-between items-center mb-10 shrink-0">
+    <div class="flex justify-between items-center mb-8 shrink-0">
         <a href="{{ url('/') }}" class="font-headline text-lg sm:text-xl font-bold tracking-tighter text-primary">
             Elegance <span class="text-metallic-start">MOTORS</span>
         </a>
@@ -110,33 +116,42 @@
         </div>
     </div>
 
-    <div class="flex flex-col gap-5 sm:gap-7 my-auto pb-6" id="mobile-menu-content">
+    <div class="flex flex-col gap-4 sm:gap-6 my-auto pb-6" id="mobile-menu-content">
         <a
-            class="text-3xl sm:text-4xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('home') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
+            class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('home') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('home') }}">
             <span>Home</span>
             @if(request()->routeIs('home'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
-            class="text-3xl sm:text-4xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('pages.show') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
+            class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('pages.show') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('pages.show', 'about-us') }}">
             <span>About</span>
             @if(request()->routeIs('pages.show'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
-            class="text-3xl sm:text-4xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('cars.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
+            class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('cars.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('cars.index') }}">
             <span>Cars</span>
             @if(request()->routeIs('cars.*'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
-            class="text-3xl sm:text-4xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('articles.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
+            class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('es.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
+            href="{{ route('es.landing') }}">
+            <span class="inline-flex items-center gap-2">
+                <span>Sistem Pakar</span>
+                <span class="font-label-sm text-[10px] px-2 py-0.5 rounded-full bg-metallic-start/15 text-metallic-start">AI</span>
+            </span>
+            @if(request()->routeIs('es.*'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
+        </a>
+        <a
+            class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('articles.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('articles.index') }}">
             <span>Articles</span>
             @if(request()->routeIs('articles.*'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
-            class="text-3xl sm:text-4xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('contact.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
+            class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('contact.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('contact.index') }}">
             <span>Contact</span>
             @if(request()->routeIs('contact.*'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif

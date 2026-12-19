@@ -6,26 +6,61 @@ use App\Http\Controllers\Front\CarController;
 use App\Http\Controllers\Front\ArticleController;
 use App\Http\Controllers\Front\PageController;
 use App\Http\Controllers\Front\ContactController;
+use App\Http\Controllers\ExpertSystemController;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CarController as AdminCarController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Dss\DashboardController as DssDashboardController;
+use App\Http\Controllers\Dss\CriterionController as DssCriterionController;
+use App\Http\Controllers\Dss\AlternativeController as DssAlternativeController;
+use App\Http\Controllers\Dss\ReportController as DssReportController;
 use App\Http\Controllers\ProfileController;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes
+| Web Routes — Elegance Motors Integrated Ecosystem
 |--------------------------------------------------------------------------
 */
 
-// => PUBLIC - Halaman yang tidak perlu autentikasi/login
+// => PUBLIC - Halaman Web Company Profile
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Katalog & Detail Mobil
 Route::get('/cars', [CarController::class, 'index'])->name('cars.index');
 Route::get('/cars/{car:slug}', [CarController::class, 'show'])->name('cars.show');
+
+// Sistem Pakar Pemilihan Mobil
+Route::prefix('sistem-pakar')->name('es.')->group(function () {
+    Route::get('/', [ExpertSystemController::class, 'landing'])->name('landing');
+    Route::get('/konsultasi/mulai-ulang', [ExpertSystemController::class, 'reset'])->name('reset');
+    Route::post('/konsultasi/submit-all', [ExpertSystemController::class, 'submitAll'])->name('submit-all');
+
+    Route::get('/konsultasi/step-1', [ExpertSystemController::class, 'step1'])->name('step1');
+    Route::post('/konsultasi/step-1', [ExpertSystemController::class, 'storeStep1'])->name('step1.store');
+
+    Route::get('/konsultasi/step-2', [ExpertSystemController::class, 'step2'])->name('step2');
+    Route::post('/konsultasi/step-2', [ExpertSystemController::class, 'storeStep2'])->name('step2.store');
+
+    Route::get('/konsultasi/step-3', [ExpertSystemController::class, 'step3'])->name('step3');
+    Route::post('/konsultasi/step-3', [ExpertSystemController::class, 'storeStep3'])->name('step3.store');
+
+    Route::get('/konsultasi/step-4', [ExpertSystemController::class, 'step4'])->name('step4');
+    Route::post('/konsultasi/step-4', [ExpertSystemController::class, 'storeStep4'])->name('step4.store');
+
+    Route::get('/konsultasi/review', [ExpertSystemController::class, 'review'])->name('review');
+    Route::post('/konsultasi/review', [ExpertSystemController::class, 'storeReview'])->name('review.store');
+
+    Route::get('/konsultasi/proses', [ExpertSystemController::class, 'loading'])->name('loading');
+    Route::post('/konsultasi/execute', [ExpertSystemController::class, 'execute'])->name('execute');
+
+    Route::get('/hasil/{sessionCode}', [ExpertSystemController::class, 'result'])->name('result');
+
+    Route::get('/riwayat', [ExpertSystemController::class, 'history'])->name('history');
+    Route::delete('/riwayat/{sessionCode}', [ExpertSystemController::class, 'destroyHistory'])->name('history.destroy');
+});
 
 // Artikel
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
@@ -54,16 +89,14 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__ . '/auth.php';
 
-// => ADMIN - Halaman yang memerlukan autentikasi + role admin
+// => ADMIN - Halaman Katalog, Konten & CRM
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-
-    // 1. Dashboard
     Route::get('/', function () {
         $totalCars = \App\Models\Car::count();
         $availableCars = \App\Models\Car::where('status', 'available')->count();
         $soldCars = \App\Models\Car::where('status', 'sold')->count();
         $unreadMessages = \App\Models\Message::where('is_read', false)->count();
-        $recentCars = \App\Models\Car::with('brand')->latest()->take(5)->get();
+        $recentCars = \App\Models\Car::with(['brand', 'primaryImage'])->latest()->take(5)->get();
 
         return view('admin.dashboard', compact(
             'totalCars',
@@ -74,30 +107,51 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ));
     })->name('dashboard');
 
-    // 2. Katalog - Brand (tanpa show)
     Route::resource('brands', BrandController::class)->except(['show']);
-
-    // Katalog - Car (tanpa show)
     Route::resource('cars', AdminCarController::class)->except(['show']);
-
-    // 3. Konten - Category (tanpa show)
     Route::resource('categories', CategoryController::class)->except(['show']);
-
-    // Konten - Article (tanpa show)
     Route::resource('articles', AdminArticleController::class)->except(['show']);
-
-    // Konten - Page (tanpa show)
     Route::resource('pages', AdminPageController::class)->except(['show']);
-
-    // 4. CRM - Messages (hanya index, show, destroy)
     Route::resource('messages', MessageController::class)->only(['index', 'show', 'destroy']);
 
-    // Tandai pesan sudah dibaca
     Route::patch('messages/{message}/read', [MessageController::class, 'markRead'])->name('messages.markRead');
-
-    // Set foto utama
     Route::patch('car-images/{image}/set-primary', [AdminCarController::class, 'setPrimary'])->name('car-images.setPrimary');
-
-    // Hapus satu foto galeri
     Route::delete('car-images/{image}', [AdminCarController::class, 'deleteImage'])->name('car-images.delete');
+});
+
+// => ADMIN DSS - Sistem Pendukung Keputusan Mitra Asuransi (Metode TOPSIS)
+Route::middleware(['auth', 'admin'])->prefix('admin/dss')->name('dss.')->group(function () {
+    Route::get('/', [DssDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/topsis', [DssDashboardController::class, 'topsis'])->name('topsis');
+    Route::get('/simulation', [DssDashboardController::class, 'simulation'])->name('simulation');
+
+    Route::prefix('criteria')->name('criteria.')->group(function () {
+        Route::get('/', [DssCriterionController::class, 'index'])->name('index');
+        Route::put('/weights', [DssCriterionController::class, 'updateWeights'])->name('weights.update');
+        Route::post('/reset', [DssCriterionController::class, 'resetWeights'])->name('reset');
+        Route::put('/{criterion}', [DssCriterionController::class, 'update'])->name('update');
+    });
+
+    Route::prefix('alternatives')->name('alternatives.')->group(function () {
+        Route::get('/', [DssAlternativeController::class, 'index'])->name('index');
+        Route::get('/create', [DssAlternativeController::class, 'create'])->name('create');
+        Route::post('/', [DssAlternativeController::class, 'store'])->name('store');
+        Route::get('/template-csv', [DssAlternativeController::class, 'downloadCsvTemplate'])->name('template-csv');
+        Route::post('/import-csv', [DssAlternativeController::class, 'importCsv'])->name('import-csv');
+        Route::post('/reset-baseline', [DssAlternativeController::class, 'resetBaseline'])->name('reset-baseline');
+        Route::get('/{alternative}/edit', [DssAlternativeController::class, 'edit'])->name('edit');
+        Route::put('/{alternative}', [DssAlternativeController::class, 'update'])->name('update');
+        Route::patch('/{alternative}/toggle-active', [DssAlternativeController::class, 'toggleActive'])->name('toggle-active');
+        Route::patch('/{alternative}/toggle-partner', [DssAlternativeController::class, 'toggleOfficialPartner'])->name('toggle-partner');
+        Route::delete('/{alternative}', [DssAlternativeController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', [DssReportController::class, 'index'])->name('index');
+        Route::post('/snapshot', [DssReportController::class, 'storeSnapshot'])->name('snapshot.store');
+        Route::get('/snapshot/{decisionLog}', [DssReportController::class, 'showSnapshot'])->name('snapshot.show');
+        Route::delete('/snapshot/{decisionLog}', [DssReportController::class, 'destroySnapshot'])->name('snapshot.destroy');
+        Route::get('/print', [DssReportController::class, 'printReport'])->name('print');
+        Route::get('/export-csv', [DssReportController::class, 'exportCsv'])->name('export-csv');
+    });
 });
