@@ -1,22 +1,12 @@
 @extends('admin.layouts.app')
 @section('title', 'Edit Mobil')
+@section('page-title', 'Edit Mobil')
 
 @section('content')
 <div class="mb-6">
     <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">Katalog / Cars</div>
-    <h1 class="font-display font-bold text-2xl text-primary">Edit Mobil: {{ $car->name }}</h1>
+    <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Edit Mobil: {{ $car->name }}</h1>
 </div>
-
-@if($errors->any())
-<div class="admin-card p-4 mb-6 border-l-4 border-red-500 bg-red-500/10">
-    <h3 class="text-red-400 font-bold mb-2">⚠️ Validasi Gagal:</h3>
-    <ul class="list-disc list-inside text-sm text-red-300">
-        @foreach($errors->all() as $error)
-        <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-</div>
-@endif
 
 <!-- FORM UTAMA -->
 <form action="{{ route('admin.cars.update', $car) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
@@ -24,10 +14,10 @@
     @method('PUT')
 
     <!-- Info Dasar -->
-    <div class="admin-card p-6">
+    <div class="admin-card p-5 sm:p-6">
         <h3 class="text-primary font-bold mb-4">Informasi Dasar</h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             <div>
                 <label class="admin-label">Merek (Brand) <span class="text-metallic-start">*</span></label>
                 <select name="brand_id" class="admin-input" required>
@@ -44,7 +34,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 mt-4 sm:mt-5">
             <div>
                 <label class="admin-label">Harga (Rp) <span class="text-metallic-start">*</span></label>
                 <input type="number" name="price" value="{{ old('price', $car->price) }}" class="admin-input" required min="0">
@@ -53,7 +43,7 @@
                 <label class="admin-label">Tahun <span class="text-metallic-start">*</span></label>
                 <input type="number" name="year" value="{{ old('year', $car->year) }}" min="1990" max="{{ date('Y') }}" class="admin-input" required>
             </div>
-            <div>
+            <div class="sm:col-span-2 md:col-span-1">
                 <label class="admin-label">Status <span class="text-metallic-start">*</span></label>
                 <select name="status" class="admin-input" required>
                     <option value="available" {{ old('status', $car->status) == 'available' ? 'selected' : '' }}>Tersedia</option>
@@ -62,7 +52,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mt-4 sm:mt-5">
             <div>
                 <label class="admin-label">Transmisi</label>
                 <select name="transmission" class="admin-input">
@@ -77,26 +67,26 @@
             </div>
         </div>
 
-        <div class="mt-5">
+        <div class="mt-4 sm:mt-5">
             <label class="admin-label">Deskripsi <span class="text-metallic-start">*</span></label>
             <textarea name="description" rows="4" class="admin-input" required>{{ old('description', $car->description) }}</textarea>
         </div>
     </div>
 
     <!-- GALERI FOTO EXISTING -->
-    <div class="admin-card p-6">
+    <div class="admin-card p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <div>
                 <h3 class="text-primary font-bold">Galeri Foto ({{ $car->images->count() }} / 6)</h3>
-                <p class="text-[11px] text-outline mt-1">Kelola foto mobil. Klik ⭐ untuk foto utama, 🗑️ untuk hapus.</p>
+                <p class="text-[11px] text-outline mt-1">Kelola foto mobil. Klik ikon bintang untuk foto utama, tempat sampah untuk hapus.</p>
             </div>
         </div>
 
         @if($car->images->count() > 0)
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
             @foreach($car->images as $img)
             <div class="relative group rounded-xl overflow-hidden border {{ $img->is_primary ? 'border-metallic-start ring-2 ring-metallic-start/30' : 'border-outline-variant/20' }}">
-                <img src="{{ $img->image_url }}" alt="Foto" class="w-full h-36 object-cover">
+                <img src="{{ $img->image_url }}" alt="Foto" class="w-full h-32 sm:h-36 object-cover">
 
                 @if($img->is_primary)
                 <div class="absolute top-2 left-2 bg-metallic-start text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -104,14 +94,14 @@
                 </div>
                 @endif
 
-                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                <div class="absolute inset-0 bg-black/35 sm:bg-black/0 sm:group-hover:bg-black/50 transition-all flex items-end sm:items-center justify-end sm:justify-center gap-2 p-2 sm:p-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
                     @if(!$img->is_primary)
                     <button type="button"
                         data-action-url="{{ route('admin.car-images.setPrimary', $img) }}"
                         data-action-method="PATCH"
-                        class="btn-gallery-action bg-white/20 hover:bg-white/40 text-white p-2 rounded-full transition-colors"
+                        class="btn-gallery-action bg-black/60 sm:bg-white/20 hover:bg-white/40 text-white p-2 rounded-full transition-colors"
                         title="Jadikan Foto Utama">
-                        <span class="material-symbols-outlined text-[18px]">star_outline</span>
+                        <span class="material-symbols-outlined text-[18px] block">star_outline</span>
                     </button>
                     @endif
 
@@ -119,9 +109,9 @@
                         data-action-url="{{ route('admin.car-images.delete', $img) }}"
                         data-action-method="DELETE"
                         data-confirm="Yakin ingin menghapus foto ini?"
-                        class="btn-gallery-action bg-red-500/50 hover:bg-red-500/80 text-white p-2 rounded-full transition-colors"
+                        class="btn-gallery-action bg-red-500/80 sm:bg-red-500/60 hover:bg-red-500 text-white p-2 rounded-full transition-colors"
                         title="Hapus Foto">
-                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                        <span class="material-symbols-outlined text-[18px] block">delete</span>
                     </button>
                 </div>
             </div>
@@ -145,16 +135,16 @@
                 <p class="text-[11px] text-outline mt-1">Maksimal {{ 6 - $car->images->count() }} foto lagi</p>
                 <input type="file" name="gallery[]" id="galleryInput" accept="image/*" multiple class="hidden">
             </div>
-            <div id="previewGrid" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+            <div id="previewGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
         </div>
     </div>
 
     <!-- Submit Buttons -->
-    <div class="flex gap-3">
-        <button type="submit" class="btn-metallic px-6 py-2.5 rounded-lg text-sm font-bold text-white">
+    <div class="flex flex-col sm:flex-row gap-3">
+        <button type="submit" class="btn-metallic px-6 py-3 sm:py-2.5 rounded-lg text-sm font-bold text-white text-center">
             UPDATE MOBIL
         </button>
-        <a href="{{ route('admin.cars.index') }}" class="btn-ghost px-6 py-2.5 rounded-lg text-sm font-medium">
+        <a href="{{ route('admin.cars.index') }}" class="btn-ghost px-6 py-3 sm:py-2.5 rounded-lg text-sm font-medium text-center">
             Batal
         </a>
     </div>
@@ -162,11 +152,9 @@
 
 <script>
     (function() {
-        // === 1. Ambil CSRF token dari meta tag (WAJIB ada di layout) ===
         var csrfMeta = document.querySelector('meta[name="csrf-token"]');
         var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
 
-        // === 2. Handle tombol galeri (set primary & delete) ===
         document.querySelectorAll('.btn-gallery-action').forEach(function(btn) {
             btn.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -198,7 +186,6 @@
             });
         });
 
-        // === 3. Handle upload foto baru ===
         var dropZone = document.getElementById('dropZone');
         var galleryInput = document.getElementById('galleryInput');
         var previewGrid = document.getElementById('previewGrid');
@@ -241,7 +228,7 @@
 
                         var img = document.createElement('img');
                         img.src = e.target.result;
-                        img.className = 'w-full h-36 object-cover';
+                        img.className = 'w-full h-32 sm:h-36 object-cover';
                         div.appendChild(img);
 
                         var badge = document.createElement('div');
@@ -252,7 +239,7 @@
                         var removeBtn = document.createElement('button');
                         removeBtn.type = 'button';
                         removeBtn.className = 'absolute top-2 right-2 bg-red-500/80 text-white p-1.5 rounded-full hover:bg-red-500';
-                        removeBtn.innerHTML = '<span class="material-symbols-outlined text-[14px]">close</span>';
+                        removeBtn.innerHTML = '<span class="material-symbols-outlined text-[14px] block">close</span>';
                         removeBtn.addEventListener('click', function() {
                             removeFile(index);
                         });
