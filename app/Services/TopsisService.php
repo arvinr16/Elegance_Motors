@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 class TopsisService
 {
     /**
-     * Execute full TOPSIS calculation across active alternatives and criteria.
+     * Run TOPSIS ranking across active insurance alternatives and criteria.
      *
      * @param  array<string, float>|null  $customWeights
      * @param  bool  $activeOnly
@@ -39,7 +39,7 @@ class TopsisService
         if ($criteria->isEmpty() || $alternatives->isEmpty()) {
             return [
                 'is_valid' => false,
-                'error' => 'Data kriteria atau alternatif aktif belum tersedia untuk perhitungan TOPSIS.',
+                'error' => 'Active criteria or insurance alternatives are not yet available for TOPSIS calculation.',
                 'criteria' => $criteria,
                 'alternatives' => $alternatives,
                 'weights' => [],
@@ -204,7 +204,7 @@ class TopsisService
     }
 
     /**
-     * Public-safe list of official insurance partners (deliberately excluding internal B2B commission C3).
+     * Build public-facing list of official insurance partners (omits internal B2B commission C3).
      *
      * @return array<int, array<string, mixed>>
      */
@@ -234,7 +234,7 @@ class TopsisService
                     $labels = $crit->score_labels;
                     $serviceHighlights[] = [
                         'code' => $crit->code,
-                        'criterion' => $crit->name,
+                        'criterion' => $crit->display_name,
                         'rating' => $score,
                         'max_rating' => 5,
                         'label' => $labels[$score] ?? null,
@@ -246,9 +246,9 @@ class TopsisService
                     'code' => $row['code'],
                     'name' => $row['name'],
                     'ojk_verified' => (bool) $row['alternative']->ojk_verified,
-                    'ojk_status' => $row['alternative']->ojk_license_number,
+                    'ojk_status' => $row['alternative']->display_ojk_license,
                     'contact_info' => $row['alternative']->contact_info,
-                    'description' => $row['alternative']->short_description,
+                    'description' => $row['alternative']->display_description,
                     'recommendation_badge' => $row['tier_label'],
                     'service_highlights' => $serviceHighlights,
                 ];
@@ -264,32 +264,32 @@ class TopsisService
     {
         if ($preference >= 0.74) {
             return [
-                'label' => 'Sangat Direkomendasikan',
+                'label' => 'Highly Recommended',
                 'badge' => 'priority',
-                'summary' => 'Mitra Prioritas Utama — Keseimbangan optimal antara kualitas klaim after-sales dan profit komisi.',
+                'summary' => 'Primary Tier Partner — Optimal balance between rapid after-sales claim service and commercial viability.',
             ];
         }
 
         if ($preference >= 0.65) {
             return [
-                'label' => 'Direkomendasikan',
+                'label' => 'Recommended',
                 'badge' => 'recommended',
-                'summary' => 'Mitra Potensial — Layanan purna jual kuat dengan profil risiko reputasi terjaga.',
+                'summary' => 'Strong Partner Candidate — Dependable after-sales service with low reputational risk.',
             ];
         }
 
         if ($preference >= 0.45) {
             return [
-                'label' => 'Dipertimbangkan',
+                'label' => 'Under Consideration',
                 'badge' => 'consider',
-                'summary' => 'Perlu Negosiasi SLA — Evaluasi ulang kecepatan klaim atau struktur komisi sebelum kerja sama.',
+                'summary' => 'Requires SLA Negotiation — Review claim turnaround commitments or commercial terms prior to onboarding.',
             ];
         }
 
         return [
-            'label' => 'Kurang Direkomendasikan',
+            'label' => 'Not Recommended',
             'badge' => 'warning',
-            'summary' => 'Risiko Reputasi Tinggi — Komisi besar tidak sebanding dengan rendahnya performa layanan klaim.',
+            'summary' => 'Elevated Reputational Risk — Higher commission does not offset weak claim service performance.',
         ];
     }
 }

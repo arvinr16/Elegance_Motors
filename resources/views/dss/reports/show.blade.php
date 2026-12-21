@@ -1,27 +1,27 @@
 @extends('admin.layouts.app')
-@section('title', 'Detail Snapshot')
-@section('page-title', 'Detail Snapshot Keputusan')
+@section('title', 'Snapshot Details')
+@section('page-title', 'Decision Snapshot Details')
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">DSS Asuransi / Arsip Snapshot</div>
+        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">Insurance DSS / Archived Snapshot</div>
         <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">{{ $decisionLog->title }}</h1>
         <p class="text-xs text-outline font-mono mt-1">
-            Diarsipkan pada {{ $decisionLog->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB
+            Archived on {{ $decisionLog->created_at->timezone('Asia/Jakarta')->format('d F Y, H:i') }} WIB
         </p>
     </div>
-    <a href="{{ route('dss.reports.index') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold w-fit">&larr; Kembali ke Laporan</a>
+    <a href="{{ route('dss.reports.index') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold w-fit">&larr; Back to Reports</a>
 </div>
 
 @if ($decisionLog->notes)
     <div class="admin-card p-4 sm:p-5 mb-6 border-l-4 border-l-metallic-start text-sm text-on-surface-var">
-        <strong class="text-primary">Catatan Owner:</strong> {{ $decisionLog->notes }}
+        <strong class="text-primary">Management Notes:</strong> {{ $decisionLog->notes }}
     </div>
 @endif
 
 <section class="admin-card p-5 sm:p-6 mb-6">
-    <h2 class="font-display text-lg font-bold text-primary mb-4">Komposisi Bobot pada Saat Evaluasi</h2>
+    <h2 class="font-display text-lg font-bold text-primary mb-4">Weight Distribution at Evaluation Time</h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         @foreach ($decisionLog->weights_snapshot as $w)
             <div class="p-4 rounded-xl bg-surface-container-mid border border-outline-variant/30">
@@ -37,19 +37,19 @@
 
 <section class="admin-card overflow-hidden">
     <div class="p-5 sm:p-6 border-b border-outline-variant/30">
-        <h2 class="font-display text-lg font-bold text-primary">Hasil Peringkat Tersimpan</h2>
+        <h2 class="font-display text-lg font-bold text-primary">Archived Ranking Results</h2>
     </div>
     <div class="overflow-x-auto">
         <table class="admin-table w-full min-w-[680px]">
             <thead>
                 <tr>
                     <th class="text-center">Rank</th>
-                    <th>Kode</th>
-                    <th>Perusahaan Asuransi</th>
+                    <th>Code</th>
+                    <th>Insurance Company</th>
                     <th class="text-right">D⁺</th>
                     <th class="text-right">D⁻</th>
-                    <th class="text-right">Nilai V</th>
-                    <th>Kategori</th>
+                    <th class="text-right">Score V</th>
+                    <th>Tier</th>
                 </tr>
             </thead>
             <tbody>

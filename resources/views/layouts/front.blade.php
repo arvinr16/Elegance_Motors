@@ -5,9 +5,9 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>@yield('title', 'Elegance MOTORS INDONESIA')</title>
+  <title>@yield('title', 'Elegance Motors Indonesia')</title>
+  <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
 
-  <!-- Anti-FOUC Theme Initialization (Synced across User, Auth & Admin) -->
   <script>
     (function () {
       try {
@@ -21,7 +21,6 @@
 
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 
-  <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -32,9 +31,6 @@
     rel="stylesheet" />
 
   <style>
-    /* ============================================================
-       SYNCHRONIZED THEME TOKENS — WHITE (LIGHT) & OBSIDIAN (DARK)
-       ============================================================ */
     :root {
       --c-surface-dim: 246 247 249;
       --c-surface: 246 247 249;
@@ -118,7 +114,7 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* 1. Lightweight GPU-Composited Animated Grid Background */
+    /* Animated background grid */
     .bg-grid-animate {
       overflow: hidden;
       mask-image: radial-gradient(circle at center, black 10%, transparent 80%);
@@ -142,7 +138,7 @@
       100% { transform: translate3d(50px, 50px, 0); }
     }
 
-    /* 2. Global Mouse Glow Effect (Desktop pointer only) */
+    /* Cursor spotlight on desktop */
     .mouse-glow {
       position: fixed;
       inset: 0;
@@ -159,7 +155,7 @@
       .mouse-glow.is-active { opacity: 1; }
     }
 
-    /* 3. Unified Smooth Tilt Card with Scroll-Synced Internal Glow */
+    /* Interactive card tilt & cursor sheen */
     .tilt-card {
       position: relative;
       transform-style: preserve-3d;
@@ -206,7 +202,7 @@
       }
     }
 
-    /* Adaptive Lightweight Glassmorphism */
+    /* Glass surfaces */
     .glass-panel {
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -264,7 +260,7 @@
     }
     .sheen-effect:hover::after { left: 150%; }
 
-    /* Subtle GPU Scroll Reveal (Zero delay leak onto .tilt-card hover) */
+    /* Scroll reveal */
     [data-reveal]:not(.is-revealed) {
       opacity: 0;
       transform: translate3d(0, 14px, 0);
@@ -289,7 +285,7 @@
       transition-delay: 0ms !important;
     }
 
-    /* Navbar Smooth Floating Transition */
+    /* Floating navbar */
     #main-nav {
       left: 50%;
       transform: translateX(-50%);
@@ -424,7 +420,6 @@
   </style>
   @stack('styles')
 
-  <!-- Tailwind Runtime Config (Token-driven for synced White & Dark mode) -->
   <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -495,29 +490,26 @@
   <div class="mouse-glow" id="mouse-glow" aria-hidden="true"></div>
   <div class="fixed inset-0 bg-grid-animate pointer-events-none z-0" aria-hidden="true"></div>
 
-  <!-- Navbar -->
   @include('components.navbar')
 
-  <!-- Main Content -->
   <div class="flex-1">
     @yield('content')
   </div>
 
-  <!-- Footer -->
   @include('components.footer')
 
   <script>
     (function () {
-      // 0. Synchronized Theme Controller (User + Auth + Admin + Cross-Tab)
+      // Theme toggle
       function applyTheme(theme) {
         var isDark = theme === "dark";
         document.documentElement.classList.toggle("dark", isDark);
         document.documentElement.dataset.theme = theme;
         document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
           btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-          btn.setAttribute("title", isDark ? "Beralih ke White Mode" : "Beralih ke Dark Mode");
+          btn.setAttribute("title", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
           var label = btn.querySelector("[data-theme-label]");
-          if (label) label.textContent = isDark ? "White Mode" : "Dark Mode";
+          if (label) label.textContent = isDark ? "Light Mode" : "Dark Mode";
         });
       }
 
@@ -542,7 +534,7 @@
       var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-      // 1. Lightweight Scroll-Synced rAF Mouse Glow & Uniform Smooth 3D Card Tilt
+      // Card tilt & cursor glow
       var pointerClientX = 0;
       var pointerClientY = 0;
       var hasActivePointer = false;
@@ -641,7 +633,7 @@
         }, { passive: true });
       }
 
-      // 2. Lightweight IntersectionObserver Scroll Reveal
+      // Scroll reveal observer
       var revealEls = document.querySelectorAll("[data-reveal]");
       if (revealEls.length > 0) {
         if (prefersReducedMotion || !("IntersectionObserver" in window)) {
@@ -668,7 +660,7 @@
         }
       }
 
-      // 3. Floating Navbar, Scroll-Synced Tilt Glow & Accessible Mobile Menu
+      // Navbar scroll state & mobile drawer
       var mainNav = document.getElementById("main-nav");
       var hamburgerBtn = document.getElementById("hamburger-btn");
       var closeMenuBtn = document.getElementById("close-menu-btn");

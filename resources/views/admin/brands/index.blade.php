@@ -1,17 +1,16 @@
 @extends('admin.layouts.app')
 @section('title', 'Brands')
-@section('page-title', 'Brand Mobil')
+@section('page-title', 'Vehicle Brands')
 
 @section('content')
-
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">Katalog</div>
-        <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Brand Mobil</h1>
+        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">Catalog</div>
+        <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Vehicle Brands</h1>
     </div>
     <a href="{{ route('admin.brands.create') }}" class="btn-metallic px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-2 w-full sm:w-auto">
         <span class="material-symbols-outlined text-[18px]">add</span>
-        Tambah Brand
+        Add Brand
     </a>
 </div>
 
@@ -22,9 +21,9 @@
                 <tr>
                     <th>#</th>
                     <th>Logo</th>
-                    <th>Nama Brand</th>
-                    <th>Jumlah Mobil</th>
-                    <th class="text-right">Aksi</th>
+                    <th>Brand Name</th>
+                    <th>Vehicles</th>
+                    <th class="text-right">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -42,7 +41,7 @@
                     </td>
                     <td class="font-medium text-primary">{{ $brand->name }}</td>
                     <td>
-                        <span class="font-mono text-xs text-on-surface-var">{{ $brand->cars_count }} unit</span>
+                        <span class="font-mono text-xs text-on-surface-var">{{ $brand->cars_count }} {{ $brand->cars_count === 1 ? 'unit' : 'units' }}</span>
                     </td>
                     <td class="text-right">
                         <div class="flex justify-end gap-2">
@@ -51,9 +50,9 @@
                                 type="button"
                                 class="btn-danger"
                                 data-url="{{ route('admin.brands.destroy', $brand) }}"
-                                data-message='Hapus brand "{{ $brand->name }}"? Tindakan ini tidak dapat dibatalkan.'
+                                data-message='Delete brand "{{ $brand->name }}"? This action cannot be undone.'
                                 onclick="confirmDelete(this.dataset.url, this.dataset.message)">
-                                Hapus
+                                Delete
                             </button>
                         </div>
                     </td>
@@ -61,7 +60,7 @@
                 @empty
                 <tr>
                     <td colspan="5" class="text-center py-10 text-outline text-sm">
-                        Belum ada data brand. Klik "Tambah Brand" untuk menambahkan.
+                        No brands found. Click "Add Brand" to create one.
                     </td>
                 </tr>
                 @endforelse
@@ -75,5 +74,4 @@
     {{ $brands->links() }}
 </div>
 @endif
-
 @endsection

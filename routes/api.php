@@ -14,5 +14,5 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-// Public-safe endpoint for Official Insurance Partners (deliberately excludes internal C3 commission)
+// Public endpoint for official insurance partners (omits internal C3 commission)
 Route::get('/dss/partners', [PartnerApiController::class, 'index'])->name('api.dss.partners');

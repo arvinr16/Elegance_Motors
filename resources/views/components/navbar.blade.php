@@ -1,15 +1,13 @@
-<!-- Navigation Bar -->
 <nav
     class="fixed top-0 z-[100] h-16 sm:h-20 flex items-center border-b border-outline-variant/30 dark:border-white/5 bg-surface-container-low/80 dark:bg-surface-dim/65 backdrop-blur-md"
     id="main-nav">
     <div
         class="max-w-container-max mx-auto w-full px-4 sm:px-6 md:px-10 lg:px-margin-desktop flex justify-between items-center gap-4"
         id="nav-inner">
-        <a href="{{ url('/') }}" class="font-headline text-base sm:text-lg lg:text-xl font-bold tracking-tighter whitespace-nowrap text-primary">
-            Elegance <span class="text-metallic-start">MOTORS</span>
+        <a href="{{ url('/') }}" class="whitespace-nowrap text-primary" aria-label="Elegance Motors Home">
+            <x-brand-logo />
         </a>
 
-        <!-- Desktop Navigation Links -->
         <div class="hidden lg:flex gap-5 xl:gap-7 items-center">
             <a
                 class="{{ request()->routeIs('home') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
@@ -23,7 +21,7 @@
             <a
                 class="{{ request()->routeIs('es.*') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold inline-flex items-center gap-1.5' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1.5' }}"
                 href="{{ route('es.landing') }}">
-                <span>Sistem Pakar</span>
+                <span>Car Advisor</span>
                 <span class="w-1.5 h-1.5 rounded-full bg-metallic-start"></span>
             </a>
             <a
@@ -34,13 +32,11 @@
                 href="{{ route('contact.index') }}">Contact</a>
         </div>
 
-        <!-- Right Controls -->
         <div class="flex items-center gap-2 sm:gap-3">
-            <!-- White / Dark Mode Toggle -->
             <button
                 type="button"
                 data-theme-toggle
-                aria-label="Ganti tema tampilan"
+                aria-label="Switch display theme"
                 class="w-9 h-9 rounded-full bg-surface-container-high/80 border border-outline-variant/40 hover:border-metallic-start/50 text-primary flex items-center justify-center transition-colors">
                 <span class="material-symbols-outlined text-[19px] theme-icon-sun">light_mode</span>
                 <span class="material-symbols-outlined text-[19px] theme-icon-moon">dark_mode</span>
@@ -95,17 +91,16 @@
     </div>
 </nav>
 
-<!-- Mobile Menu Overlay -->
 <div
     class="fixed inset-0 z-[150] bg-surface/95 flex flex-col p-6 sm:p-8 overflow-y-auto"
     id="mobile-menu-overlay"
     aria-hidden="true">
     <div class="flex justify-between items-center mb-8 shrink-0">
-        <a href="{{ url('/') }}" class="font-headline text-lg sm:text-xl font-bold tracking-tighter text-primary">
-            Elegance <span class="text-metallic-start">MOTORS</span>
+        <a href="{{ url('/') }}" class="text-primary" aria-label="Elegance Motors Home">
+            <x-brand-logo />
         </a>
         <div class="flex items-center gap-2">
-            <button type="button" data-theme-toggle aria-label="Ganti tema tampilan"
+            <button type="button" data-theme-toggle aria-label="Switch display theme"
                 class="w-10 h-10 rounded-lg bg-surface-container-high border border-outline-variant/40 text-primary flex items-center justify-center transition-colors">
                 <span class="material-symbols-outlined text-[20px] theme-icon-sun">light_mode</span>
                 <span class="material-symbols-outlined text-[20px] theme-icon-moon">dark_mode</span>
@@ -138,10 +133,7 @@
         <a
             class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('es.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('es.landing') }}">
-            <span class="inline-flex items-center gap-2">
-                <span>Sistem Pakar</span>
-                <span class="font-label-sm text-[10px] px-2 py-0.5 rounded-full bg-metallic-start/15 text-metallic-start">AI</span>
-            </span>
+            <span>Car Advisor</span>
             @if(request()->routeIs('es.*'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
@@ -168,7 +160,7 @@
             @if(auth()->user()->is_admin)
             <a href="{{ route('admin.dashboard') }}" class="w-full metallic-cta text-white py-3.5 rounded-xl text-sm font-bold uppercase tracking-widest text-center flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
-                Dashboard Admin
+                Admin Dashboard
             </a>
             @else
             <div class="flex items-center justify-center gap-3 py-3.5 px-4 rounded-xl bg-surface-container-high border border-outline-variant/30">

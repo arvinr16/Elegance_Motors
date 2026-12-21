@@ -1,28 +1,27 @@
 @extends('layouts.front')
-@section('title', 'Elegance MOTORS — Engineering Excellence')
+@section('title', 'Elegance Motors | Curated Automotive Excellence')
 
 @section('content')
-<!-- Hero Section -->
 <section class="relative min-h-[85vh] lg:min-h-screen flex items-center pt-28 pb-16 lg:pt-24 lg:pb-12 px-5 sm:px-8 lg:px-margin-desktop overflow-hidden">
     <div class="max-w-container-max mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-gutter items-center z-10">
         <div data-reveal>
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-surface-container-high border border-outline-variant/60 rounded-full mb-6">
                 <span class="w-2 h-2 rounded-full bg-metallic-start animate-pulse"></span>
-                <span class="font-label-sm text-[11px] sm:text-label-sm text-on-surface-variant uppercase">the choice of the elite {{ date('Y') }}</span>
+                <span class="font-label-sm text-[11px] sm:text-label-sm text-on-surface-variant uppercase">The Choice of Discerning Drivers {{ date('Y') }}</span>
             </div>
             <h1 class="font-display-lg text-[42px] sm:text-6xl lg:text-display-lg font-extrabold tracking-tight mb-4 text-primary leading-[1.08]">
                 Passion<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-outline">Excellence.</span>
             </h1>
             <p class="font-body-lg text-base sm:text-body-lg text-on-surface-variant max-w-lg mb-8 sm:mb-10 leading-relaxed">
-                Experience the pinnacle of Japanese and international automotive craft. Curated luxury vehicles for the discerning Indonesian collector.
+                Experience the pinnacle of Japanese and European automotive craft. Curated showroom vehicles prepared for the discerning Indonesian collector.
             </p>
             <div class="flex flex-col sm:flex-row gap-3.5 sm:gap-4">
                 <a href="{{ route('cars.index') }}" class="metallic-cta px-8 sm:px-10 py-4 rounded-lg font-label-sm text-label-sm uppercase tracking-widest text-white font-bold text-center">
                     Explore Collection
                 </a>
                 <a href="{{ route('es.landing') }}" class="px-8 sm:px-10 py-4 rounded-lg border border-outline-variant hover:bg-surface-container-high hover:border-metallic-start/50 transition-colors font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold text-center inline-flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-[18px] text-metallic-start">psychology</span>
-                    <span>Konsultasi Sistem Pakar</span>
+                    <span class="material-symbols-outlined text-[18px] text-metallic-start">tune</span>
+                    <span>Find Your Match</span>
                 </a>
             </div>
         </div>
@@ -42,7 +41,6 @@
     </div>
 </section>
 
-<!-- Featured Cars -->
 <section class="relative z-10 py-16 md:py-24 lg:py-section-gap px-5 sm:px-8 lg:px-margin-desktop max-w-container-max mx-auto">
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-10 md:mb-16" data-reveal>
         <div>
@@ -50,7 +48,7 @@
                 Featured Collection
             </h2>
             <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant max-w-md">
-                Precision-selected models, ready for Indonesian roads.
+                Handpicked models inspected to uncompromising standards.
             </p>
         </div>
         <a class="font-label-sm text-label-sm text-metallic-start inline-flex items-center gap-2 hover:gap-3.5 transition-all shrink-0"
@@ -62,7 +60,7 @@
 
     @if($latestCars->isEmpty())
     <div class="glass-panel rounded-xl p-10 sm:p-12 text-center text-on-surface-variant">
-        Belum ada mobil yang ditambahkan.
+        No vehicles have been added to the collection yet.
     </div>
     @else
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-gutter">
@@ -85,7 +83,7 @@
                 <h3 class="font-headline-md text-lg sm:text-[22px] font-semibold text-primary mb-1 group-hover:text-metallic-start transition-colors">
                     {{ $car->name }}
                 </h3>
-                <p class="text-on-surface-variant text-xs sm:text-sm mb-4">{{ $car->year }} &middot; {{ $car->transmission ?? 'N/A' }}</p>
+                <p class="text-on-surface-variant text-xs sm:text-sm mb-4">{{ $car->year }} &middot; {{ $car->transmission_label }}</p>
                 <div class="mt-auto pt-3 border-t border-outline-variant/30 dark:border-white/5 flex items-center justify-between gap-3">
                     <span class="text-primary font-bold text-lg sm:text-2xl truncate">{{ $car->price_formatted }}</span>
                     <span class="material-symbols-outlined text-primary bg-surface-container-highest p-2.5 sm:p-3 rounded-full group-hover:bg-metallic-start group-hover:text-white transition-colors shrink-0">
@@ -99,47 +97,59 @@
     @endif
 </section>
 
-<!-- AI Expert System Banner -->
 <section class="relative z-10 pb-16 md:pb-24 px-5 sm:px-8 lg:px-margin-desktop max-w-container-max mx-auto" data-reveal>
     <div class="tilt-card glass-card rounded-2xl p-6 sm:p-10 lg:p-12 border border-metallic-start/30 relative overflow-hidden">
         <div class="absolute -top-24 -right-24 w-72 h-72 bg-metallic-start/15 rounded-full blur-[90px] pointer-events-none"></div>
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
             <div class="max-w-2xl">
                 <span class="font-label-sm text-xs text-metallic-start uppercase tracking-[0.2em] block mb-2">
-                    Intelligent Car Advisor &bull; Personal Concierge
+                    Personal Car Advisor &bull; Tailored Consultation
                 </span>
                 <h2 class="font-headline-xl text-2xl sm:text-3xl lg:text-4xl font-bold text-primary mb-3">
-                    Bingung Memilih Tipe Mobil yang Paling Pas?
+                    Looking for the Right Vehicle for Your Needs?
                 </h2>
                 <p class="text-sm sm:text-body-md text-on-surface-variant leading-relaxed">
-                    Gunakan layanan <strong class="text-primary">Sistem Pakar Elegance Motors</strong>. Hanya dalam 5 langkah singkat, sistem menganalisis anggaran, kapasitas penumpang, dan tujuan perjalanan Anda lalu merekomendasikan unit showroom yang siap test drive.
+                    Use our <strong class="text-primary">Elegance Car Advisor</strong>. In five quick steps covering your budget, passenger capacity, and driving priorities, we match your requirements directly with available vehicles in our showroom.
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row gap-3 shrink-0">
                 <a href="{{ route('es.reset') }}" class="metallic-cta px-8 py-4 rounded-lg font-label-sm text-xs uppercase tracking-widest text-white font-bold text-center inline-flex items-center justify-center gap-2">
-                    <span>Mulai Konsultasi</span>
+                    <span>Start Consultation</span>
                     <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </a>
                 <a href="{{ route('es.landing') }}" class="px-6 py-4 rounded-lg border border-outline-variant hover:bg-surface-container-high font-label-sm text-xs uppercase tracking-widest text-primary font-bold text-center transition-colors">
-                    Pelajari Sistem
+                    How It Works
                 </a>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Showroom Experience -->
 <section class="relative z-10 py-16 md:py-24 lg:py-section-gap bg-surface-container-low/90 border-y border-outline-variant/30 dark:border-white/5 overflow-hidden">
     <div class="max-w-container-max mx-auto px-5 sm:px-8 lg:px-margin-desktop grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
         <div class="order-2 lg:order-1 relative" data-reveal>
-            <div class="grid grid-cols-2 gap-4">
-                <div class="rounded-xl w-full h-48 sm:h-64 lg:h-80 bg-surface-container-high border border-outline-variant/30 dark:border-white/5 tilt-card shadow-lg dark:shadow-2xl flex flex-col items-center justify-center gap-3 p-4">
-                    <span class="material-symbols-outlined text-4xl sm:text-6xl text-metallic-start/80">storefront</span>
-                    <span class="font-label-sm text-[11px] uppercase tracking-widest text-outline text-center">Sudirman Flagship</span>
+            <div class="grid grid-cols-2 gap-4 sm:gap-5 items-start">
+                <div class="tilt-card group relative rounded-2xl w-full h-56 sm:h-72 lg:h-[360px] overflow-hidden glass-card border border-outline-variant/30 shadow-lg dark:shadow-2xl">
+                    <img
+                        src="{{ asset('images/showroom/sudirman-flagship.jpg') }}"
+                        alt="Sudirman Flagship Showroom"
+                        loading="lazy"
+                        class="tilt-media w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-4 sm:p-5">
+                        <span class="font-label-sm text-[10px] uppercase tracking-widest text-metallic-start font-bold">Jakarta Boulevard</span>
+                        <span class="font-headline-md text-sm sm:text-lg font-bold text-white mt-0.5">Sudirman Flagship</span>
+                    </div>
                 </div>
-                <div class="rounded-xl w-full h-48 sm:h-64 lg:h-80 bg-surface-container-high border border-outline-variant/30 dark:border-white/5 tilt-card shadow-lg dark:shadow-2xl flex flex-col items-center justify-center gap-3 p-4">
-                    <span class="material-symbols-outlined text-4xl sm:text-6xl text-metallic-start/80">support_agent</span>
-                    <span class="font-label-sm text-[11px] uppercase tracking-widest text-outline text-center">Private Concierge</span>
+                <div class="tilt-card group relative rounded-2xl w-full h-56 sm:h-72 lg:h-[360px] overflow-hidden glass-card border border-outline-variant/30 shadow-lg dark:shadow-2xl sm:mt-6">
+                    <img
+                        src="{{ asset('images/showroom/private-concierge.jpg') }}"
+                        alt="Private Concierge Lounge"
+                        loading="lazy"
+                        class="tilt-media w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-4 sm:p-5">
+                        <span class="font-label-sm text-[10px] uppercase tracking-widest text-metallic-start font-bold">Client Lounge</span>
+                        <span class="font-headline-md text-sm sm:text-lg font-bold text-white mt-0.5">Private Concierge</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -148,7 +158,7 @@
                 The Jakarta<br />Experience.
             </h2>
             <p class="font-body-lg text-base sm:text-body-lg text-on-surface-variant mb-8 leading-relaxed">
-                Located in the heart of Sudirman, our showroom is more than a dealership. It's a sanctuary for automotive enthusiasts where technology meets hospitality.
+                Located in the heart of Sudirman, our flagship gallery is more than a dealership. It is a dedicated space for automotive enthusiasts where craftsmanship meets private hospitality.
             </p>
             <div class="space-y-5 sm:space-y-6 mb-8 sm:mb-10">
                 <div class="flex gap-4 items-start">
@@ -158,7 +168,7 @@
                     <div>
                         <h4 class="font-body-lg text-base sm:text-body-lg font-bold text-primary">Certified Origins</h4>
                         <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant">
-                            Every vehicle undergoes a 200-point rigorous technical inspection.
+                            Every vehicle passes a comprehensive 200-point mechanical and structural inspection.
                         </p>
                     </div>
                 </div>
@@ -167,9 +177,9 @@
                         <span class="material-symbols-outlined text-metallic-start">auto_fix</span>
                     </div>
                     <div>
-                        <h4 class="font-body-lg text-base sm:text-body-lg font-bold text-primary">Elite Maintenance</h4>
+                        <h4 class="font-body-lg text-base sm:text-body-lg font-bold text-primary">Dedicated Aftercare</h4>
                         <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant">
-                            Specialized service bays with original parts and trained technicians.
+                            Specialized service bays staffed by factory-trained technicians using genuine components.
                         </p>
                     </div>
                 </div>
@@ -183,7 +193,6 @@
 
 @include('components.official-insurance-partners', ['officialPartners' => $officialPartners ?? []])
 
-<!-- Latest Articles Preview -->
 @if($latestArticles->isNotEmpty())
 <section class="relative z-10 py-16 md:py-24 lg:py-section-gap px-5 sm:px-8 lg:px-margin-desktop max-w-container-max mx-auto">
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-10 md:mb-16" data-reveal>
@@ -199,13 +208,13 @@
             <a href="{{ route('articles.show', $article->slug) }}"
                 class="tilt-card group glass-card rounded-2xl overflow-hidden border border-outline-variant/30 h-full flex flex-col">
                 <div class="relative h-48 overflow-hidden">
-                    <img src="{{ Storage::url($article->image) }}" alt="{{ $article->title }}" loading="lazy"
+                    <img src="{{ Storage::url($article->image) }}" alt="{{ $article->display_title }}" loading="lazy"
                         class="tilt-media w-full h-full object-cover" />
                 </div>
                 <div class="p-5 sm:p-6">
                     <span class="font-label-sm text-[11px] sm:text-label-sm text-metallic-start uppercase">{{ $article->category->name }}</span>
                     <h3 class="font-headline-md text-lg sm:text-[20px] font-semibold text-primary mt-2 group-hover:text-metallic-start transition-colors line-clamp-2">
-                        {{ $article->title }}
+                        {{ $article->display_title }}
                     </h3>
                 </div>
             </a>

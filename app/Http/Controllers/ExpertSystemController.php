@@ -47,9 +47,6 @@ class ExpertSystemController extends Controller
         return redirect()->route('es.step1');
     }
 
-    /**
-     * Unified Instant Wizard (Steps 1-5 in a single zero-lag view)
-     */
     public function step1(): View
     {
         return $this->renderWizard(1);
@@ -81,7 +78,6 @@ class ExpertSystemController extends Controller
         $draft = session(self::SESSION_KEY, []);
         $cfOptions = CertaintyFactorService::CF_USER_OPTIONS;
 
-        // Guard initialStep if draft is empty
         if ($initialStep > 1 && empty($draft['step1'])) {
             $initialStep = 1;
         }
@@ -97,9 +93,6 @@ class ExpertSystemController extends Controller
         ]);
     }
 
-    /**
-     * Single-request submission from the instant wizard -> saves consultation & redirects straight to Result
-     */
     public function submitAll(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -116,10 +109,10 @@ class ExpertSystemController extends Controller
             'customer_name' => ['nullable', 'string', 'max:120'],
             'customer_phone' => ['nullable', 'string', 'max:30'],
         ], [
-            'step1_fact.required' => 'Silakan pilih kisaran budget pembelian mobil Anda.',
-            'step2_fact.required' => 'Silakan pilih kapasitas penumpang yang dibutuhkan.',
-            'step3_facts.required' => 'Pilih minimal satu tujuan penggunaan mobil.',
-            'step3_facts.min' => 'Pilih minimal satu tujuan penggunaan mobil.',
+            'step1_fact.required' => 'Please select your purchase budget range.',
+            'step2_fact.required' => 'Please select your required passenger capacity.',
+            'step3_facts.required' => 'Please select at least one primary driving purpose.',
+            'step3_facts.min' => 'Please select at least one primary driving purpose.',
         ]);
 
         $factMap = [
@@ -146,7 +139,6 @@ class ExpertSystemController extends Controller
         return redirect()->route('es.result', ['sessionCode' => $consultation->session_code]);
     }
 
-    // Legacy per-step POST handlers kept for backward compatibility
     public function storeStep1(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -276,10 +268,25 @@ class ExpertSystemController extends Controller
             ->where('session_code', $sessionCode)
             ->firstOrFail();
 
+        $carTypesByCode = CarType::all()->keyBy('code');
+        $localizeHypothesis = function (?array $item) use ($carTypesByCode): ?array {
+            if (!$item) {
+                return null;
+            }
+            $code = strtoupper((string) ($item['code'] ?? ''));
+            if (isset($carTypesByCode[$code])) {
+                $ct = $carTypesByCode[$code];
+                $item['name'] = $ct->display_name;
+                $item['characteristics'] = $ct->display_characteristics;
+                $item['description'] = $ct->display_description;
+            }
+            return $item;
+        };
+
         $results = $consultation->results_json ?? [];
-        $primary = $results['primary'] ?? null;
-        $alternatives = $results['alternatives'] ?? [];
-        $allHypotheses = $results['all_hypotheses'] ?? [];
+        $primary = $localizeHypothesis($results['primary'] ?? null);
+        $alternatives = array_values(array_filter(array_map($localizeHypothesis, $results['alternatives'] ?? [])));
+        $allHypotheses = array_values(array_filter(array_map($localizeHypothesis, $results['all_hypotheses'] ?? [])));
 
         $triggeredTypeIds = collect($allHypotheses)
             ->where('cf_combine', '>', 0)
@@ -337,7 +344,7 @@ class ExpertSystemController extends Controller
         $consultation->delete();
 
         return redirect()->route('es.history')
-            ->with('success', "Riwayat konsultasi {$sessionCode} berhasil dihapus.");
+            ->with('success', "Consultation record {$sessionCode} has been deleted.");
     }
 
     /**
@@ -352,7 +359,7 @@ class ExpertSystemController extends Controller
 
             $consultation = Consultation::create([
                 'session_code' => $sessionCode,
-                'customer_name' => $customerName ?: 'Pelanggan Showroom',
+                'customer_name' => $customerName ?: 'Showroom Guest',
                 'customer_phone' => $customerPhone ?: null,
                 'top_car_type_id' => $calculation['primary']['car_type_id'] ?? null,
                 'top_cf_percentage' => $calculation['primary']['percentage'] ?? 0,

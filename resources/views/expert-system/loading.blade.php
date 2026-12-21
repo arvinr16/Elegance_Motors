@@ -1,5 +1,5 @@
 @extends('layouts.front')
-@section('title', 'Menyiapkan Rekomendasi Mobil — Elegance MOTORS')
+@section('title', 'Preparing Vehicle Recommendations | Elegance Motors')
 
 @push('styles')
 <style>
@@ -42,17 +42,17 @@
                 Elegance Motors Concierge
             </span>
             <h1 class="font-headline-md text-xl sm:text-2xl font-bold text-primary mb-2">
-                Menyiapkan Rekomendasi Mobil...
+                Preparing Your Recommendations...
             </h1>
             <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                Mencocokkan kebutuhan Anda dengan koleksi unit terbaik yang tersedia di showroom kami.
+                Matching your driving profile with available vehicles in our showroom collection.
             </p>
 
             <form action="{{ route('es.execute') }}" method="POST" id="executeCfForm" class="mt-5">
                 @csrf
                 <noscript>
                     <button type="submit" class="metallic-cta px-8 py-3.5 rounded-lg text-xs font-label-sm uppercase tracking-widest text-white font-bold">
-                        Lihat Hasil Rekomendasi
+                        View Recommendations
                     </button>
                 </noscript>
             </form>

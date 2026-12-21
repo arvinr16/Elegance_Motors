@@ -97,7 +97,7 @@ class AlternativeController extends Controller
                 'contact_info' => $validated['contact_info'] ?? null,
                 'ojk_license_number' => $validated['ojk_license_number'] ?: null,
                 'ojk_verified' => $request->boolean('ojk_verified', false),
-                'data_source' => $validated['data_source'] ?: 'Manual Owner',
+                'data_source' => $validated['data_source'] ?: 'Manual Entry',
                 'is_active' => $request->boolean('is_active', true),
                 'is_official_partner' => $request->boolean('is_official_partner', false),
                 'sort_order' => (Alternative::max('sort_order') ?? 0) + 1,
@@ -118,7 +118,7 @@ class AlternativeController extends Controller
 
         return redirect()
             ->route('dss.alternatives.index')
-            ->with('success', "Alternatif asuransi {$validated['name']} berhasil ditambahkan ke matriks keputusan.");
+            ->with('success', "Insurance partner candidate {$validated['name']} added to the decision matrix.");
     }
 
     public function edit(Alternative $alternative)
@@ -190,39 +190,36 @@ class AlternativeController extends Controller
 
         return redirect()
             ->route('dss.alternatives.index')
-            ->with('success', "Data alternatif {$alternative->name} berhasil diperbarui.");
+            ->with('success', "Partner {$alternative->name} updated.");
     }
 
-    /**
-     * Download CSV template for importing OJK general insurance candidates.
-     */
     public function downloadCsvTemplate(): StreamedResponse
     {
-        $filename = 'Template_Import_Asuransi_OJK_EleganceMotors.csv';
+        $filename = 'EleganceMotors_Insurance_Partners_Template.csv';
 
         return response()->streamDownload(function () {
             $handle = fopen('php://output', 'w');
             fwrite($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, [
-                'kode',
-                'nama_perusahaan',
-                'nomor_izin_ojk',
-                'kontak',
-                'deskripsi',
+                'code',
+                'company_name',
+                'ojk_license_number',
+                'contact_info',
+                'short_description',
                 'c1',
                 'c2',
                 'c3',
                 'c4',
-                'mitra_resmi',
+                'official_partner',
             ]);
 
             fputcsv($handle, [
                 'A16',
                 'BCA Insurance',
-                'Terdaftar & Diawasi OJK — Asuransi Umum',
+                'Registered & Supervised by OJK - General Insurance',
                 'Halo BCA 1 500 888',
-                'Anak usaha Bank BCA dengan layanan klaim terintegrasi untuk kendaraan bermotor.',
+                'Integrated motor insurance protection backed by BCA Group claim service.',
                 4,
                 5,
                 3,
@@ -233,9 +230,9 @@ class AlternativeController extends Controller
             fputcsv($handle, [
                 'A17',
                 'Sompo Insurance Indonesia',
-                'Terdaftar & Diawasi OJK — Asuransi Umum',
-                '1 4051 • customer@sompo.co.id',
-                'Produk AutoFirst dengan standar perbaikan bengkel rekanan yang rapi.',
+                'Registered & Supervised by OJK - General Insurance',
+                '1 4051 / customer@sompo.co.id',
+                'AutoFirst motor coverage with standardized partner body shop repairs.',
                 4,
                 4,
                 3,
@@ -249,33 +246,27 @@ class AlternativeController extends Controller
         ]);
     }
 
-    /**
-     * Import one or many insurance alternatives from an OJK / Excel CSV file.
-     * Supports both comma (,) and semicolon (;) delimiters for Indonesian Excel compatibility.
-     */
     public function importCsv(Request $request): RedirectResponse
     {
         $request->validate([
             'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
         ], [
-            'csv_file.required' => 'Pilih file CSV terlebih dahulu sebelum mengimpor.',
-            'csv_file.mimes' => 'Format file harus berupa .csv (Comma/Semicolon Separated Values).',
+            'csv_file.required' => 'Please select a CSV file to import.',
+            'csv_file.mimes' => 'File must be a valid .csv document.',
         ]);
 
         $file = $request->file('csv_file');
         $rawContent = file_get_contents($file->getRealPath());
         if ($rawContent === false || trim($rawContent) === '') {
-            return back()->withErrors(['csv_file' => 'File CSV kosong atau tidak dapat dibaca.']);
+            return back()->withErrors(['csv_file' => 'The uploaded CSV file is empty or unreadable.']);
         }
 
-        // Strip UTF-8 BOM if present
         $rawContent = preg_replace('/^\xEF\xBB\xBF/', '', $rawContent);
         $lines = preg_split('/\r\n|\r|\n/', trim($rawContent));
         if (!$lines || count($lines) < 2) {
-            return back()->withErrors(['csv_file' => 'File CSV harus memiliki baris header dan minimal 1 baris data.']);
+            return back()->withErrors(['csv_file' => 'CSV file must contain a header row and at least one data row.']);
         }
 
-        // Detect delimiter (semicolon vs comma) from header line
         $headerLine = $lines[0];
         $delimiter = substr_count($headerLine, ';') > substr_count($headerLine, ',') ? ';' : ',';
 
@@ -305,13 +296,13 @@ class AlternativeController extends Controller
                     $row[$key] = isset($cols[$idx]) ? trim((string) $cols[$idx]) : '';
                 }
 
-                $name = $row['nama_perusahaan'] ?? $row['nama'] ?? $row['name'] ?? '';
+                $name = $row['company_name'] ?? $row['nama_perusahaan'] ?? $row['nama'] ?? $row['name'] ?? '';
                 if ($name === '') {
                     $skippedRows++;
                     continue;
                 }
 
-                $code = strtoupper($row['kode'] ?? $row['code'] ?? '');
+                $code = strtoupper($row['code'] ?? $row['kode'] ?? '');
                 $existing = null;
                 if ($code !== '') {
                     $existing = Alternative::where('code', $code)->first();
@@ -320,10 +311,11 @@ class AlternativeController extends Controller
                     $existing = Alternative::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
                 }
 
-                $license = $row['nomor_izin_ojk'] ?? $row['status_ojk'] ?? $row['ojk_license_number'] ?? 'Terdaftar & Diawasi OJK — Asuransi Umum';
-                $contact = $row['kontak'] ?? $row['contact_info'] ?? null;
-                $desc = $row['deskripsi'] ?? $row['short_description'] ?? null;
-                $isOfficial = in_array(mb_strtolower($row['mitra_resmi'] ?? '0'), ['1', 'ya', 'yes', 'true'], true);
+                $license = $row['ojk_license_number'] ?? $row['nomor_izin_ojk'] ?? $row['status_ojk'] ?? 'Registered & Supervised by OJK - General Insurance';
+                $contact = $row['contact_info'] ?? $row['kontak'] ?? null;
+                $desc = $row['short_description'] ?? $row['deskripsi'] ?? null;
+                $rawOfficial = $row['official_partner'] ?? $row['mitra_resmi'] ?? '0';
+                $isOfficial = in_array(mb_strtolower($rawOfficial), ['1', 'ya', 'yes', 'true'], true);
 
                 if ($existing) {
                     $existing->update([
@@ -332,7 +324,7 @@ class AlternativeController extends Controller
                         'ojk_verified' => true,
                         'contact_info' => $contact !== '' ? $contact : $existing->contact_info,
                         'short_description' => $desc !== '' ? $desc : $existing->short_description,
-                        'data_source' => 'Import CSV OJK',
+                        'data_source' => 'OJK CSV Import',
                         'is_official_partner' => $isOfficial,
                     ]);
                     $alternative = $existing;
@@ -345,11 +337,11 @@ class AlternativeController extends Controller
                     $alternative = Alternative::create([
                         'code' => $code,
                         'name' => $name,
-                        'ojk_license_number' => $license ?: 'Terdaftar & Diawasi OJK — Asuransi Umum',
+                        'ojk_license_number' => $license ?: 'Registered & Supervised by OJK - General Insurance',
                         'ojk_verified' => true,
                         'contact_info' => $contact ?: null,
                         'short_description' => $desc ?: null,
-                        'data_source' => 'Import CSV OJK',
+                        'data_source' => 'OJK CSV Import',
                         'is_active' => true,
                         'is_official_partner' => $isOfficial,
                         'sort_order' => $maxSort,
@@ -357,9 +349,9 @@ class AlternativeController extends Controller
                     $createdCount++;
                 }
 
-                // Parse C1..C4 scores (clamped between 1 and 5, default 3 if omitted)
                 foreach ($criteria as $codeLower => $crit) {
                     $rawScore = $row[$codeLower]
+                        ?? $row[$codeLower . '_score']
                         ?? $row[$codeLower . '_skor']
                         ?? $row['skor_' . $codeLower]
                         ?? 3;
@@ -372,7 +364,7 @@ class AlternativeController extends Controller
                         ],
                         [
                             'score' => $scoreInt,
-                            'notes' => 'Diimpor dari CSV Referensi OJK',
+                            'notes' => 'Imported from CSV',
                         ]
                     );
                 }
@@ -380,12 +372,12 @@ class AlternativeController extends Controller
         });
 
         if ($createdCount === 0 && $updatedCount === 0) {
-            return back()->withErrors(['csv_file' => 'Tidak ada baris valid yang dapat diimpor. Pastikan nama kolom sesuai template CSV OJK.']);
+            return back()->withErrors(['csv_file' => 'No valid rows found. Please follow the CSV template column headers.']);
         }
 
-        $msg = "Import CSV OJK selesai: {$createdCount} alternatif baru ditambahkan, {$updatedCount} data diperbarui.";
+        $msg = "CSV import completed: {$createdCount} added, {$updatedCount} updated.";
         if ($skippedRows > 0) {
-            $msg .= " ({$skippedRows} baris dilewati karena nama perusahaan kosong).";
+            $msg .= " ({$skippedRows} skipped due to empty company name).";
         }
 
         return redirect()
@@ -396,19 +388,19 @@ class AlternativeController extends Controller
     public function toggleActive(Alternative $alternative): RedirectResponse
     {
         $alternative->update(['is_active' => !$alternative->is_active]);
-        $statusText = $alternative->is_active ? 'diaktifkan kembali dalam perhitungan TOPSIS' : 'dinonaktifkan dari perhitungan TOPSIS';
+        $statusText = $alternative->is_active ? 'enabled in TOPSIS matrix' : 'disabled from TOPSIS matrix';
 
-        return back()->with('success', "{$alternative->name} berhasil {$statusText}.");
+        return back()->with('success', "{$alternative->name} {$statusText}.");
     }
 
     public function toggleOfficialPartner(Alternative $alternative): RedirectResponse
     {
         $alternative->update(['is_official_partner' => !$alternative->is_official_partner]);
         $statusText = $alternative->is_official_partner
-            ? 'ditetapkan sebagai Mitra Resmi Showroom Elegance Motors'
-            : 'dilepas dari daftar Mitra Resmi Showroom';
+            ? 'designated as an Official Showroom Partner'
+            : 'removed from Official Showroom Partners';
 
-        return back()->with('success', "{$alternative->name} berhasil {$statusText}.");
+        return back()->with('success', "{$alternative->name} {$statusText}.");
     }
 
     public function destroy(Alternative $alternative): RedirectResponse
@@ -418,19 +410,16 @@ class AlternativeController extends Controller
 
         return redirect()
             ->route('dss.alternatives.index')
-            ->with('success', "Alternatif {$name} berhasil dihapus.");
+            ->with('success', "Partner {$name} removed.");
     }
 
-    /**
-     * Restore exact 15 OJK/validated baseline insurance companies and 4 criteria.
-     */
     public function resetBaseline(): RedirectResponse
     {
         DssBaselineSeeder::resetAllToBaseline();
 
         return redirect()
             ->route('dss.alternatives.index')
-            ->with('success', 'Seluruh data kriteria dan 15 alternatif asuransi berhasil dipulihkan ke Data Acuan Final (OJK/IKNB).');
+            ->with('success', 'All criteria and 15 insurance alternatives restored to the OJK/IKNB baseline dataset.');
     }
 
     private function generateNextCode(): string

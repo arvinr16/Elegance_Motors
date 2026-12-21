@@ -16,7 +16,7 @@ class MessageController extends Controller
 
     public function show(Message $message)
     {
-        if (! $message->is_read) {
+        if (!$message->is_read) {
             $message->update(['is_read' => true]);
         }
         return view('admin.messages.show', compact('message'));
@@ -25,12 +25,12 @@ class MessageController extends Controller
     public function markRead(Message $message)
     {
         $message->update(['is_read' => true]);
-        return back()->with('success', 'Pesan ditandai sudah dibaca!');
+        return back()->with('success', 'Inquiry marked as read.');
     }
 
     public function destroy(Message $message)
     {
         $message->delete();
-        return redirect()->route('admin.messages.index')->with('success', 'Pesan berhasil dihapus!');
+        return redirect()->route('admin.messages.index')->with('success', 'Inquiry deleted.');
     }
 }

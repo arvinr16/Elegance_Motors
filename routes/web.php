@@ -19,20 +19,13 @@ use App\Http\Controllers\Dss\AlternativeController as DssAlternativeController;
 use App\Http\Controllers\Dss\ReportController as DssReportController;
 use App\Http\Controllers\ProfileController;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes — Elegance Motors Integrated Ecosystem
-|--------------------------------------------------------------------------
-*/
-
-// => PUBLIC - Halaman Web Company Profile
+// Public pages
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Katalog & Detail Mobil
 Route::get('/cars', [CarController::class, 'index'])->name('cars.index');
 Route::get('/cars/{car:slug}', [CarController::class, 'show'])->name('cars.show');
 
-// Sistem Pakar Pemilihan Mobil
+// Car Advisor consultation module
 Route::prefix('sistem-pakar')->name('es.')->group(function () {
     Route::get('/', [ExpertSystemController::class, 'landing'])->name('landing');
     Route::get('/konsultasi/mulai-ulang', [ExpertSystemController::class, 'reset'])->name('reset');
@@ -62,18 +55,15 @@ Route::prefix('sistem-pakar')->name('es.')->group(function () {
     Route::delete('/riwayat/{sessionCode}', [ExpertSystemController::class, 'destroyHistory'])->name('history.destroy');
 });
 
-// Artikel
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/articles/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
 
-// Halaman Statis (About, Services, dll)
 Route::get('/pages/{page:slug}', [PageController::class, 'show'])->name('pages.show');
 
-// Kontak
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
-// => AUTENTIKASI - Bawaan Laravel Breeze
+// Auth & profile
 Route::get('/dashboard', function () {
     if (auth()->user()->is_admin) {
         return redirect()->route('admin.dashboard');
@@ -89,7 +79,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__ . '/auth.php';
 
-// => ADMIN - Halaman Katalog, Konten & CRM
+// Admin catalog, content & CRM
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', function () {
         $totalCars = \App\Models\Car::count();
@@ -119,7 +109,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('car-images/{image}', [AdminCarController::class, 'deleteImage'])->name('car-images.delete');
 });
 
-// => ADMIN DSS - Sistem Pendukung Keputusan Mitra Asuransi (Metode TOPSIS)
+// Admin Insurance DSS (TOPSIS)
 Route::middleware(['auth', 'admin'])->prefix('admin/dss')->name('dss.')->group(function () {
     Route::get('/', [DssDashboardController::class, 'index'])->name('dashboard');
     Route::get('/topsis', [DssDashboardController::class, 'topsis'])->name('topsis');

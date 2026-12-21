@@ -1,10 +1,4 @@
 <?php
-// ============================================================
-//  FILE: app/Http/Controllers/Front/ContactController.php
-//  REVISI dari versi PDF — store() sekarang memvalidasi field
-//  'phone' karena form contact/index.blade.php mengirim field ini
-//  (sesuai migration messages: name, email, phone, message)
-// ============================================================
 
 namespace App\Http\Controllers\Front;
 
@@ -30,6 +24,6 @@ class ContactController extends Controller
 
         Message::create($validated);
 
-        return back()->with('success', 'Pesan Anda berhasil dikirim! Tim kami akan segera menghubungi Anda.');
+        return back()->with('success', 'Your inquiry has been sent. Our concierge team will contact you shortly.');
     }
 }

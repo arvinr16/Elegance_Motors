@@ -11,23 +11,22 @@ class KnowledgeBaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. 5 Hipotesis (Tipe Mobil: T01 - T05)
         $carTypesData = [
             [
                 'code' => 'T01',
                 'name' => 'City Car (Hatchback)',
                 'slug' => 'city-car-hatchback',
-                'characteristics' => 'Kecil, irit, 4-5 penumpang',
-                'description' => 'Mobil kompak yang lincah untuk mobilitas harian di perkotaan, hemat bahan bakar, mudah diparkir, serta ideal untuk 1 hingga 5 penumpang dengan biaya perawatan ekonomis.',
+                'characteristics' => 'Compact, fuel-efficient, 4–5 passengers',
+                'description' => 'Nimble urban hatchback built for effortless daily commuting, tight city parking, low fuel consumption, and economical maintenance for up to five passengers.',
                 'badge_color' => '#2563EB',
                 'icon' => 'compact-car',
             ],
             [
                 'code' => 'T02',
-                'name' => 'MPV Keluarga',
+                'name' => 'Family MPV',
                 'slug' => 'mpv-keluarga',
-                'characteristics' => '7 penumpang, nyaman, perjalanan jauh',
-                'description' => 'Multi Purpose Vehicle dengan kabin lega untuk 5 hingga 7 penumpang, suspensi empuk, bagasi fleksibel, dan kenyamanan optimal untuk aktivitas keluarga maupun perjalanan luar kota.',
+                'characteristics' => '7 passengers, spacious cabin, long-distance comfort',
+                'description' => 'Versatile Multi-Purpose Vehicle offering generous three-row seating for 5 to 7 passengers, supple ride quality, and flexible cargo space for family journeys.',
                 'badge_color' => '#16A34A',
                 'icon' => 'family-van',
             ],
@@ -35,26 +34,26 @@ class KnowledgeBaseSeeder extends Seeder
                 'code' => 'T03',
                 'name' => 'SUV',
                 'slug' => 'suv',
-                'characteristics' => 'Tangguh, off-road, ground clearance tinggi',
-                'description' => 'Sport Utility Vehicle dengan ground clearance tinggi, sasis kokoh, dan tenaga besar untuk menaklukkan jalan bergelombang, tanjakan, maupun medan berat/off-road.',
+                'characteristics' => 'Commanding stance, high ground clearance, all-terrain',
+                'description' => 'Robust Sport Utility Vehicle engineered with high ground clearance, strong chassis rigidity, and confident torque for highways, steep grades, and rough terrain.',
                 'badge_color' => '#FF2800',
                 'icon' => 'suv',
             ],
             [
                 'code' => 'T04',
-                'name' => 'Sedan',
+                'name' => 'Executive Sedan',
                 'slug' => 'sedan',
-                'characteristics' => 'Elegan, nyaman, pribadi/kota',
-                'description' => 'Mobil berdesain elegan dan aerodinamis dengan stabilitas berkendara tinggi, kabin senyap, dan citra prestisius untuk kebutuhan eksekutif maupun penggunaan pribadi di dalam kota.',
+                'characteristics' => 'Refined aerodynamics, quiet cabin, executive comfort',
+                'description' => 'Sleek, composed sedan delivering poised handling, whisper-quiet cabin acoustics, and understated prestige for executive travel and urban driving.',
                 'badge_color' => '#0F172A',
                 'icon' => 'sedan',
             ],
             [
                 'code' => 'T05',
-                'name' => 'Pickup / Mobil Niaga',
+                'name' => 'Commercial Pickup',
                 'slug' => 'pickup-mobil-niaga',
-                'characteristics' => 'Angkut barang, mesin bandel',
-                'description' => 'Kendaraan niaga tangguh dengan bak luas, daya angkut besar, mesin bandel, dan efisiensi operasional tinggi untuk mendukung berbagai kebutuhan usaha dan distribusi barang.',
+                'characteristics' => 'High payload capacity, durable utility powertrain',
+                'description' => 'Purpose-built commercial vehicle featuring a wide cargo bed, dependable high-torque engine, and low operating costs for business logistics and distribution.',
                 'badge_color' => '#D97706',
                 'icon' => 'pickup',
             ],
@@ -68,14 +67,12 @@ class KnowledgeBaseSeeder extends Seeder
             );
         }
 
-        // 2. 10 Gejala / Fakta (F01 - F10)
         $factsData = [
-            // Step 1: Budget
             [
                 'code' => 'F01',
                 'category' => 'Budget',
-                'label' => '≤ Rp 150.000.000',
-                'description' => 'Anggaran ekonomis hingga Rp 150 juta untuk kendaraan pertama atau efisiensi biaya.',
+                'label' => 'Up to IDR 150,000,000',
+                'description' => 'Entry-level budget up to IDR 150M focused on practical daily mobility and low ownership cost.',
                 'step_number' => 1,
                 'input_type' => 'single',
                 'sort_order' => 1,
@@ -83,8 +80,8 @@ class KnowledgeBaseSeeder extends Seeder
             [
                 'code' => 'F02',
                 'category' => 'Budget',
-                'label' => 'Rp 150.000.000 – Rp 300.000.000',
-                'description' => 'Anggaran menengah dengan pilihan fitur modern, kenyamanan, dan performa seimbang.',
+                'label' => 'IDR 150,000,000 – IDR 300,000,000',
+                'description' => 'Mid-range budget balancing modern safety features, cabin space, and everyday comfort.',
                 'step_number' => 1,
                 'input_type' => 'single',
                 'sort_order' => 2,
@@ -92,74 +89,71 @@ class KnowledgeBaseSeeder extends Seeder
             [
                 'code' => 'F03',
                 'category' => 'Budget',
-                'label' => '> Rp 300.000.000',
-                'description' => 'Anggaran premium untuk kenyamanan maksimal, fitur keselamatan lengkap, dan performa tinggi.',
+                'label' => 'Above IDR 300,000,000',
+                'description' => 'Executive & luxury budget prioritizing flagship comfort, advanced technology, and performance.',
                 'step_number' => 1,
                 'input_type' => 'single',
                 'sort_order' => 3,
             ],
-            // Step 2: Kapasitas Penumpang
             [
                 'code' => 'F04',
-                'category' => 'Penumpang',
-                'label' => '≤ 4 orang',
-                'description' => 'Digunakan untuk pribadi, pasangan, atau keluarga kecil (maksimal 4 penumpang).',
+                'category' => 'Passengers',
+                'label' => 'Up to 4 passengers',
+                'description' => 'Ideal for solo driving, couples, or small families needing up to four seats.',
                 'step_number' => 2,
                 'input_type' => 'single',
                 'sort_order' => 4,
             ],
             [
                 'code' => 'F05',
-                'category' => 'Penumpang',
-                'label' => '5 – 7 orang',
-                'description' => 'Membutuhkan kapasitas kabin besar untuk keluarga atau rombongan 5 hingga 7 penumpang.',
+                'category' => 'Passengers',
+                'label' => '5 – 7 passengers',
+                'description' => 'Spacious multi-row seating required for larger families or group travel.',
                 'step_number' => 2,
                 'input_type' => 'single',
                 'sort_order' => 5,
             ],
-            // Step 3: Tujuan Penggunaan
             [
                 'code' => 'F06',
-                'category' => 'Tujuan',
-                'label' => 'Harian di dalam kota',
-                'description' => 'Mobilitas kerja, kuliah, dan aktivitas rutin di jalanan perkotaan yang padat.',
+                'category' => 'Usage',
+                'label' => 'Daily city commuting',
+                'description' => 'Work commutes, errands, and routine driving across busy metropolitan streets.',
                 'step_number' => 3,
                 'input_type' => 'multi',
                 'sort_order' => 6,
             ],
             [
                 'code' => 'F07',
-                'category' => 'Tujuan',
-                'label' => 'Keluarga / perjalanan jauh',
-                'description' => 'Mudik, liburan, atau perjalanan antarkota bersama keluarga yang mengutamakan kenyamanan.',
+                'category' => 'Usage',
+                'label' => 'Family & long-distance travel',
+                'description' => 'Out-of-town road trips and family holidays where ride comfort and luggage space come first.',
                 'step_number' => 3,
                 'input_type' => 'multi',
                 'sort_order' => 7,
             ],
             [
                 'code' => 'F08',
-                'category' => 'Tujuan',
-                'label' => 'Medan berat / off-road',
-                'description' => 'Melintasi jalan berbatu, berlubang, tanjakan terjal, atau area proyek dan semi off-road.',
+                'category' => 'Usage',
+                'label' => 'Rough roads & all-terrain',
+                'description' => 'Uneven roads, steep inclines, project sites, or light off-road routes.',
                 'step_number' => 3,
                 'input_type' => 'multi',
                 'sort_order' => 8,
             ],
             [
                 'code' => 'F09',
-                'category' => 'Tujuan',
-                'label' => 'Usaha / angkut barang',
-                'description' => 'Operasional bisnis, logistik, pengiriman dagangan, atau angkut muatan berat.',
+                'category' => 'Usage',
+                'label' => 'Business & cargo transport',
+                'description' => 'Commercial deliveries, equipment hauling, and high-payload business operations.',
                 'step_number' => 3,
                 'input_type' => 'multi',
                 'sort_order' => 9,
             ],
-            // Step 4: Prioritas Khusus
             [
                 'code' => 'F10',
-                'category' => 'Prioritas',
-                'label' => 'Irit BBM',
-                'description' => 'Mengutamakan efisiensi konsumsi bahan bakar untuk menekan biaya operasional harian.',
+                'category' => 'Priority',
+                'label' => 'Fuel efficiency',
+                'description' => 'Prioritizes low fuel consumption to keep routine running costs minimal.',
                 'step_number' => 4,
                 'input_type' => 'multi',
                 'sort_order' => 10,
@@ -174,9 +168,7 @@ class KnowledgeBaseSeeder extends Seeder
             );
         }
 
-        // 3. 32 Basis Aturan (Rule Base v2: R1-R10 inti + R11-R32 perluasan cakupan 100%)
         $rulesData = [
-            // === Aturan Inti (v1: R1 - R10) ===
             [
                 'code' => 'R1',
                 'facts' => ['F01', 'F04', 'F06'],
@@ -248,7 +240,6 @@ class KnowledgeBaseSeeder extends Seeder
                 'description' => 'IF Penumpang 5-7 AND Medan berat/off-road THEN SUV',
             ],
 
-            // === Aturan Revisi v2 (R11 - R32): Menutup seluruh celah kombinasi real pelanggan ===
             [
                 'code' => 'R11',
                 'facts' => ['F01', 'F04', 'F07'],

@@ -21,6 +21,19 @@ class ConsultationAnswer extends Model
         'cf_user' => 'float',
     ];
 
+    public function getDisplayCfLabelAttribute(): string
+    {
+        $clean = trim((string) preg_replace('/\s*\(CF[^)]*\)/i', '', (string) $this->cf_label));
+
+        return match (mb_strtolower($clean)) {
+            'sangat yakin', 'very certain' => 'Very Certain',
+            'cukup yakin', 'confident' => 'Confident',
+            'kurang yakin', 'somewhat sure' => 'Somewhat Sure',
+            'tidak yakin', 'unsure' => 'Unsure',
+            default => $clean !== '' ? $clean : 'Confident',
+        };
+    }
+
     public function consultation(): BelongsTo
     {
         return $this->belongsTo(Consultation::class);

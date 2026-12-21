@@ -41,7 +41,7 @@ class DashboardController extends Controller
 
         $radarLabels = [];
         foreach ($result['criteria'] ?? [] as $crit) {
-            $radarLabels[] = $crit->code . ': ' . $crit->name;
+            $radarLabels[] = $crit->code . ': ' . $crit->display_name;
         }
 
         $radarDatasets = [];
@@ -96,23 +96,23 @@ class DashboardController extends Controller
 
         $presets = [
             'baseline' => [
-                'label' => 'Standar Elegance Motors (Acuan)',
-                'description' => 'Keseimbangan optimal kualitas klaim (65%), profit komisi (20%), dan jaringan bengkel (15%).',
+                'label' => 'Elegance Motors Standard',
+                'description' => 'Balanced weightings across claim service quality (65%), commercial commission (20%), and workshop network (15%).',
                 'weights' => ['C1' => 35, 'C2' => 30, 'C3' => 20, 'C4' => 15],
             ],
             'customer_first' => [
-                'label' => 'Prioritas Kepuasan & Reputasi',
-                'description' => 'Memaksimalkan kecepatan & persetujuan klaim untuk melindungi brand premium showroom.',
+                'label' => 'Client Satisfaction First',
+                'description' => 'Prioritizes claim turnaround speed and approval reliability to safeguard showroom reputation.',
                 'weights' => ['C1' => 45, 'C2' => 35, 'C3' => 5, 'C4' => 15],
             ],
             'profit_focused' => [
-                'label' => 'Agresif Profit / Komisi',
-                'description' => 'Menguji dampak jika showroom menaikkan bobot komisi kemitraan hingga 45%.',
+                'label' => 'Commercial Margin Focus',
+                'description' => 'Tests ranking sensitivity if partnership commission weight is raised to 45%.',
                 'weights' => ['C1' => 25, 'C2' => 20, 'C3' => 45, 'C4' => 10],
             ],
             'network_focused' => [
-                'label' => 'Ekspansi Nasional / Bengkel',
-                'description' => 'Prioritas luas jaringan bengkel rekanan untuk pembeli lintas kota & korporasi.',
+                'label' => 'Nationwide Workshop Reach',
+                'description' => 'Emphasizes authorized body shop coverage for intercity and corporate fleet buyers.',
                 'weights' => ['C1' => 25, 'C2' => 25, 'C3' => 15, 'C4' => 35],
             ],
         ];

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Elegance MOTORS') — Login Access</title>
+    <title>@yield('title', 'Elegance Motors') | Account Access</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
 
-    <!-- Anti-FOUC Theme Initialization -->
     <script>
         (function () {
             try {
@@ -25,7 +25,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
-    <!-- Tailwind CDN (Konsisten dengan Frontend) -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script>
         tailwind.config = {
@@ -200,32 +199,28 @@
     <div class="fixed inset-0 pointer-events-none z-0" aria-hidden="true" style="background-size: 50px 50px; background-image: linear-gradient(to right, var(--guest-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--guest-grid) 1px, transparent 1px); mask-image: radial-gradient(circle at center, black, transparent 80%); -webkit-mask-image: radial-gradient(circle at center, black, transparent 80%);"></div>
     <div class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true" style="background: radial-gradient(560px circle at 50% 45%, var(--guest-glow), transparent 45%);"></div>
 
-    <!-- Theme Toggle -->
-    <button type="button" data-theme-toggle aria-label="Ganti tema tampilan"
+    <button type="button" data-theme-toggle aria-label="Switch display theme"
         class="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 w-10 h-10 rounded-full bg-surface-container-low border border-outline-variant/60 text-primary hover:border-metallic-start/50 flex items-center justify-center shadow-sm transition-colors">
         <span class="material-symbols-outlined text-[20px] theme-icon-sun">light_mode</span>
         <span class="material-symbols-outlined text-[20px] theme-icon-moon">dark_mode</span>
     </button>
 
     <div class="w-full max-w-md relative z-10 guest-enter">
-        <!-- Logo / Brand -->
         <div class="text-center mb-6 sm:mb-8">
-            <a href="/" class="font-display text-2xl sm:text-3xl font-bold tracking-tighter !text-primary">
-                Elegance <span class="text-metallic-start">MOTORS</span>
+            <a href="/" class="inline-flex justify-center !text-primary" aria-label="Elegance Motors Home">
+                <x-brand-logo size="lg" />
             </a>
-            <p class="font-mono text-[11px] text-outline tracking-widest uppercase mt-2">Login Portal Access</p>
+            <p class="font-mono text-[11px] text-outline tracking-widest uppercase mt-3">Client &amp; Admin Portal</p>
         </div>
 
-        <!-- Form Container -->
         <div class="glass-panel p-6 sm:p-8 rounded-2xl">
             {{ $slot }}
         </div>
 
-        <!-- Back to Home Link -->
         <div class="mt-6 text-center">
             <a href="/" class="font-mono text-xs !text-outline hover:!text-primary transition-colors inline-flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                Kembali ke Beranda
+                Back to Home
             </a>
         </div>
     </div>
@@ -238,7 +233,7 @@
                 document.documentElement.dataset.theme = theme;
                 document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
                     btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-                    btn.setAttribute("title", isDark ? "Beralih ke White Mode" : "Beralih ke Dark Mode");
+                    btn.setAttribute("title", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
                 });
             }
 

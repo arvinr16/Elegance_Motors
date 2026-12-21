@@ -80,27 +80,26 @@ class ContentRefreshSeeder extends Seeder
             ['name' => 'Lifestyle']
         );
 
-        // Hapus seluruh artikel lama
         Article::query()->delete();
 
         $newArticles = [
             [
                 'category_id' => $newsCat->id,
-                'title' => 'Tren Kendaraan Hybrid Eksekutif di Indonesia: Efisiensi Tanpa Kompromi Kemewahan',
+                'title' => 'Executive Hybrid Mobility in Indonesia: Efficiency Without Compromising Luxury',
                 'image' => 'articles/tren-hybrid-eksekutif.jpg',
-                'content' => "Transformasi mobilitas kelas atas di Indonesia kini memasuki babak baru. Para eksekutif dan kolektor otomotif modern tidak lagi hanya melihat kapasitas mesin semata, melainkan bagaimana perpaduan motor listrik dan mesin pembakaran internal mampu menghadirkan akselerasi instan dalam keheningan kabin yang paripurna.\n\nDi kawasan bisnis utama seperti Sudirman dan SCBD Jakarta, kendaraan hybrid eksekutif menawarkan keunggulan nyata untuk mobilitas harian. Sistem regeneratif bekerja optimal dalam lalu lintas perkotaan yang padat, menjaga efisiensi konsumsi bahan bakar tetap rendah tanpa mengorbankan respons tenaga ketika melaju di jalan bebas hambatan.\n\nSelain efisiensi operasional, faktor kenyamanan akustik menjadi alasan utama meningkatnya permintaan segmen ini di showroom Elegance Motors. Saat melaju pada kecepatan rendah, kabin terasa sangat senyap layaknya ruang kerja pribadi yang berjalan, didukung peredaman sasis presisi serta tata suara kelas audiophile.\n\nElegance Motors terus mengkurasi lini kendaraan modern—mulai dari sedan flagship, SUV tangguh, hingga MPV keluarga premium—yang telah melewati seleksi ketat agar setiap pelanggan memperoleh keseimbangan ideal antara prestise, teknologi mutakhir, dan nilai investasi jangka panjang.",
+                'content' => "Indonesia's luxury mobility landscape has entered a defining chapter. Discerning executives and collectors no longer evaluate a flagship vehicle solely by displacement; instead, they look for the seamless interplay between electric torque and refined internal combustion within a whisper-quiet cabin.\n\nAcross Jakarta's central business corridors such as Sudirman and SCBD, executive hybrid vehicles deliver an undeniable everyday advantage. Regenerative braking thrives in dense metropolitan traffic, keeping fuel consumption remarkably composed while preserving effortless highway passing power.\n\nEqually compelling is the acoustic serenity inside the cabin. At urban cruising speeds, near-silent electric propulsion turns the rear seat into a calm private study—complemented by precision chassis damping and reference-grade audio systems.\n\nAt Elegance Motors, every hybrid sedan, SUV, and executive MPV is hand-selected to offer an enduring balance of craftsmanship, modern engineering, and long-term ownership value.",
             ],
             [
                 'category_id' => $tipsCat->id,
-                'title' => 'Standar Inspeksi 200 Titik & Perawatan Berkala agar Performa serta Nilai Jual Tetap Optimal',
+                'title' => 'Our 200-Point Inspection Standard & Preventive Care to Preserve Showroom Value',
                 'image' => 'articles/panduan-inspeksi-200-titik.jpg',
-                'content' => "Membeli kendaraan berkualitas tinggi membutuhkan kepastian teknis yang menyeluruh. Di Elegance Motors, setiap unit yang masuk ke ruang pamer wajib melewati protokol inspeksi 200 titik yang mencakup sektor mesin, transmisi, kelistrikan, struktur rangka, hingga keaslian riwayat servis berkala.\n\nLangkah pertama yang selalu diperiksa oleh tim spesialis kami adalah kesehatan sistem penggerak melalui pemindaian diagnostik OBD menyeluruh. Parameter suhu kerja mesin, tekanan oli, respons perpindahan gigi transmisi otomatis maupun manual, serta kondisi sistem pengereman diuji secara presisi untuk memastikan tidak ada anomali tersembunyi.\n\nBagi pemilik kendaraan, menjaga performa showroom setelah pembelian dapat dilakukan melalui tiga disiplin utama: menggunakan bahan bakar sesuai rekomendasi rasio kompresi pabrikan, mengganti pelumas sintetis tepat waktu sebelum batas kilometer maksimal, serta rutin memeriksa tekanan ban dan keseimbangan kaki-kaki setiap tiga bulan.\n\nPerawatan interior dan eksterior juga berperan besar dalam mempertahankan nilai jual kembali (resale value). Perlindungan cat dengan lapisan coating berkualitas serta perawatan berkala pada material kulit kabin akan menjaga estetika kendaraan tetap segar seperti baru keluar dari showroom.",
+                'content' => "Acquiring a pre-owned or collector-grade vehicle demands complete mechanical transparency. Before any car takes its place on the Elegance Motors showroom floor, it must clear a 200-point technical inspection covering powertrain health, transmission calibration, electrical architecture, chassis integrity, and verified service provenance.\n\nOur master technicians begin with a full onboard diagnostic scan alongside road-load testing. Operating temperatures, oil pressure stability, shift smoothness across automatic and manual gearboxes, and braking balance are measured rigorously to rule out hidden wear.\n\nOnce in your garage, preserving that showroom feel comes down to three consistent habits: fueling according to the manufacturer's compression specification, scheduling synthetic lubricant changes ahead of severe-traffic intervals, and checking tire pressures and alignment every quarter.\n\nAttention to exterior paint protection and leather hydration also plays a decisive role in safeguarding resale value, keeping both finish and cabin ambiance immaculate for years to come.",
             ],
             [
                 'category_id' => $lifestyleCat->id,
-                'title' => 'Panduan Memilih Proteksi Asuransi Kendaraan Terdaftar OJK untuk Ketenangan Berkendara',
+                'title' => 'Choosing OJK-Registered Motor Insurance Protection for Complete Peace of Mind',
                 'image' => 'articles/proteksi-asuransi-ojk-kendaraan-premium.jpg',
-                'content' => "Memiliki kendaraan impian—baik untuk mobilitas keluarga, representasi bisnis eksekutif, maupun operasional usaha—tentu perlu diimbangi dengan perlindungan finansial yang terpercaya. Memilih mitra asuransi kendaraan yang telah terdaftar dan diawasi secara resmi oleh Otoritas Jasa Keuangan (OJK) merupakan langkah krusial bagi setiap pemilik mobil.\n\nIndikator utama kesehatan perusahaan asuransi dapat dilihat dari rasio solvabilitas atau Risk-Based Capital (RBC) yang berada jauh di atas ambang batas ketentuan regulator, jaringan bengkel rekanan resmi yang tersebar luas, serta kemudahan layanan klaim digital dan bantuan darurat jalan raya 24 jam.\n\nUntuk kendaraan berusia muda atau bernilai tinggi, perlindungan Comprehensive (All Risk) sangat disarankan karena menanggung risiko kerusakan ringan akibat gesekan di lalu lintas padat hingga kerusakan besar. Pelanggan juga disarankan menambahkan perluasan jaminan terhadap risiko banjir, cuaca ekstrem, serta tanggung jawab hukum pihak ketiga.\n\nSebagai bagian dari komitmen layanan terpadu, Elegance Motors mengevaluasi dan merekomendasikan jajaran Mitra Resmi Asuransi berkinerja terbaik agar setiap pelanggan dapat berkendara dengan rasa aman, nyaman, dan terlindungi sepenuhnya di setiap perjalanan.",
+                'content' => "Owning a finely engineered automobile—whether for executive representation, family touring, or business operations—deserves equally dependable financial protection. Selecting a general insurer officially registered and supervised by Indonesia's Financial Services Authority (OJK) is essential for every vehicle owner.\n\nKey indicators of a trustworthy insurer include a strong Risk-Based Capital (RBC) solvency ratio well above regulatory minimums, broad access to authorized manufacturer body shops, and responsive digital claim authorization backed by 24-hour roadside assistance.\n\nFor late-model and high-value vehicles, Comprehensive (All Risk) coverage remains the benchmark, protecting against minor urban scuffs as well as major incidents. Owners in tropical cities should also include extensions for flood, extreme weather, and third-party legal liability.\n\nAs part of our integrated ownership experience, Elegance Motors evaluates and partners exclusively with top-performing OJK-registered insurers so you can drive every kilometer with complete confidence.",
             ],
         ];
 
@@ -113,7 +112,6 @@ class ContentRefreshSeeder extends Seeder
                 'content' => $item['content'],
             ]);
 
-            // Urutkan waktu publikasi agar tampil rapi terbaru ke terlama
             $article->timestamps = false;
             $article->created_at = now()->subDays(2 - $index);
             $article->updated_at = now()->subDays(2 - $index);
@@ -125,7 +123,7 @@ class ContentRefreshSeeder extends Seeder
     {
         $answers = ConsultationAnswer::all();
         foreach ($answers as $ans) {
-            $cleaned = trim((string) preg_replace('/\s*\(CF[^)]*\)/i', '', (string) $ans->cf_label));
+            $cleaned = $ans->display_cf_label;
             if ($cleaned !== '' && $cleaned !== $ans->cf_label) {
                 $ans->update(['cf_label' => $cleaned]);
             }

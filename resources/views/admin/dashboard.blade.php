@@ -3,9 +3,7 @@
 @section('page-title', 'Dashboard Overview')
 
 @section('content')
-<!-- Stats Cards -->
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-    <!-- Total Cars -->
     <div class="admin-card p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-metallic-start/10 flex items-center justify-center">
@@ -14,49 +12,44 @@
             <span class="font-mono text-xs text-outline">Total Units</span>
         </div>
         <div class="text-2xl sm:text-3xl font-display font-bold text-primary mb-1">{{ $totalCars ?? 0 }}</div>
-        <div class="text-xs text-on-surface-var">Mobil dalam katalog</div>
+        <div class="text-xs text-on-surface-var">Vehicles in catalog</div>
     </div>
 
-    <!-- Available Cars -->
     <div class="admin-card p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-green-500/10 flex items-center justify-center">
                 <span class="material-symbols-outlined text-green-500 text-[22px] sm:text-[24px]">check_circle</span>
             </div>
-            <span class="font-mono text-xs text-outline">Tersedia</span>
+            <span class="font-mono text-xs text-outline">Available</span>
         </div>
         <div class="text-2xl sm:text-3xl font-display font-bold text-primary mb-1">{{ $availableCars ?? 0 }}</div>
-        <div class="text-xs text-on-surface-var">Unit siap jual</div>
+        <div class="text-xs text-on-surface-var">Ready for sale</div>
     </div>
 
-    <!-- Sold Cars -->
     <div class="admin-card p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-red-500/10 flex items-center justify-center">
                 <span class="material-symbols-outlined text-red-500 text-[22px] sm:text-[24px]">sell</span>
             </div>
-            <span class="font-mono text-xs text-outline">Terjual</span>
+            <span class="font-mono text-xs text-outline">Sold</span>
         </div>
         <div class="text-2xl sm:text-3xl font-display font-bold text-primary mb-1">{{ $soldCars ?? 0 }}</div>
-        <div class="text-xs text-on-surface-var">Unit terjual</div>
+        <div class="text-xs text-on-surface-var">Delivered units</div>
     </div>
 
-    <!-- Unread Messages -->
     <div class="admin-card p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-blue-500/10 flex items-center justify-center">
                 <span class="material-symbols-outlined text-blue-500 text-[22px] sm:text-[24px]">mail</span>
             </div>
-            <span class="font-mono text-xs text-outline">Pesan Baru</span>
+            <span class="font-mono text-xs text-outline">New Inquiries</span>
         </div>
         <div class="text-2xl sm:text-3xl font-display font-bold text-primary mb-1">{{ $unreadMessages ?? 0 }}</div>
-        <div class="text-xs text-on-surface-var">Pesan belum dibaca</div>
+        <div class="text-xs text-on-surface-var">Unread client messages</div>
     </div>
 </div>
 
-<!-- Quick Actions & Recent Activity -->
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-    <!-- Quick Actions -->
     <div class="xl:col-span-1">
         <div class="admin-card p-5 sm:p-6">
             <h3 class="font-display font-semibold text-lg text-primary mb-4">Quick Actions</h3>
@@ -66,8 +59,8 @@
                         <span class="material-symbols-outlined text-metallic-start text-[20px]">add</span>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="text-sm font-medium text-primary truncate">Tambah Mobil Baru</div>
-                        <div class="text-xs text-on-surface-var truncate">Tambahkan unit ke katalog</div>
+                        <div class="text-sm font-medium text-primary truncate">Add New Vehicle</div>
+                        <div class="text-xs text-on-surface-var truncate">List a unit in the showroom catalog</div>
                     </div>
                     <span class="material-symbols-outlined text-outline shrink-0">arrow_forward</span>
                 </a>
@@ -77,8 +70,8 @@
                         <span class="material-symbols-outlined text-metallic-start text-[20px]">branding_watermark</span>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="text-sm font-medium text-primary truncate">Tambah Brand</div>
-                        <div class="text-xs text-on-surface-var truncate">Tambah merek mobil baru</div>
+                        <div class="text-sm font-medium text-primary truncate">Add Brand</div>
+                        <div class="text-xs text-on-surface-var truncate">Register an automotive manufacturer</div>
                     </div>
                     <span class="material-symbols-outlined text-outline shrink-0">arrow_forward</span>
                 </a>
@@ -88,8 +81,8 @@
                         <span class="material-symbols-outlined text-metallic-start text-[20px]">article</span>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="text-sm font-medium text-primary truncate">Tulis Artikel</div>
-                        <div class="text-xs text-on-surface-var truncate">Publikasi konten baru</div>
+                        <div class="text-sm font-medium text-primary truncate">Write Article</div>
+                        <div class="text-xs text-on-surface-var truncate">Publish a new editorial story</div>
                     </div>
                     <span class="material-symbols-outlined text-outline shrink-0">arrow_forward</span>
                 </a>
@@ -99,8 +92,8 @@
                         <span class="material-symbols-outlined text-metallic-start text-[20px]">mail</span>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="text-sm font-medium text-primary truncate">Lihat Pesan Masuk</div>
-                        <div class="text-xs text-on-surface-var truncate">Kelola inquiry pelanggan</div>
+                        <div class="text-sm font-medium text-primary truncate">Client Messages</div>
+                        <div class="text-xs text-on-surface-var truncate">Review concierge inquiries</div>
                     </div>
                     <span class="material-symbols-outlined text-outline shrink-0">arrow_forward</span>
                 </a>
@@ -110,8 +103,8 @@
                         <span class="material-symbols-outlined text-metallic-start text-[20px]">analytics</span>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="text-sm font-bold text-primary truncate">SPK Mitra Asuransi (TOPSIS)</div>
-                        <div class="text-xs text-on-surface-var truncate">Kelola rekomendasi &amp; mitra resmi</div>
+                        <div class="text-sm font-bold text-primary truncate">Insurance Partner DSS</div>
+                        <div class="text-xs text-on-surface-var truncate">Manage TOPSIS rankings &amp; official partners</div>
                     </div>
                     <span class="material-symbols-outlined text-metallic-start shrink-0">arrow_forward</span>
                 </a>
@@ -119,13 +112,12 @@
         </div>
     </div>
 
-    <!-- Recent Cars -->
     <div class="xl:col-span-2">
         <div class="admin-card p-5 sm:p-6">
             <div class="flex items-center justify-between gap-4 mb-4">
-                <h3 class="font-display font-semibold text-lg text-primary">Mobil Terbaru</h3>
+                <h3 class="font-display font-semibold text-lg text-primary">Recent Vehicles</h3>
                 <a href="{{ route('admin.cars.index') }}" class="text-xs text-metallic-start hover:text-primary transition-colors flex items-center gap-1 shrink-0">
-                    Lihat Semua
+                    View All
                     <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
                 </a>
             </div>
@@ -154,9 +146,9 @@
             @else
             <div class="text-center py-12 text-outline">
                 <span class="material-symbols-outlined text-4xl mb-3">directions_car</span>
-                <p class="text-sm mb-3">Belum ada mobil dalam katalog.</p>
+                <p class="text-sm mb-3">No vehicles in the catalog yet.</p>
                 <a href="{{ route('admin.cars.create') }}" class="btn-metallic inline-block px-6 py-2.5 text-sm">
-                    + Tambah Mobil Pertama
+                    + Add First Vehicle
                 </a>
             </div>
             @endif

@@ -1,18 +1,17 @@
 @extends('admin.layouts.app')
-@section('title', 'Simulasi Bobot')
-@section('page-title', 'Simulasi Sensitivitas Bobot (What-If)')
+@section('title', 'Weight Simulation')
+@section('page-title', 'Weight Sensitivity Simulation (What-If)')
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">DSS Asuransi / What-If Analysis</div>
-        <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Simulasi Bobot Strategi Owner</h1>
-        <p class="text-xs sm:text-sm text-on-surface-var mt-1">Uji perubahan prioritas bisnis secara real-time tanpa mengubah bobot resmi di database.</p>
+        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">Insurance DSS / What-If Analysis</div>
+        <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Strategic Weight Sensitivity Simulation</h1>
+        <p class="text-xs sm:text-sm text-on-surface-var mt-1">Test alternative priority weightings in real time without overwriting active database weights.</p>
     </div>
-    <a href="{{ route('dss.simulation') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold w-fit">Reset ke Bobot Aktif</a>
+    <a href="{{ route('dss.simulation') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold w-fit">Reset to Active Weights</a>
 </div>
 
-{{-- Strategy Presets --}}
 <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
     @foreach ($presets as $key => $preset)
         @php $isActivePreset = $selectedPreset === $key; @endphp
@@ -34,12 +33,11 @@
 </section>
 
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 mb-6">
-    {{-- Interactive Weight Sliders --}}
     <section class="admin-card p-5 sm:p-6 xl:col-span-7">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-                <h2 class="font-display text-lg font-bold text-primary">Atur Bobot Hipotesis (Persentase)</h2>
-                <p class="text-xs text-on-surface-var">Geser slider atau ketik angka; sistem menormalisasi proporsi otomatis saat dihitung.</p>
+                <h2 class="font-display text-lg font-bold text-primary">Adjust Scenario Weights (%)</h2>
+                <p class="text-xs text-on-surface-var">Move sliders or enter values directly; proportions are normalized automatically during calculation.</p>
             </div>
             <span id="simTotalBadge" class="badge-available font-mono text-xs px-3 py-1 rounded-full font-bold">
                 Total: {{ number_format($sumPercent, 0) }}%
@@ -52,7 +50,7 @@
                 <div class="p-4 rounded-xl bg-surface-container-mid border border-outline-variant/30">
                     <div class="flex items-center justify-between mb-2">
                         <label for="weight_{{ $crit->code }}" class="font-mono text-xs uppercase text-primary font-bold">
-                            {{ $crit->code }} — {{ $crit->name }}
+                            {{ $crit->code }} - {{ $crit->display_name }}
                         </label>
                         <span class="font-mono text-sm font-bold text-metallic-start" id="label_{{ $crit->code }}">{{ number_format($val, 0) }}%</span>
                     </div>
@@ -73,20 +71,19 @@
                                data-label="label_{{ $crit->code }}"
                                class="admin-input sim-number !w-20 text-center font-mono">
                     </div>
-                    <div class="font-mono text-[11px] text-outline mt-1.5">Bobot standar acuan: {{ number_format($crit->weight * 100, 0) }}%</div>
+                    <div class="font-mono text-[11px] text-outline mt-1.5">Active baseline weight: {{ number_format($crit->weight * 100, 0) }}%</div>
                 </div>
             @endforeach
 
             <button type="submit" class="btn-metallic w-full py-3 text-xs">
-                Jalankan Simulasi TOPSIS
+                Run TOPSIS Simulation
             </button>
         </form>
     </section>
 
-    {{-- Executive Insight Comparison Card --}}
     <section class="admin-card p-5 sm:p-6 xl:col-span-5 flex flex-col">
-        <h2 class="font-display text-lg font-bold text-primary mb-1">Ringkasan Dampak Simulasi</h2>
-        <p class="text-xs text-on-surface-var mb-5">Perbandingan Peringkat #1 Acuan vs Hasil Simulasi.</p>
+        <h2 class="font-display text-lg font-bold text-primary mb-1">Simulation Impact Summary</h2>
+        <p class="text-xs text-on-surface-var mb-5">Comparison of Baseline Rank #1 vs Simulated Rank #1.</p>
 
         @php
             $baseTop = $baseline['rankings'][0] ?? null;
@@ -96,49 +93,48 @@
 
         <div class="space-y-4 flex-1">
             <div class="p-4 rounded-xl bg-surface-container-mid border border-outline-variant/30">
-                <div class="font-mono text-[10px] uppercase text-outline">Juara #1 (Bobot Acuan DB)</div>
+                <div class="font-mono text-[10px] uppercase text-outline">Rank #1 (Active Baseline)</div>
                 <div class="font-display text-xl font-bold text-primary mt-1">{{ $baseTop['name'] ?? '—' }}</div>
-                <div class="text-xs text-on-surface-var mt-0.5">Skor Preferensi V = <strong class="font-mono text-primary">{{ $baseTop ? number_format($baseTop['preference'], 3) : '—' }}</strong></div>
+                <div class="text-xs text-on-surface-var mt-0.5">Preference Score V = <strong class="font-mono text-primary">{{ $baseTop ? number_format($baseTop['preference'], 3) : '—' }}</strong></div>
             </div>
 
             <div class="p-4 rounded-xl border-2 {{ $topChanged ? 'border-metallic-start bg-metallic-start/10' : 'border-emerald-500/40 bg-emerald-500/10' }}">
                 <div class="font-mono text-[10px] uppercase font-bold {{ $topChanged ? 'text-metallic-start' : 'text-emerald-700 dark:text-emerald-400' }}">
-                    Juara #1 (Skenario Simulasi)
+                    Rank #1 (Simulated Scenario)
                 </div>
                 <div class="font-display text-xl font-bold text-primary mt-1">{{ $simTop['name'] ?? '—' }}</div>
-                <div class="text-xs text-on-surface-var mt-0.5">Skor Preferensi V = <strong class="font-mono text-primary">{{ $simTop ? number_format($simTop['preference'], 3) : '—' }}</strong></div>
+                <div class="text-xs text-on-surface-var mt-0.5">Preference Score V = <strong class="font-mono text-primary">{{ $simTop ? number_format($simTop['preference'], 3) : '—' }}</strong></div>
             </div>
 
             <div class="p-4 rounded-xl text-xs leading-relaxed {{ $topChanged ? 'bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300' : 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300' }}">
                 @if ($topChanged)
-                    <strong>Peringkat #1 Berubah!</strong> Dengan komposisi bobot simulasi ini, <strong>{{ $simTop['name'] }}</strong> menggeser {{ $baseTop['name'] }}. Pastikan pergeseran ini tidak mengorbankan reputasi layanan klaim showroom.
+                    <strong>Top Partner Changed:</strong> Under this simulated weighting, <strong>{{ $simTop['name'] }}</strong> overtakes {{ $baseTop['name'] }}. Verify that after-sales claim quality remains protected.
                 @else
-                    <strong>Keputusan Stabil (Robust):</strong> Meski bobot diubah, <strong>{{ $simTop['name'] ?? '—' }}</strong> tetap bertahan di Peringkat #1 sebagai pilihan paling tangguh.
+                    <strong>Robust Decision:</strong> Even under adjusted weights, <strong>{{ $simTop['name'] ?? '—' }}</strong> remains the #1 ranked insurance partner.
                 @endif
             </div>
         </div>
     </section>
 </div>
 
-{{-- Side-by-Side Comparison Table --}}
 <section class="admin-card overflow-hidden">
     <div class="p-5 sm:p-6 border-b border-outline-variant/30">
-        <h2 class="font-display text-lg font-bold text-primary">Perbandingan Peringkat: Simulasi vs Acuan</h2>
-        <p class="text-xs text-on-surface-var">Menampilkan pergeseran peringkat (&Delta; Rank) dan selisih Nilai Preferensi (&Delta; V).</p>
+        <h2 class="font-display text-lg font-bold text-primary">Ranking Comparison: Simulated vs Baseline</h2>
+        <p class="text-xs text-on-surface-var">Displays rank movement (&Delta; Rank) and preference score variance (&Delta; V).</p>
     </div>
 
     <div class="overflow-x-auto">
         <table class="admin-table w-full min-w-[740px]">
             <thead>
                 <tr>
-                    <th class="text-center">Rank Simulasi</th>
-                    <th class="text-center">Rank Acuan</th>
-                    <th class="text-center">Perubahan</th>
-                    <th>Kode</th>
-                    <th>Perusahaan Asuransi</th>
-                    <th class="text-right">V Simulasi</th>
-                    <th class="text-right">V Acuan</th>
-                    <th class="text-right">Selisih (&Delta; V)</th>
+                    <th class="text-center">Simulated Rank</th>
+                    <th class="text-center">Baseline Rank</th>
+                    <th class="text-center">Change</th>
+                    <th>Code</th>
+                    <th>Insurance Company</th>
+                    <th class="text-right">Simulated V</th>
+                    <th class="text-right">Baseline V</th>
+                    <th class="text-right">Variance (&Delta; V)</th>
                 </tr>
             </thead>
             <tbody>
@@ -157,7 +153,7 @@
                             @elseif ($rankDelta < 0)
                                 <span class="badge-sold px-2.5 py-0.5 rounded-full">&darr; {{ $rankDelta }}</span>
                             @else
-                                <span class="badge-read px-2.5 py-0.5 rounded-full">&mdash; Tetap</span>
+                                <span class="badge-read px-2.5 py-0.5 rounded-full">&mdash; Unchanged</span>
                             @endif
                         </td>
                         <td class="font-mono text-xs font-bold text-primary">{{ $row['code'] }}</td>

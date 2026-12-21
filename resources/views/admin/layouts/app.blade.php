@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Admin Dashboard') — Elegance MOTORS</title>
+    <title>@yield('title', 'Admin Dashboard') | Elegance Motors</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
 
-    <!-- Anti-FOUC Theme Initialization (Synced with Front & Guest) -->
     <script>
         (function () {
             try {
@@ -60,9 +60,6 @@
     </script>
 
     <style>
-        /* ============================================================
-           SYNCHRONIZED ADMIN THEME — WHITE MODE & OBSIDIAN DARK MODE
-           ============================================================ */
         :root {
             --c-surface-dim: 245 246 249;
             --c-surface-container-low: 255 255 255;
@@ -264,7 +261,7 @@
             background: var(--btn-danger-hover-bg);
         }
 
-        /* Badges (Crisp contrast in both White & Dark mode) */
+        /* Status badges */
         .badge-available {
             background: rgba(16, 185, 129, 0.12);
             color: #059669;
@@ -473,21 +470,19 @@
         aria-hidden="true"></div>
 
     <div class="flex min-h-screen">
-        <!-- Sidebar (Fixed on Desktop, Off-Canvas Drawer on Mobile/Tablet) -->
+        <!-- Sidebar -->
         <aside id="adminSidebar"
             class="w-64 bg-surface-container-low border-r border-outline-variant/40 flex flex-col fixed inset-y-0 left-0 z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out shadow-sm lg:shadow-none">
-            <!-- Logo -->
             <div class="h-16 px-5 border-b border-outline-variant/40 flex items-center justify-between shrink-0">
-                <a href="{{ route('admin.dashboard') }}" class="font-display text-xl font-bold tracking-tighter text-primary">
-                    Elegance <span class="text-metallic-start">ADMIN</span>
+                <a href="{{ route('admin.dashboard') }}" class="text-primary" aria-label="Elegance Admin">
+                    <x-brand-logo subtitle="ADMIN" />
                 </a>
-                <button type="button" id="closeSidebarBtn" aria-label="Tutup menu admin"
+                <button type="button" id="closeSidebarBtn" aria-label="Close admin menu"
                     class="lg:hidden p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container-high transition-colors">
                     <span class="material-symbols-outlined text-[22px] block">close</span>
                 </button>
             </div>
 
-            <!-- Navigation -->
             <nav class="flex-1 p-4 overflow-y-auto">
                 <a href="{{ route('admin.dashboard') }}"
                     class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : 'text-on-surface-var' }}">
@@ -495,9 +490,8 @@
                     <span class="font-medium text-sm">Dashboard</span>
                 </a>
 
-                <!-- Katalog Section -->
                 <div class="mt-6 mb-2 px-3">
-                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Katalog</div>
+                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Catalog</div>
                 </div>
 
                 <a href="{{ route('admin.brands.index') }}"
@@ -512,9 +506,8 @@
                     <span class="font-medium text-sm">Cars</span>
                 </a>
 
-                <!-- Konten Section -->
                 <div class="mt-6 mb-2 px-3">
-                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Konten</div>
+                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Content</div>
                 </div>
 
                 <a href="{{ route('admin.categories.index') }}"
@@ -535,7 +528,6 @@
                     <span class="font-medium text-sm">Pages</span>
                 </a>
 
-                <!-- CRM Section -->
                 <div class="mt-6 mb-2 px-3">
                     <div class="font-mono text-[10px] text-outline uppercase tracking-widest">CRM</div>
                 </div>
@@ -551,45 +543,44 @@
                     @endif
                 </a>
 
-                <!-- DSS Section (SPK TOPSIS Mitra Asuransi) -->
                 <div class="mt-6 mb-2 px-3">
-                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">DSS Asuransi (TOPSIS)</div>
+                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Insurance DSS (TOPSIS)</div>
                 </div>
 
                 <a href="{{ route('dss.dashboard') }}"
                     class="sidebar-link {{ request()->routeIs('dss.dashboard') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">analytics</span>
-                    <span class="font-medium text-sm">Dashboard DSS</span>
+                    <span class="font-medium text-sm">DSS Overview</span>
                 </a>
 
                 <a href="{{ route('dss.topsis') }}"
                     class="sidebar-link {{ request()->routeIs('dss.topsis') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">calculate</span>
-                    <span class="font-medium text-sm">Matriks TOPSIS</span>
+                    <span class="font-medium text-sm">TOPSIS Matrix</span>
                 </a>
 
                 <a href="{{ route('dss.simulation') }}"
                     class="sidebar-link {{ request()->routeIs('dss.simulation') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">tune</span>
-                    <span class="font-medium text-sm">Simulasi Bobot</span>
+                    <span class="font-medium text-sm">Weight Simulation</span>
                 </a>
 
                 <a href="{{ route('dss.criteria.index') }}"
                     class="sidebar-link {{ request()->routeIs('dss.criteria.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">rule</span>
-                    <span class="font-medium text-sm">Kriteria &amp; Bobot</span>
+                    <span class="font-medium text-sm">Criteria &amp; Weights</span>
                 </a>
 
                 <a href="{{ route('dss.alternatives.index') }}"
                     class="sidebar-link {{ request()->routeIs('dss.alternatives.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">verified_user</span>
-                    <span class="font-medium text-sm">Mitra Asuransi</span>
+                    <span class="font-medium text-sm">Insurance Partners</span>
                 </a>
 
                 <a href="{{ route('dss.reports.index') }}"
                     class="sidebar-link {{ request()->routeIs('dss.reports.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">assignment</span>
-                    <span class="font-medium text-sm">Laporan &amp; Snapshot</span>
+                    <span class="font-medium text-sm">Reports &amp; Snapshots</span>
                 </a>
             </nav>
 
@@ -616,10 +607,9 @@
 
         <!-- Main Content -->
         <div class="flex-1 min-w-0 lg:ml-64 flex flex-col min-h-screen">
-            <!-- Topbar -->
             <header class="h-16 border-b border-outline-variant/40 bg-surface-container-low/85 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" id="openSidebarBtn" aria-label="Buka menu admin"
+                    <button type="button" id="openSidebarBtn" aria-label="Open admin menu"
                         class="lg:hidden p-2 -ml-1 rounded-lg text-on-surface-var hover:text-primary hover:bg-surface-container-high transition-colors shrink-0">
                         <span class="material-symbols-outlined text-[24px] block">menu</span>
                     </button>
@@ -628,8 +618,7 @@
                     </h1>
                 </div>
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <!-- Synced White / Dark Mode Toggle -->
-                    <button type="button" data-theme-toggle aria-label="Ganti tema tampilan"
+                    <button type="button" data-theme-toggle aria-label="Switch display theme"
                         class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-surface-container-mid border border-outline-variant/50 hover:border-metallic-start/50 text-primary flex items-center justify-center transition-colors">
                         <span class="material-symbols-outlined text-[19px] theme-icon-sun">light_mode</span>
                         <span class="material-symbols-outlined text-[19px] theme-icon-moon">dark_mode</span>
@@ -638,8 +627,8 @@
                     <a href="{{ route('home') }}" target="_blank"
                         class="text-xs sm:text-sm text-on-surface-var hover:text-primary bg-surface-container-mid border border-outline-variant/50 hover:border-metallic-start/50 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 sm:gap-2">
                         <span class="material-symbols-outlined text-[18px]">visibility</span>
-                        <span class="hidden sm:inline">Lihat Website</span>
-                        <span class="sm:hidden">Web</span>
+                        <span class="hidden sm:inline">View Website</span>
+                        <span class="sm:hidden">Site</span>
                     </a>
                 </div>
             </header>
@@ -685,14 +674,14 @@
     <!-- Delete Confirmation Modal -->
     <div id="deleteModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
         <div class="admin-card p-6 max-w-md w-full animate-fade-in">
-            <h3 class="font-display font-bold text-lg text-primary mb-2">Konfirmasi Hapus</h3>
-            <p id="deleteMessage" class="text-sm text-on-surface-var mb-6 leading-relaxed">Apakah Anda yakin ingin menghapus item ini?</p>
+            <h3 class="font-display font-bold text-lg text-primary mb-2">Confirm Deletion</h3>
+            <p id="deleteMessage" class="text-sm text-on-surface-var mb-6 leading-relaxed">Are you sure you want to delete this item?</p>
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3">
-                <button type="button" onclick="closeDeleteModal()" class="btn-ghost px-5 py-2.5 rounded-lg text-sm font-medium w-full sm:w-auto">Batal</button>
+                <button type="button" onclick="closeDeleteModal()" class="btn-ghost px-5 py-2.5 rounded-lg text-sm font-medium w-full sm:w-auto">Cancel</button>
                 <form id="deleteForm" method="POST" class="inline w-full sm:w-auto">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn-danger px-5 py-2.5 rounded-lg text-sm font-bold w-full sm:w-auto">Ya, Hapus</button>
+                    <button type="submit" class="btn-danger px-5 py-2.5 rounded-lg text-sm font-bold w-full sm:w-auto">Yes, Delete</button>
                 </form>
             </div>
         </div>
@@ -700,14 +689,13 @@
 
     <script>
         (function () {
-            // Synced Theme Controller
             function applyTheme(theme) {
                 var isDark = theme === 'dark';
                 document.documentElement.classList.toggle('dark', isDark);
                 document.documentElement.dataset.theme = theme;
                 document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
                     btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-                    btn.setAttribute('title', isDark ? 'Beralih ke White Mode' : 'Beralih ke Dark Mode');
+                    btn.setAttribute('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
                 });
             }
 

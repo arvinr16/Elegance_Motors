@@ -1,5 +1,6 @@
 @extends('layouts.front')
-@section('title', 'Contact — Elegance MOTORS')
+@section('title', 'Contact | Elegance Motors')
+
 @section('content')
 <main class="relative z-10 pt-28 md:pt-32 pb-16 md:pb-24 lg:pb-section-gap">
   <section class="px-5 sm:px-8 lg:px-margin-desktop max-w-container-max mx-auto mb-12 md:mb-16 text-center" data-reveal>
@@ -8,8 +9,8 @@
       Elegance <span class="text-metallic-start">Concierge</span>
     </h1>
     <p class="font-body-lg text-base sm:text-body-lg text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
-      Spesialis kami siap menyusun paket akuisisi yang dipersonalisasi
-      untuk Anda — mulai dari pembiayaan eksklusif hingga test drive pribadi.
+      Our specialists are ready to arrange tailored acquisition packages,
+      bespoke financing options, and private showroom viewings at your convenience.
     </p>
   </section>
 
@@ -20,22 +21,22 @@
           <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">location_on</span>
             <h4 class="text-primary font-bold mb-1.5">Jakarta Showroom</h4>
-            <p class="text-sm text-on-surface-variant leading-relaxed">Jl. Sudirman No. 12<br />Pusat Bisnis Utama</p>
+            <p class="text-sm text-on-surface-variant leading-relaxed">Jl. Sudirman No. 12<br />Central Business District</p>
           </div>
           <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">storefront</span>
-            <h4 class="text-primary font-bold mb-1.5">Surabaya Showroom</h4>
+            <h4 class="text-primary font-bold mb-1.5">Surabaya Gallery</h4>
             <p class="text-sm text-on-surface-variant leading-relaxed">Jl. Basuki Rahmat No. 45</p>
           </div>
           <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">call</span>
             <h4 class="text-primary font-bold mb-1.5">Direct Contact</h4>
-            <p class="text-sm text-on-surface-variant leading-relaxed break-all">+62 21 555 0123<br />concierge@Elegance-motors.id</p>
+            <p class="text-sm text-on-surface-variant leading-relaxed break-all">+62 21 555 0123<br />concierge@elegance-motors.id</p>
           </div>
           <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">schedule</span>
-            <h4 class="text-primary font-bold mb-1.5">Jam Operasional</h4>
-            <p class="text-sm text-on-surface-variant leading-relaxed">Senin&ndash;Sabtu<br />09.00 &ndash; 18.00 WIB</p>
+            <h4 class="text-primary font-bold mb-1.5">Showroom Hours</h4>
+            <p class="text-sm text-on-surface-variant leading-relaxed">Monday &ndash; Saturday<br />09:00 &ndash; 18:00 WIB</p>
           </div>
         </div>
       </div>
@@ -54,16 +55,16 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
               <div class="space-y-2">
-                <label class="font-label-sm text-label-sm text-outline uppercase block">Nama Lengkap</label>
+                <label class="font-label-sm text-label-sm text-outline uppercase block">Full Name</label>
                 <input
                   name="name" value="{{ old('name') }}"
                   class="w-full bg-surface-container-low border border-outline-variant focus:border-metallic-start focus:ring-1 focus:ring-metallic-start rounded-lg text-primary py-3 px-4 transition-colors @error('name') border-red-500 @enderror"
-                  placeholder="Nama lengkap Anda"
+                  placeholder="Enter your full name"
                   type="text" />
                 @error('name')<p class="text-red-400 text-xs">{{ $message }}</p>@enderror
               </div>
               <div class="space-y-2">
-                <label class="font-label-sm text-label-sm text-outline uppercase block">WhatsApp Number</label>
+                <label class="font-label-sm text-label-sm text-outline uppercase block">WhatsApp / Phone</label>
                 <input
                   name="phone" value="{{ old('phone') }}"
                   class="w-full bg-surface-container-low border border-outline-variant focus:border-metallic-start focus:ring-1 focus:ring-metallic-start rounded-lg text-primary py-3 px-4 transition-colors @error('phone') border-red-500 @enderror"
@@ -74,21 +75,21 @@
             </div>
 
             <div class="space-y-2">
-              <label class="font-label-sm text-label-sm text-outline uppercase block">Email</label>
+              <label class="font-label-sm text-label-sm text-outline uppercase block">Email Address</label>
               <input
                 name="email" value="{{ old('email') }}"
                 class="w-full bg-surface-container-low border border-outline-variant focus:border-metallic-start focus:ring-1 focus:ring-metallic-start rounded-lg text-primary py-3 px-4 transition-colors @error('email') border-red-500 @enderror"
-                placeholder="example@email.com"
+                placeholder="name@example.com"
                 type="email" />
               @error('email')<p class="text-red-400 text-xs">{{ $message }}</p>@enderror
             </div>
 
             <div class="space-y-2">
-              <label class="font-label-sm text-label-sm text-outline uppercase block">Pesan</label>
+              <label class="font-label-sm text-label-sm text-outline uppercase block">Message</label>
               <textarea
                 name="message"
                 class="w-full bg-surface-container-low border border-outline-variant focus:border-metallic-start focus:ring-1 focus:ring-metallic-start rounded-lg text-primary py-3 px-4 transition-colors @error('message') border-red-500 @enderror"
-                placeholder="Beritahu atau ceritakan keperluan Anda disini..."
+                placeholder="Tell us which vehicle or service you are interested in..."
                 rows="5">{{ old('message') }}</textarea>
               @error('message')<p class="text-red-400 text-xs">{{ $message }}</p>@enderror
             </div>

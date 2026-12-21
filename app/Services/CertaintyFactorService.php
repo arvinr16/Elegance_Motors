@@ -8,10 +8,10 @@ use App\Models\Rule;
 class CertaintyFactorService
 {
     public const CF_USER_OPTIONS = [
-        '1.0' => 'Sangat Yakin',
-        '0.8' => 'Cukup Yakin',
-        '0.6' => 'Kurang Yakin',
-        '0.2' => 'Tidak Yakin',
+        '1.0' => 'Very Certain',
+        '0.8' => 'Confident',
+        '0.6' => 'Somewhat Sure',
+        '0.2' => 'Unsure',
     ];
 
     public static function labelForCf(float $cf): string
@@ -23,15 +23,15 @@ class CertaintyFactorService
         }
 
         return match (true) {
-            $cf >= 0.9 => 'Sangat Yakin',
-            $cf >= 0.7 => 'Cukup Yakin',
-            $cf >= 0.5 => 'Kurang Yakin',
-            default => 'Tidak Yakin',
+            $cf >= 0.9 => 'Very Certain',
+            $cf >= 0.7 => 'Confident',
+            $cf >= 0.5 => 'Somewhat Sure',
+            default => 'Unsure',
         };
     }
 
     /**
-     * Menghitung Certainty Factor (Shortliffe & Buchanan) berdasarkan fakta & CF User.
+     * Evaluate active rules against selected user facts and return ranked vehicle segments.
      *
      * @param  array<string, float>  $userFacts
      * @return array<string, mixed>
@@ -67,8 +67,8 @@ class CertaintyFactorService
 
                 $factDetails[] = [
                     'code' => $fact->code,
-                    'label' => $fact->label,
-                    'category' => $fact->category,
+                    'label' => $fact->display_label,
+                    'category' => $fact->display_category,
                     'cf_user' => $cfUser,
                     'present' => $isPresent,
                 ];
@@ -89,7 +89,7 @@ class CertaintyFactorService
                     'rule_code' => $rule->code,
                     'car_type_id' => $rule->car_type_id,
                     'car_type_code' => $rule->carType->code,
-                    'car_type_name' => $rule->carType->name,
+                    'car_type_name' => $rule->carType->display_name,
                     'description' => $rule->description,
                     'facts' => $factDetails,
                     'triggered' => true,
@@ -105,7 +105,7 @@ class CertaintyFactorService
                     'rule_code' => $rule->code,
                     'car_type_id' => $rule->car_type_id,
                     'car_type_code' => $rule->carType->code,
-                    'car_type_name' => $rule->carType->name,
+                    'car_type_name' => $rule->carType->display_name,
                     'description' => $rule->description,
                     'facts' => $factDetails,
                     'triggered' => false,
@@ -155,10 +155,10 @@ class CertaintyFactorService
             $hypotheses[] = [
                 'car_type_id' => $carType->id,
                 'code' => $carType->code,
-                'name' => $carType->name,
+                'name' => $carType->display_name,
                 'slug' => $carType->slug,
-                'characteristics' => $carType->characteristics,
-                'description' => $carType->description,
+                'characteristics' => $carType->display_characteristics,
+                'description' => $carType->display_description,
                 'badge_color' => $carType->badge_color,
                 'cf_combine' => round($cfCombine, 6),
                 'percentage' => round($cfCombine * 100, 2),

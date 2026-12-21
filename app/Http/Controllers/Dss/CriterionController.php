@@ -23,9 +23,6 @@ class CriterionController extends Controller
         return view('dss.criteria.index', compact('criteria', 'totalWeight'));
     }
 
-    /**
-     * Update all criteria weights together ensuring total weight = 100% (1.00).
-     */
     public function updateWeights(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -37,7 +34,7 @@ class CriterionController extends Controller
         if (abs($totalPercent - 100.0) > 0.05) {
             return back()
                 ->withInput()
-                ->withErrors(['weights' => 'Total seluruh bobot kriteria harus tepat 100% (1.00). Saat ini: ' . number_format($totalPercent, 2) . '%.']);
+                ->withErrors(['weights' => 'Total criteria weight must equal 100% (currently ' . number_format($totalPercent, 2) . '%).']);
         }
 
         DB::transaction(function () use ($validated) {
@@ -50,12 +47,9 @@ class CriterionController extends Controller
 
         return redirect()
             ->route('dss.criteria.index')
-            ->with('success', 'Bobot kriteria berhasil diperbarui. Hasil peringkat TOPSIS otomatis disesuaikan.');
+            ->with('success', 'Criteria weights updated. TOPSIS rankings have been recalculated.');
     }
 
-    /**
-     * Update criterion metadata and score labels.
-     */
     public function update(Request $request, Criterion $criterion): RedirectResponse
     {
         $validated = $request->validate([
@@ -73,12 +67,9 @@ class CriterionController extends Controller
 
         return redirect()
             ->route('dss.criteria.index')
-            ->with('success', "Detail kriteria {$criterion->code} ({$criterion->name}) berhasil diperbarui.");
+            ->with('success', "Criterion {$criterion->code} ({$criterion->name}) updated.");
     }
 
-    /**
-     * Restore default baseline weights (0.35, 0.30, 0.20, 0.15) and benefit types.
-     */
     public function resetWeights(): RedirectResponse
     {
         DB::transaction(function () {
@@ -99,6 +90,6 @@ class CriterionController extends Controller
 
         return redirect()
             ->route('dss.criteria.index')
-            ->with('success', 'Bobot & parameter kriteria berhasil dikembalikan ke acuan standar (C1: 35%, C2: 30%, C3: 20%, C4: 15%).');
+            ->with('success', 'Criteria weights and scoring rubrics restored to default baseline (C1: 35%, C2: 30%, C3: 20%, C4: 15%).');
     }
 }

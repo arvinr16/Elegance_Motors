@@ -1,5 +1,5 @@
 @extends('layouts.front')
-@section('title', 'Konsultasi Pemilihan Mobil — Elegance MOTORS')
+@section('title', 'Vehicle Consultation | Elegance Motors')
 
 @push('styles')
 <style>
@@ -15,7 +15,6 @@
         to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
-    /* Windows 11 Smooth Circular / Round Indeterminate Ring Spinner */
     .win-round-spinner {
         width: 68px;
         height: 68px;
@@ -33,18 +32,9 @@
         100% { transform: rotate(360deg); }
     }
     @keyframes winDash {
-        0% {
-            stroke-dasharray: 1, 180;
-            stroke-dashoffset: 0;
-        }
-        50% {
-            stroke-dasharray: 100, 180;
-            stroke-dashoffset: -35px;
-        }
-        100% {
-            stroke-dasharray: 100, 180;
-            stroke-dashoffset: -138px;
-        }
+        0% { stroke-dasharray: 1, 180; stroke-dashoffset: 0; }
+        50% { stroke-dasharray: 100, 180; stroke-dashoffset: -35px; }
+        100% { stroke-dasharray: 100, 180; stroke-dashoffset: -138px; }
     }
 </style>
 @endpush
@@ -53,23 +43,21 @@
 <main class="relative z-10 pt-24 sm:pt-28 pb-16 md:pb-24 px-5 sm:px-8">
     <div class="max-w-3xl mx-auto">
 
-        {{-- Back link --}}
         <div class="mb-4 flex items-center justify-between">
             <a href="{{ route('es.landing') }}" class="inline-flex items-center gap-1.5 font-label-sm text-xs text-outline hover:text-primary transition-colors uppercase tracking-wider">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                <span>Beranda Konsultasi</span>
+                <span>Car Advisor Home</span>
             </a>
             <a href="{{ route('es.history') }}" class="inline-flex items-center gap-1.5 font-label-sm text-xs text-outline hover:text-metallic-start transition-colors uppercase tracking-wider">
                 <span class="material-symbols-outlined text-[16px]">history</span>
-                <span>Riwayat</span>
+                <span>History</span>
             </a>
         </div>
 
-        {{-- Instant Reactive Progress Bar --}}
         <div class="glass-panel rounded-2xl p-5 sm:p-6 mb-6" id="wizardProgressCard">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span class="font-label-sm text-xs text-metallic-start uppercase tracking-widest" id="progressStepText">
-                    Langkah 1 dari 5 — Rentang Budget
+                    Step 1 of 5 — Purchase Budget
                 </span>
                 <span class="font-label-sm text-sm font-bold text-primary" id="progressPctText">20%</span>
             </div>
@@ -83,9 +71,9 @@
                 @php
                     $stepMeta = [
                         1 => ['num' => '01', 'label' => 'Budget'],
-                        2 => ['num' => '02', 'label' => 'Penumpang'],
-                        3 => ['num' => '03', 'label' => 'Tujuan'],
-                        4 => ['num' => '04', 'label' => 'Prioritas'],
+                        2 => ['num' => '02', 'label' => 'Passengers'],
+                        3 => ['num' => '03', 'label' => 'Purpose'],
+                        4 => ['num' => '04', 'label' => 'Efficiency'],
                         5 => ['num' => '05', 'label' => 'Review'],
                     ];
                 @endphp
@@ -99,7 +87,6 @@
             </div>
         </div>
 
-        {{-- Validation Alert Box --}}
         <div id="wizardAlert" class="hidden mb-5 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-400 text-sm items-center gap-2.5">
             <span class="material-symbols-outlined text-[20px] shrink-0">error</span>
             <span id="wizardAlertMsg"></span>
@@ -113,20 +100,19 @@
             </div>
         @endif
 
-        {{-- Unified Single-Submission Form (0ms step switching) --}}
         <form action="{{ route('es.submit-all') }}" method="POST" id="esUnifiedWizardForm">
             @csrf
 
-            {{-- ================= STEP 1: BUDGET ================= --}}
+            {{-- Step 1: Budget --}}
             <section class="es-step-panel is-active glass-card rounded-2xl p-6 sm:p-8 lg:p-10" data-panel="1">
                 <span class="font-label-sm text-xs text-metallic-start uppercase tracking-widest block mb-2">
-                    Langkah 1 dari 5 &bull; Anggaran Pembelian
+                    Step 1 of 5 &bull; Purchase Budget
                 </span>
                 <h1 class="font-headline-md text-2xl sm:text-3xl font-bold text-primary mb-2">
-                    Berapa kisaran budget pembelian mobil Anda?
+                    What is your target vehicle purchase budget?
                 </h1>
                 <p class="text-sm sm:text-body-md text-on-surface-variant mb-7">
-                    Pilih rentang anggaran yang paling sesuai dengan rencana Anda saat ini.
+                    Select the price bracket that best aligns with your acquisition plan.
                 </p>
 
                 @php
@@ -141,12 +127,12 @@
                                class="block rounded-xl p-4 sm:p-5 border cursor-pointer transition-colors {{ $checked ? 'border-metallic-start bg-metallic-start/10 ring-1 ring-metallic-start/40' : 'border-outline-variant/40 bg-surface-container-low/60 hover:border-metallic-start/40' }}">
                             <div class="flex items-start gap-3.5">
                                 <input type="radio" name="step1_fact" value="{{ $fact->code }}"
-                                       data-label="{{ $fact->label }}" data-category="{{ $fact->category }}"
+                                       data-label="{{ $fact->display_label }}" data-category="{{ $fact->display_category }}"
                                        class="mt-1 w-4 h-4 text-metallic-start border-outline-variant focus:ring-metallic-start"
                                        {{ $checked ? 'checked' : '' }}>
                                 <div class="flex-1">
-                                    <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">{{ $fact->label }}</span>
-                                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">{{ $fact->description }}</p>
+                                    <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">{{ $fact->display_label }}</span>
+                                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">{{ $fact->display_description }}</p>
                                 </div>
                             </div>
                         </label>
@@ -155,7 +141,7 @@
 
                 <div class="rounded-xl p-5 bg-surface-container/60 border border-outline-variant/30 mb-8">
                     <div class="text-sm font-bold text-primary mb-3">
-                        Seberapa yakin Anda dengan kisaran budget di atas?
+                        How firm is this budget range?
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         @foreach($cfOptions as $val => $label)
@@ -173,24 +159,24 @@
 
                 <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <a href="{{ route('es.landing') }}" class="px-6 py-3.5 rounded-lg border border-outline-variant hover:bg-surface-container-high text-primary text-xs font-label-sm uppercase tracking-wider font-bold text-center transition-colors">
-                        &larr; Kembali
+                        &larr; Back
                     </a>
                     <button type="button" data-next-step="2" class="metallic-cta px-8 py-3.5 rounded-lg text-xs font-label-sm uppercase tracking-widest text-white font-bold text-center">
-                        Lanjut ke Langkah 2 &rarr;
+                        Continue to Step 2 &rarr;
                     </button>
                 </div>
             </section>
 
-            {{-- ================= STEP 2: PENUMPANG ================= --}}
+            {{-- Step 2: Passenger Capacity --}}
             <section class="es-step-panel glass-card rounded-2xl p-6 sm:p-8 lg:p-10" data-panel="2">
                 <span class="font-label-sm text-xs text-metallic-start uppercase tracking-widest block mb-2">
-                    Langkah 2 dari 5 &bull; Kapasitas Kabin
+                    Step 2 of 5 &bull; Cabin Capacity
                 </span>
                 <h2 class="font-headline-md text-2xl sm:text-3xl font-bold text-primary mb-2">
-                    Berapa kapasitas penumpang yang biasanya Anda butuhkan?
+                    How many passengers do you typically carry?
                 </h2>
                 <p class="text-sm sm:text-body-md text-on-surface-variant mb-7">
-                    Pilih kapasitas kabin sesuai jumlah anggota keluarga atau kebutuhan perjalanan Anda.
+                    Choose the seating configuration that fits your household or regular travel needs.
                 </p>
 
                 @php
@@ -205,12 +191,12 @@
                                class="block rounded-xl p-4 sm:p-5 border cursor-pointer transition-colors {{ $checked ? 'border-metallic-start bg-metallic-start/10 ring-1 ring-metallic-start/40' : 'border-outline-variant/40 bg-surface-container-low/60 hover:border-metallic-start/40' }}">
                             <div class="flex items-start gap-3.5">
                                 <input type="radio" name="step2_fact" value="{{ $fact->code }}"
-                                       data-label="{{ $fact->label }}" data-category="{{ $fact->category }}"
+                                       data-label="{{ $fact->display_label }}" data-category="{{ $fact->display_category }}"
                                        class="mt-1 w-4 h-4 text-metallic-start border-outline-variant focus:ring-metallic-start"
                                        {{ $checked ? 'checked' : '' }}>
                                 <div class="flex-1">
-                                    <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">{{ $fact->label }}</span>
-                                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">{{ $fact->description }}</p>
+                                    <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">{{ $fact->display_label }}</span>
+                                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">{{ $fact->display_description }}</p>
                                 </div>
                             </div>
                         </label>
@@ -219,7 +205,7 @@
 
                 <div class="rounded-xl p-5 bg-surface-container/60 border border-outline-variant/30 mb-8">
                     <div class="text-sm font-bold text-primary mb-3">
-                        Seberapa yakin Anda dengan kebutuhan kapasitas penumpang ini?
+                        How certain are you about this seating requirement?
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         @foreach($cfOptions as $val => $label)
@@ -237,24 +223,24 @@
 
                 <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <button type="button" data-prev-step="1" class="px-6 py-3.5 rounded-lg border border-outline-variant hover:bg-surface-container-high text-primary text-xs font-label-sm uppercase tracking-wider font-bold text-center transition-colors">
-                        &larr; Langkah 1
+                        &larr; Step 1
                     </button>
                     <button type="button" data-next-step="3" class="metallic-cta px-8 py-3.5 rounded-lg text-xs font-label-sm uppercase tracking-widest text-white font-bold text-center">
-                        Lanjut ke Langkah 3 &rarr;
+                        Continue to Step 3 &rarr;
                     </button>
                 </div>
             </section>
 
-            {{-- ================= STEP 3: TUJUAN PENGGUNAAN ================= --}}
+            {{-- Step 3: Driving Purpose --}}
             <section class="es-step-panel glass-card rounded-2xl p-6 sm:p-8 lg:p-10" data-panel="3">
                 <span class="font-label-sm text-xs text-metallic-start uppercase tracking-widest block mb-2">
-                    Langkah 3 dari 5 &bull; Dapat Memilih Lebih dari Satu
+                    Step 3 of 5 &bull; Multiple Selections Allowed
                 </span>
                 <h2 class="font-headline-md text-2xl sm:text-3xl font-bold text-primary mb-2">
-                    Untuk apa mobil ini akan digunakan?
+                    How will this vehicle primarily be used?
                 </h2>
                 <p class="text-sm sm:text-body-md text-on-surface-variant mb-7">
-                    Centang satu atau beberapa kebutuhan penggunaan sesuai aktivitas sehari-hari Anda.
+                    Select one or more driving scenarios that reflect your lifestyle.
                 </p>
 
                 @php
@@ -273,19 +259,19 @@
                             <label class="flex items-start gap-3.5 cursor-pointer">
                                 <input type="checkbox" name="step3_facts[]" value="{{ $fact->code }}"
                                        data-step3-check="{{ $fact->code }}"
-                                       data-label="{{ $fact->label }}" data-category="{{ $fact->category }}"
+                                       data-label="{{ $fact->display_label }}" data-category="{{ $fact->display_category }}"
                                        class="mt-1 w-4 h-4 rounded text-metallic-start border-outline-variant focus:ring-metallic-start"
                                        {{ $isChecked ? 'checked' : '' }}>
                                 <div class="flex-1">
-                                    <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">{{ $fact->label }}</span>
-                                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">{{ $fact->description }}</p>
+                                    <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">{{ $fact->display_label }}</span>
+                                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">{{ $fact->display_description }}</p>
                                 </div>
                             </label>
 
                             <div data-step3-cf-wrap="{{ $fact->code }}"
                                  class="{{ $isChecked ? 'flex' : 'hidden' }} flex-col sm:flex-row sm:items-center justify-between gap-2.5 mt-4 pt-3.5 border-t border-outline-variant/30 pl-0 sm:pl-7">
                                 <label for="s3_cf_{{ $fact->code }}" class="text-xs sm:text-sm font-semibold text-primary">
-                                    Seberapa sering / penting kebutuhan ini:
+                                    Importance / frequency of this use case:
                                 </label>
                                 <select name="step3_cfs[{{ $fact->code }}]" id="s3_cf_{{ $fact->code }}"
                                         class="w-full sm:w-52 bg-surface-container-low border border-outline-variant rounded-lg text-sm text-primary py-2 px-3 focus:border-metallic-start focus:ring-1 focus:ring-metallic-start">
@@ -302,15 +288,15 @@
 
                 <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <button type="button" data-prev-step="2" class="px-6 py-3.5 rounded-lg border border-outline-variant hover:bg-surface-container-high text-primary text-xs font-label-sm uppercase tracking-wider font-bold text-center transition-colors">
-                        &larr; Langkah 2
+                        &larr; Step 2
                     </button>
                     <button type="button" data-next-step="4" class="metallic-cta px-8 py-3.5 rounded-lg text-xs font-label-sm uppercase tracking-widest text-white font-bold text-center">
-                        Lanjut ke Langkah 4 &rarr;
+                        Continue to Step 4 &rarr;
                     </button>
                 </div>
             </section>
 
-            {{-- ================= STEP 4: PRIORITAS IRIT BBM ================= --}}
+            {{-- Step 4: Fuel Efficiency --}}
             <section class="es-step-panel glass-card rounded-2xl p-6 sm:p-8 lg:p-10" data-panel="4">
                 @php
                     $priorityFact = $step4Facts->first();
@@ -319,13 +305,13 @@
                 @endphp
 
                 <span class="font-label-sm text-xs text-metallic-start uppercase tracking-widest block mb-2">
-                    Langkah 4 dari 5 &bull; Prioritas Efisiensi
+                    Step 4 of 5 &bull; Operating Priority
                 </span>
                 <h2 class="font-headline-md text-2xl sm:text-3xl font-bold text-primary mb-2">
-                    Apakah efisiensi bahan bakar (Irit BBM) menjadi prioritas penting bagi Anda?
+                    Is fuel efficiency a key priority for your next vehicle?
                 </h2>
                 <p class="text-sm sm:text-body-md text-on-surface-variant mb-7">
-                    Membantu kami menyesuaikan rekomendasi kendaraan bagi Anda yang mengutamakan biaya operasional harian yang hemat.
+                    Helps us tailor recommendations toward economical daily running costs when needed.
                 </p>
 
                 <div class="space-y-3 mb-7">
@@ -333,15 +319,15 @@
                            class="block rounded-xl p-4 sm:p-5 border cursor-pointer transition-colors {{ $s4Choice === 'yes' ? 'border-metallic-start bg-metallic-start/10 ring-1 ring-metallic-start/40' : 'border-outline-variant/40 bg-surface-container-low/60 hover:border-metallic-start/40' }}">
                         <div class="flex items-start gap-3.5">
                             <input type="radio" name="include_f10" value="yes"
-                                   data-f10-label="{{ $priorityFact->label ?? 'Irit BBM' }}"
+                                   data-f10-label="{{ $priorityFact ? $priorityFact->display_label : 'Fuel efficiency' }}"
                                    class="mt-1 w-4 h-4 text-metallic-start border-outline-variant focus:ring-metallic-start"
                                    {{ $s4Choice === 'yes' ? 'checked' : '' }}>
                             <div class="flex-1">
                                 <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">
-                                    Ya, {{ $priorityFact->label ?? 'Irit BBM' }} menjadi prioritas saya
+                                    Yes, fuel efficiency is important to me
                                 </span>
                                 <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">
-                                    {{ $priorityFact->description ?? 'Mengutamakan efisiensi konsumsi bahan bakar untuk penggunaan harian.' }}
+                                    {{ $priorityFact ? $priorityFact->display_description : 'Prioritizes low fuel consumption to keep routine running costs minimal.' }}
                                 </p>
                             </div>
                         </div>
@@ -355,10 +341,10 @@
                                    {{ $s4Choice === 'no' ? 'checked' : '' }}>
                             <div class="flex-1">
                                 <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">
-                                    Tidak wajib / Fleksibel
+                                    Flexible / Not a strict requirement
                                 </span>
                                 <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">
-                                    Saya lebih mengutamakan performa mesin, kenyamanan kabin eksekutif, atau daya angkut.
+                                    I prioritize engine performance, executive cabin comfort, or cargo payload over fuel economy.
                                 </p>
                             </div>
                         </div>
@@ -367,7 +353,7 @@
 
                 <div id="step4CfWrap" class="{{ $s4Choice === 'yes' ? 'block' : 'hidden' }} rounded-xl p-5 bg-surface-container/60 border border-outline-variant/30 mb-8">
                     <div class="text-sm font-bold text-primary mb-3">
-                        Seberapa penting efisiensi bahan bakar bagi Anda?
+                        How strongly do you prioritize fuel economy?
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         @foreach($cfOptions as $val => $label)
@@ -385,24 +371,24 @@
 
                 <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <button type="button" data-prev-step="3" class="px-6 py-3.5 rounded-lg border border-outline-variant hover:bg-surface-container-high text-primary text-xs font-label-sm uppercase tracking-wider font-bold text-center transition-colors">
-                        &larr; Langkah 3
+                        &larr; Step 3
                     </button>
                     <button type="button" data-next-step="5" class="metallic-cta px-8 py-3.5 rounded-lg text-xs font-label-sm uppercase tracking-widest text-white font-bold text-center">
-                        Tinjau Jawaban &rarr;
+                        Review Selections &rarr;
                     </button>
                 </div>
             </section>
 
-            {{-- ================= STEP 5: REVIEW & SUBMIT ================= --}}
+            {{-- Step 5: Review & Submit --}}
             <section class="es-step-panel glass-card rounded-2xl p-6 sm:p-8 lg:p-10" data-panel="5">
                 <span class="font-label-sm text-xs text-metallic-start uppercase tracking-widest block mb-2">
-                    Langkah 5 dari 5 &bull; Konfirmasi Akhir
+                    Step 5 of 5 &bull; Final Confirmation
                 </span>
                 <h2 class="font-headline-md text-2xl sm:text-3xl font-bold text-primary mb-2">
-                    Periksa Kembali Pilihan Anda
+                    Review Your Consultation Profile
                 </h2>
                 <p class="text-sm sm:text-body-md text-on-surface-variant mb-6">
-                    Pastikan seluruh preferensi kebutuhan Anda sudah sesuai sebelum kami menampilkan rekomendasi unit showroom terbaik.
+                    Verify your preferences below before viewing matching vehicles available in our showroom.
                 </p>
 
                 <div class="rounded-xl border border-outline-variant/30 overflow-hidden mb-7">
@@ -410,10 +396,10 @@
                         <table class="w-full text-left border-collapse min-w-[440px]">
                             <thead>
                                 <tr class="bg-surface-container-high/70 border-b border-outline-variant/30 font-label-sm text-[11px] uppercase text-outline">
-                                    <th class="py-3 px-4">Aspek</th>
-                                    <th class="py-3 px-4">Pilihan Anda</th>
-                                    <th class="py-3 px-4">Keyakinan</th>
-                                    <th class="py-3 px-4 text-right">Aksi</th>
+                                    <th class="py-3 px-4">Aspect</th>
+                                    <th class="py-3 px-4">Your Selection</th>
+                                    <th class="py-3 px-4">Confidence</th>
+                                    <th class="py-3 px-4 text-right">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="liveReviewTableBody" class="divide-y divide-outline-variant/20 text-sm">
@@ -423,26 +409,26 @@
                 </div>
 
                 <div class="rounded-xl p-5 sm:p-6 bg-surface-container/60 border border-outline-variant/30 mb-8">
-                    <h3 class="font-headline-md text-base sm:text-lg font-bold text-primary mb-1">Data Pelanggan (Opsional)</h3>
+                    <h3 class="font-headline-md text-base sm:text-lg font-bold text-primary mb-1">Client Details (Optional)</h3>
                     <p class="text-xs sm:text-sm text-on-surface-variant mb-4">
-                        Isi nama dan nomor WhatsApp untuk memudahkan pencarian kembali hasil konsultasi Anda di halaman Riwayat.
+                        Add your name and WhatsApp number so you can easily locate this recommendation later in Consultation History.
                     </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="customer_name" class="font-label-sm text-[11px] text-outline uppercase block mb-1.5">
-                                Nama Lengkap
+                                Full Name
                             </label>
                             <input type="text" name="customer_name" id="customer_name"
-                                   placeholder="Contoh: Budi Santoso"
+                                   placeholder="e.g. Alexander Tan"
                                    value="{{ old('customer_name', $draft['customer_name'] ?? '') }}"
                                    class="w-full bg-surface-container-low border border-outline-variant focus:border-metallic-start focus:ring-1 focus:ring-metallic-start rounded-lg text-primary py-2.5 px-3.5 text-sm">
                         </div>
                         <div>
                             <label for="customer_phone" class="font-label-sm text-[11px] text-outline uppercase block mb-1.5">
-                                No. WhatsApp / Telepon
+                                WhatsApp / Phone Number
                             </label>
                             <input type="text" name="customer_phone" id="customer_phone"
-                                   placeholder="Contoh: 081234567890"
+                                   placeholder="e.g. +62 812-3456-7890"
                                    value="{{ old('customer_phone', $draft['customer_phone'] ?? '') }}"
                                    class="w-full bg-surface-container-low border border-outline-variant focus:border-metallic-start focus:ring-1 focus:ring-metallic-start rounded-lg text-primary py-2.5 px-3.5 text-sm">
                         </div>
@@ -451,18 +437,17 @@
 
                 <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <button type="button" data-prev-step="4" class="px-6 py-3.5 rounded-lg border border-outline-variant hover:bg-surface-container-high text-primary text-xs font-label-sm uppercase tracking-wider font-bold text-center transition-colors">
-                        &larr; Langkah 4
+                        &larr; Step 4
                     </button>
                     <button type="submit" id="btnSubmitWizard" class="metallic-cta px-8 py-4 rounded-lg text-xs font-label-sm uppercase tracking-widest text-white font-bold text-center inline-flex items-center justify-center gap-2">
                         <span class="material-symbols-outlined text-[18px]">directions_car</span>
-                        <span>Lihat Rekomendasi Mobil</span>
+                        <span>View Vehicle Recommendations</span>
                     </button>
                 </div>
             </section>
         </form>
     </div>
 
-    {{-- Windows 11 Style Smooth Round Loading Overlay on Submit --}}
     <div id="esLoadingOverlay" class="fixed inset-0 z-[200] hidden items-center justify-center bg-surface-dim/90 backdrop-blur-md px-5">
         <div class="glass-card rounded-3xl p-8 sm:p-10 max-w-sm w-full text-center shadow-2xl">
             <div class="flex justify-center mb-5">
@@ -472,10 +457,10 @@
                 </svg>
             </div>
             <h3 class="font-headline-md text-lg sm:text-xl font-bold text-primary mb-1.5">
-                Menyiapkan Rekomendasi...
+                Preparing Recommendations...
             </h3>
             <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                Mencocokkan kebutuhan Anda dengan koleksi unit terbaik di showroom Elegance Motors.
+                Matching your preferences against available vehicles in the Elegance Motors collection.
             </p>
         </div>
     </div>
@@ -487,11 +472,11 @@
     (function () {
         var currentStep = {{ (int) ($initialStep ?? 1) }};
         var stepTitles = {
-            1: 'Rentang Budget',
-            2: 'Kapasitas Penumpang',
-            3: 'Tujuan Penggunaan',
-            4: 'Prioritas Efisiensi',
-            5: 'Konfirmasi Pilihan'
+            1: 'Purchase Budget',
+            2: 'Cabin Capacity',
+            3: 'Driving Purpose',
+            4: 'Fuel Priority',
+            5: 'Review Profile'
         };
         var stepUrls = {
             1: '{{ route('es.step1') }}',
@@ -529,21 +514,21 @@
             if (targetStep > 1) {
                 var s1 = document.querySelector('input[name="step1_fact"]:checked');
                 if (!s1) {
-                    showError('Silakan pilih kisaran budget pembelian mobil Anda terlebih dahulu.');
+                    showError('Please select your purchase budget range first.');
                     return 1;
                 }
             }
             if (targetStep > 2) {
                 var s2 = document.querySelector('input[name="step2_fact"]:checked');
                 if (!s2) {
-                    showError('Silakan pilih kapasitas penumpang yang Anda butuhkan terlebih dahulu.');
+                    showError('Please select your required passenger capacity first.');
                     return 2;
                 }
             }
             if (targetStep > 3) {
                 var s3 = document.querySelectorAll('input[name="step3_facts[]"]:checked');
                 if (!s3 || s3.length === 0) {
-                    showError('Pilih minimal satu tujuan penggunaan mobil pada Langkah 3.');
+                    showError('Please select at least one primary driving purpose in Step 3.');
                     return 3;
                 }
             }
@@ -562,7 +547,7 @@
                 rows.push({
                     category: s1.getAttribute('data-category') || 'Budget',
                     label: s1.getAttribute('data-label') || '',
-                    cf: s1Cf ? s1Cf.getAttribute('data-cf-text') : 'Sangat Yakin',
+                    cf: s1Cf ? s1Cf.getAttribute('data-cf-text') : 'Very Certain',
                     step: 1
                 });
             }
@@ -571,9 +556,9 @@
             var s2Cf = document.querySelector('input[name="step2_cf"]:checked');
             if (s2) {
                 rows.push({
-                    category: s2.getAttribute('data-category') || 'Penumpang',
+                    category: s2.getAttribute('data-category') || 'Passengers',
                     label: s2.getAttribute('data-label') || '',
-                    cf: s2Cf ? s2Cf.getAttribute('data-cf-text') : 'Sangat Yakin',
+                    cf: s2Cf ? s2Cf.getAttribute('data-cf-text') : 'Very Certain',
                     step: 2
                 });
             }
@@ -583,9 +568,9 @@
                 var sel = document.getElementById('s3_cf_' + code);
                 var cfTxt = sel && sel.options[sel.selectedIndex]
                     ? sel.options[sel.selectedIndex].getAttribute('data-cf-text')
-                    : 'Cukup Yakin';
+                    : 'Confident';
                 rows.push({
-                    category: cb.getAttribute('data-category') || 'Tujuan',
+                    category: cb.getAttribute('data-category') || 'Usage',
                     label: cb.getAttribute('data-label') || '',
                     cf: cfTxt,
                     step: 3
@@ -596,9 +581,9 @@
             if (s4Yes) {
                 var s4Cf = document.querySelector('input[name="step4_cf"]:checked');
                 rows.push({
-                    category: 'Prioritas',
-                    label: s4Yes.getAttribute('data-f10-label') || 'Irit BBM',
-                    cf: s4Cf ? s4Cf.getAttribute('data-cf-text') : 'Cukup Yakin',
+                    category: 'Priority',
+                    label: s4Yes.getAttribute('data-f10-label') || 'Fuel efficiency',
+                    cf: s4Cf ? s4Cf.getAttribute('data-cf-text') : 'Confident',
                     step: 4
                 });
             }
@@ -608,7 +593,7 @@
                     '<td class="py-3.5 px-4 font-semibold text-primary whitespace-nowrap">' + r.category + '</td>' +
                     '<td class="py-3.5 px-4 text-on-surface-variant">' + r.label + '</td>' +
                     '<td class="py-3.5 px-4 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-label-sm bg-metallic-start/10 text-metallic-start border border-metallic-start/20">' + r.cf + '</span></td>' +
-                    '<td class="py-3.5 px-4 text-right whitespace-nowrap"><button type="button" data-jump-step="' + r.step + '" class="font-label-sm text-xs text-metallic-start hover:underline uppercase font-bold">Ubah</button></td>' +
+                    '<td class="py-3.5 px-4 text-right whitespace-nowrap"><button type="button" data-jump-step="' + r.step + '" class="font-label-sm text-xs text-metallic-start hover:underline uppercase font-bold">Edit</button></td>' +
                     '</tr>';
             }).join('');
 
@@ -621,7 +606,7 @@
 
         function updateProgressUI(step) {
             var pct = step * 20;
-            if (stepText) stepText.textContent = 'Langkah ' + step + ' dari 5 — ' + (stepTitles[step] || '');
+            if (stepText) stepText.textContent = 'Step ' + step + ' of 5 — ' + (stepTitles[step] || '');
             if (pctText) pctText.textContent = pct + '%';
             if (barFill) barFill.style.width = pct + '%';
 
@@ -667,7 +652,6 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Next / Prev / Step Pill buttons
         document.querySelectorAll('[data-next-step]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 goToStep(parseInt(btn.getAttribute('data-next-step'), 10));
@@ -687,7 +671,6 @@
             });
         });
 
-        // Radio card visual state
         var activeCard = ['border-metallic-start', 'bg-metallic-start/10', 'ring-1', 'ring-metallic-start/40'];
         var idleCard = ['border-outline-variant/40', 'bg-surface-container-low/60'];
 
@@ -716,7 +699,6 @@
             });
         });
 
-        // Confidence pill visual state
         ['step1_cf', 'step2_cf', 'step4_cf'].forEach(function (group) {
             var labels = document.querySelectorAll('[data-pill-group="' + group + '"]');
             labels.forEach(function (lbl) {
@@ -733,34 +715,35 @@
             });
         });
 
-        // Step 3 multi-checkbox visual state
         document.querySelectorAll('[data-step3-check]').forEach(function (cb) {
             cb.addEventListener('change', function () {
                 clearError();
                 var code = cb.getAttribute('data-step3-check');
-                var card = document.querySelector('[data-check-box="' + code + '"]');
+                var box = document.querySelector('[data-check-box="' + code + '"]');
                 var wrap = document.querySelector('[data-step3-cf-wrap="' + code + '"]');
-                if (cb.checked) {
-                    card.classList.remove.apply(card.classList, idleCard);
-                    card.classList.add.apply(card.classList, activeCard);
-                    wrap.classList.remove('hidden');
-                    wrap.classList.add('flex');
-                } else {
-                    card.classList.remove.apply(card.classList, activeCard);
-                    card.classList.add.apply(card.classList, idleCard);
-                    wrap.classList.add('hidden');
-                    wrap.classList.remove('flex');
+
+                if (box) {
+                    if (cb.checked) {
+                        box.classList.remove.apply(box.classList, idleCard);
+                        box.classList.add.apply(box.classList, activeCard);
+                    } else {
+                        box.classList.remove.apply(box.classList, activeCard);
+                        box.classList.add.apply(box.classList, idleCard);
+                    }
+                }
+                if (wrap) {
+                    wrap.classList.toggle('flex', cb.checked);
+                    wrap.classList.toggle('hidden', !cb.checked);
                 }
             });
         });
 
-        // Show smooth round Windows-style loading spinner on final submit
         if (form) {
             form.addEventListener('submit', function (e) {
-                var valid = validateUpTo(5);
-                if (valid !== 5) {
+                var allowed = validateUpTo(5);
+                if (allowed !== 5) {
                     e.preventDefault();
-                    goToStep(valid);
+                    goToStep(allowed);
                     return;
                 }
                 if (overlay) {
@@ -770,7 +753,6 @@
             });
         }
 
-        // Initialize starting step
         goToStep(currentStep);
     })();
 </script>
