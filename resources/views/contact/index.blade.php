@@ -17,22 +17,22 @@
     <div class="flex flex-col lg:flex-row gap-10 lg:gap-16 xl:gap-section-gap items-start">
       <div class="w-full lg:w-5/12" data-reveal>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-          <div class="glass-panel rounded-xl p-5">
+          <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">location_on</span>
             <h4 class="text-primary font-bold mb-1.5">Jakarta Showroom</h4>
             <p class="text-sm text-on-surface-variant leading-relaxed">Jl. Sudirman No. 12<br />Pusat Bisnis Utama</p>
           </div>
-          <div class="glass-panel rounded-xl p-5">
+          <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">storefront</span>
             <h4 class="text-primary font-bold mb-1.5">Surabaya Showroom</h4>
             <p class="text-sm text-on-surface-variant leading-relaxed">Jl. Basuki Rahmat No. 45</p>
           </div>
-          <div class="glass-panel rounded-xl p-5">
+          <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">call</span>
             <h4 class="text-primary font-bold mb-1.5">Direct Contact</h4>
             <p class="text-sm text-on-surface-variant leading-relaxed break-all">+62 21 555 0123<br />concierge@Elegance-motors.id</p>
           </div>
-          <div class="glass-panel rounded-xl p-5">
+          <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">schedule</span>
             <h4 class="text-primary font-bold mb-1.5">Jam Operasional</h4>
             <p class="text-sm text-on-surface-variant leading-relaxed">Senin&ndash;Sabtu<br />09.00 &ndash; 18.00 WIB</p>

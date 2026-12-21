@@ -35,7 +35,7 @@
                     </td>
                     <td class="max-w-[260px] truncate font-medium text-primary">{{ $article->title }}</td>
                     <td><span class="font-mono text-xs text-on-surface-var whitespace-nowrap">{{ $article->category->name }}</span></td>
-                    <td><span class="font-mono text-xs text-outline whitespace-nowrap">{{ $article->created_at->format('d M Y') }}</span></td>
+                    <td><span class="font-mono text-xs text-outline whitespace-nowrap">{{ $article->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span></td>
                     <td class="text-right">
                         <div class="flex justify-end gap-2">
                             <a href="{{ route('admin.articles.edit', $article) }}" class="btn-edit">Edit</a>

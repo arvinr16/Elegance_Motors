@@ -45,7 +45,7 @@
                         @endif
                     </td>
                     <td class="max-w-[220px] truncate text-on-surface-var">{{ Str::limit($message->message, 50) }}</td>
-                    <td class="whitespace-nowrap"><span class="font-mono text-xs text-outline">{{ $message->created_at->format('d M Y, H:i') }}</span></td>
+                    <td class="whitespace-nowrap"><span class="font-mono text-xs text-outline">{{ $message->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span></td>
                     <td class="text-right">
                         <div class="flex justify-end gap-2">
                             <a href="{{ route('admin.messages.show', $message) }}" class="btn-edit">Lihat</a>

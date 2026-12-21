@@ -63,6 +63,7 @@
       --glass-card-bg: rgba(255, 255, 255, 0.88);
       --glass-border: rgba(15, 23, 42, 0.08);
       --glass-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      --tilt-hover-shadow: 0 18px 38px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(220, 38, 56, 0.14);
       --nav-float-bg: rgba(255, 255, 255, 0.86);
       --nav-float-border: rgba(15, 23, 42, 0.09);
       --nav-float-shadow: 0 14px 34px rgba(15, 23, 42, 0.1);
@@ -100,6 +101,7 @@
       --glass-card-bg: rgba(255, 255, 255, 0.035);
       --glass-border: rgba(255, 255, 255, 0.08);
       --glass-shadow: none;
+      --tilt-hover-shadow: 0 18px 40px rgba(0, 0, 0, 0.38), 0 0 26px rgba(226, 54, 68, 0.08);
       --nav-float-bg: rgba(24, 24, 28, 0.8);
       --nav-float-border: rgba(255, 255, 255, 0.1);
       --nav-float-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
@@ -157,11 +159,18 @@
       .mouse-glow.is-active { opacity: 1; }
     }
 
-    /* 3. Refined Tilt Card with Internal Glow (Lightweight GPU) */
+    /* 3. Unified Smooth Tilt Card with Scroll-Synced Internal Glow */
     .tilt-card {
       position: relative;
       transform-style: preserve-3d;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.25s ease;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform;
+      transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.25s ease;
       overflow: hidden;
     }
 
@@ -171,15 +180,30 @@
       inset: 0;
       z-index: 2;
       pointer-events: none;
-      background: radial-gradient(360px circle at var(--card-mouse-x, 50%) var(--card-mouse-y, 50%),
+      background: radial-gradient(380px circle at var(--card-mouse-x, 50%) var(--card-mouse-y, 50%),
           var(--card-sheen),
-          transparent 42%);
+          transparent 44%);
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.24s ease;
+    }
+
+    .tilt-card .tilt-media {
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .tilt-card:hover::before { opacity: 1; }
+      .tilt-card.is-tilting,
+      .tilt-card:hover {
+        border-color: rgb(var(--c-metallic-start) / 0.38);
+        box-shadow: var(--tilt-hover-shadow);
+      }
+      .tilt-card.is-tilting::before {
+        opacity: 1;
+      }
+      .tilt-card:hover .tilt-media {
+        transform: scale3d(1.022, 1.022, 1);
+      }
     }
 
     /* Adaptive Lightweight Glassmorphism */
@@ -240,18 +264,29 @@
     }
     .sheen-effect:hover::after { left: 150%; }
 
-    /* Subtle GPU Scroll Reveal */
-    [data-reveal] {
+    /* Subtle GPU Scroll Reveal (Zero delay leak onto .tilt-card hover) */
+    [data-reveal]:not(.is-revealed) {
       opacity: 0;
       transform: translate3d(0, 14px, 0);
-      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
+    }
+
+    [data-reveal] {
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     [data-reveal].is-revealed {
       opacity: 1;
       transform: translate3d(0, 0, 0);
-      will-change: auto;
+    }
+
+    [data-reveal].is-revealed.tilt-card {
+      transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.25s ease;
+      transition-delay: 0ms !important;
     }
 
     /* Navbar Smooth Floating Transition */
@@ -338,8 +373,53 @@
     ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 99px; }
 
     @media print {
-      #main-nav, footer, .mouse-glow, .bg-grid-animate, .no-print { display: none !important; }
-      body { background: #ffffff !important; color: #111827 !important; }
+      :root, html.dark {
+        --c-surface-dim: 255 255 255;
+        --c-surface: 255 255 255;
+        --c-surface-container-lowest: 255 255 255;
+        --c-surface-container-low: 255 255 255;
+        --c-surface-container: 248 250 252;
+        --c-surface-container-high: 241 245 249;
+        --c-surface-container-highest: 226 232 240;
+        --c-primary: 17 24 39;
+        --c-on-primary: 255 255 255;
+        --c-on-surface: 17 24 39;
+        --c-on-surface-variant: 55 65 81;
+        --c-outline: 100 116 139;
+        --c-outline-variant: 203 213 225;
+        --c-metallic-start: 200 30 48;
+        --glass-bg: #ffffff;
+        --glass-card-bg: #ffffff;
+        --glass-border: #cbd5e1;
+        --glass-shadow: none;
+      }
+      #main-nav, #mobile-menu-overlay, footer, .mouse-glow, .bg-grid-animate, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      [data-reveal], [data-reveal]:not(.is-revealed) {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .tilt-card, .glass-card, .glass-panel {
+        transform: none !important;
+        transform-style: flat !important;
+        transition: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+      }
+      .tilt-card::before {
+        display: none !important;
+      }
     }
   </style>
   @stack('styles')
@@ -462,65 +542,103 @@
       var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-      // 1. Lightweight rAF Mouse Glow & Per-Card 3D Tilt (Desktop pointer only)
+      // 1. Lightweight Scroll-Synced rAF Mouse Glow & Uniform Smooth 3D Card Tilt
+      var pointerClientX = 0;
+      var pointerClientY = 0;
+      var hasActivePointer = false;
+      var hoveredTiltCard = null;
+
+      function resetTiltCard(card) {
+        if (!card) return;
+        card.classList.remove("is-tilting");
+        card.style.transform = "";
+      }
+
+      function syncTiltCardAtPoint(card, clientX, clientY) {
+        if (!card) return;
+        var rect = card.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        var x = clientX - rect.left;
+        var y = clientY - rect.top;
+        card.style.setProperty("--card-mouse-x", x.toFixed(1) + "px");
+        card.style.setProperty("--card-mouse-y", y.toFixed(1) + "px");
+
+        var normX = Math.max(-0.5, Math.min(0.5, (x / rect.width) - 0.5));
+        var normY = Math.max(-0.5, Math.min(0.5, (y / rect.height) - 0.5));
+        var rotateX = (normY * 4.2).toFixed(2);
+        var rotateY = (-normX * 4.2).toFixed(2);
+
+        card.classList.add("is-tilting");
+        card.style.transform =
+          "perspective(1100px) rotateX(" + rotateX + "deg) rotateY(" + rotateY + "deg) translate3d(0, -2px, 0) scale3d(1.01, 1.01, 1.01)";
+      }
+
+      function syncHoveredCardFromViewportPoint() {
+        if (!hasActivePointer) return;
+        var el = document.elementFromPoint(pointerClientX, pointerClientY);
+        var nextCard = (el && el.closest) ? el.closest(".tilt-card") : null;
+
+        if (hoveredTiltCard && hoveredTiltCard !== nextCard) {
+          resetTiltCard(hoveredTiltCard);
+        }
+        hoveredTiltCard = nextCard;
+        if (hoveredTiltCard) {
+          syncTiltCardAtPoint(hoveredTiltCard, pointerClientX, pointerClientY);
+        }
+      }
+
       if (isFinePointer && !prefersReducedMotion) {
         var mouseGlow = document.getElementById("mouse-glow");
-        var mouseX = 0;
-        var mouseY = 0;
-        var glowScheduled = false;
+        var pointerScheduled = false;
 
         document.addEventListener("pointermove", function (e) {
-          mouseX = e.clientX;
-          mouseY = e.clientY;
+          if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+          pointerClientX = e.clientX;
+          pointerClientY = e.clientY;
+          hasActivePointer = true;
+
           if (mouseGlow && !mouseGlow.classList.contains("is-active")) {
             mouseGlow.classList.add("is-active");
           }
-          if (!glowScheduled) {
-            glowScheduled = true;
+
+          var directCard = (e.target && e.target.closest) ? e.target.closest(".tilt-card") : null;
+          if (hoveredTiltCard && hoveredTiltCard !== directCard) {
+            resetTiltCard(hoveredTiltCard);
+          }
+          hoveredTiltCard = directCard;
+
+          if (!pointerScheduled) {
+            pointerScheduled = true;
             requestAnimationFrame(function () {
-              document.documentElement.style.setProperty("--mouse-x", mouseX + "px");
-              document.documentElement.style.setProperty("--mouse-y", mouseY + "px");
-              glowScheduled = false;
+              document.documentElement.style.setProperty("--mouse-x", pointerClientX + "px");
+              document.documentElement.style.setProperty("--mouse-y", pointerClientY + "px");
+              if (hoveredTiltCard && hasActivePointer) {
+                syncTiltCardAtPoint(hoveredTiltCard, pointerClientX, pointerClientY);
+              }
+              pointerScheduled = false;
             });
           }
         }, { passive: true });
 
-        document.querySelectorAll(".tilt-card").forEach(function (card) {
-          var cardFrame = null;
-          var cachedRect = null;
+        document.documentElement.addEventListener("pointerleave", function () {
+          hasActivePointer = false;
+          if (hoveredTiltCard) {
+            resetTiltCard(hoveredTiltCard);
+            hoveredTiltCard = null;
+          }
+          if (mouseGlow) {
+            mouseGlow.classList.remove("is-active");
+          }
+        }, { passive: true });
 
-          card.addEventListener("pointerenter", function () {
-            cachedRect = card.getBoundingClientRect();
-          }, { passive: true });
-
-          card.addEventListener("pointermove", function (e) {
-            if (!cachedRect) cachedRect = card.getBoundingClientRect();
-            var clientX = e.clientX;
-            var clientY = e.clientY;
-
-            if (cardFrame) return;
-            cardFrame = requestAnimationFrame(function () {
-              var x = clientX - cachedRect.left;
-              var y = clientY - cachedRect.top;
-              card.style.setProperty("--card-mouse-x", x + "px");
-              card.style.setProperty("--card-mouse-y", y + "px");
-
-              var rotateX = ((y - cachedRect.height / 2) / 90).toFixed(2);
-              var rotateY = ((cachedRect.width / 2 - x) / 90).toFixed(2);
-              card.style.transform = "perspective(1000px) rotateX(" + rotateX + "deg) rotateY(" + rotateY + "deg) scale3d(1.01, 1.01, 1.01)";
-              cardFrame = null;
-            });
-          }, { passive: true });
-
-          card.addEventListener("pointerleave", function () {
-            if (cardFrame) {
-              cancelAnimationFrame(cardFrame);
-              cardFrame = null;
-            }
-            cachedRect = null;
-            card.style.transform = "";
-          }, { passive: true });
-        });
+        window.addEventListener("blur", function () {
+          hasActivePointer = false;
+          if (hoveredTiltCard) {
+            resetTiltCard(hoveredTiltCard);
+            hoveredTiltCard = null;
+          }
+        }, { passive: true });
       }
 
       // 2. Lightweight IntersectionObserver Scroll Reveal
@@ -532,10 +650,16 @@
           var revealObserver = new IntersectionObserver(function (entries, obs) {
             entries.forEach(function (entry) {
               if (entry.isIntersecting) {
-                var delay = entry.target.getAttribute("data-reveal-delay");
-                if (delay) entry.target.style.transitionDelay = delay + "ms";
-                entry.target.classList.add("is-revealed");
-                obs.unobserve(entry.target);
+                var target = entry.target;
+                var delay = parseInt(target.getAttribute("data-reveal-delay") || "0", 10);
+                if (delay > 0) {
+                  target.style.transitionDelay = delay + "ms";
+                }
+                target.classList.add("is-revealed");
+                setTimeout(function () {
+                  target.style.transitionDelay = "";
+                }, delay + 450);
+                obs.unobserve(target);
               }
             });
           }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
@@ -544,7 +668,7 @@
         }
       }
 
-      // 3. Floating Navbar & Accessible Mobile Menu
+      // 3. Floating Navbar, Scroll-Synced Tilt Glow & Accessible Mobile Menu
       var mainNav = document.getElementById("main-nav");
       var hamburgerBtn = document.getElementById("hamburger-btn");
       var closeMenuBtn = document.getElementById("close-menu-btn");
@@ -556,23 +680,31 @@
         document.documentElement.style.setProperty("--scrollbar-width", scrollbarWidth + "px");
       }
       setScrollbarWidthVar();
-      window.addEventListener("resize", setScrollbarWidthVar, { passive: true });
+      window.addEventListener("resize", function () {
+        setScrollbarWidthVar();
+        if (isFinePointer && !prefersReducedMotion && hasActivePointer) {
+          syncHoveredCardFromViewportPoint();
+        }
+      }, { passive: true });
 
       var isTicking = false;
-      function updateNavbarState() {
+      function onScrollFrame() {
         if (mainNav) {
           mainNav.classList.toggle("nav-floating", window.scrollY > SCROLL_THRESHOLD);
+        }
+        if (isFinePointer && !prefersReducedMotion && hasActivePointer) {
+          syncHoveredCardFromViewportPoint();
         }
         isTicking = false;
       }
 
       window.addEventListener("scroll", function () {
         if (!isTicking) {
-          requestAnimationFrame(updateNavbarState);
+          requestAnimationFrame(onScrollFrame);
           isTicking = true;
         }
       }, { passive: true });
-      updateNavbarState();
+      onScrollFrame();
 
       function openMobileMenu() {
         if (!mobileMenu) return;

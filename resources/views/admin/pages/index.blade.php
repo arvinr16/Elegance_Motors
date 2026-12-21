@@ -31,7 +31,7 @@
                 <tr>
                     <td class="font-medium text-primary">{{ $page->title }}</td>
                     <td><span class="font-mono text-xs text-on-surface-var">/pages/{{ $page->slug }}</span></td>
-                    <td><span class="font-mono text-xs text-outline whitespace-nowrap">{{ $page->updated_at->format('d M Y') }}</span></td>
+                    <td><span class="font-mono text-xs text-outline whitespace-nowrap">{{ $page->updated_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span></td>
                     <td class="text-right">
                         <div class="flex justify-end gap-2">
                             <a href="{{ route('pages.show', $page->slug) }}" target="_blank" class="btn-edit">Lihat</a>

@@ -59,7 +59,7 @@
                         <img
                             src="{{ $featuredCar ? $featuredCar->primary_image_url : 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=80' }}"
                             alt="Showroom Elegance Motors"
-                            class="w-full h-full object-cover">
+                            class="tilt-media w-full h-full object-cover">
                         <div class="absolute top-3 left-3 bg-black/65 backdrop-blur-md text-white font-label-sm text-[11px] uppercase px-3 py-1 rounded-lg">
                             Elegance Personal Advisor
                         </div>
@@ -180,13 +180,15 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 mb-10">
             @foreach($flowSteps as $item)
-                <div class="glass-panel rounded-xl p-5 text-center" data-reveal data-reveal-delay="{{ $loop->index * 60 }}">
-                    <div class="w-11 h-11 mx-auto rounded-full bg-metallic-start/10 border border-metallic-start/25 flex items-center justify-center text-metallic-start mb-3">
-                        <span class="material-symbols-outlined text-[20px]">{{ $item['icon'] }}</span>
+                <div data-reveal data-reveal-delay="{{ $loop->index * 60 }}" class="h-full">
+                    <div class="tilt-card glass-card rounded-2xl p-5 border border-outline-variant/30 text-center h-full">
+                        <div class="w-11 h-11 mx-auto rounded-full bg-metallic-start/10 border border-metallic-start/25 flex items-center justify-center text-metallic-start mb-3">
+                            <span class="material-symbols-outlined text-[20px]">{{ $item['icon'] }}</span>
+                        </div>
+                        <div class="font-label-sm text-[10px] text-outline uppercase tracking-widest mb-1">Langkah {{ $item['num'] }}</div>
+                        <h3 class="font-headline-md text-base font-bold text-primary mb-1.5">{{ $item['title'] }}</h3>
+                        <p class="text-xs text-on-surface-variant leading-relaxed">{{ $item['desc'] }}</p>
                     </div>
-                    <div class="font-label-sm text-[10px] text-outline uppercase tracking-widest mb-1">Langkah {{ $item['num'] }}</div>
-                    <h3 class="font-headline-md text-base font-bold text-primary mb-1.5">{{ $item['title'] }}</h3>
-                    <p class="text-xs text-on-surface-variant leading-relaxed">{{ $item['desc'] }}</p>
                 </div>
             @endforeach
         </div>

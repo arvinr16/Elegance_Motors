@@ -22,7 +22,7 @@
             </div>
             <div class="min-w-0">
                 <div class="font-display font-semibold text-sm text-primary truncate">{{ $message->name }}</div>
-                <div class="font-mono text-[11px] text-outline">{{ $message->created_at->format('d M Y, H:i') }} WIB</div>
+                <div class="font-mono text-[11px] text-outline">{{ $message->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</div>
             </div>
         </div>
         <span class="badge-read text-[10px] font-mono px-2.5 py-0.5 rounded-full">Dibaca</span>

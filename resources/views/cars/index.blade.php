@@ -69,52 +69,53 @@
         @else
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-gutter">
             @foreach($cars as $car)
-            <div data-reveal data-reveal-delay="{{ ($loop->index % 3) * 70 }}"
-                class="tilt-card group relative overflow-hidden bg-surface-container-low rounded-xl border border-outline-variant/40 dark:border-outline-variant/20 hover:border-metallic-start/40 shadow-sm dark:shadow-none h-full flex flex-col">
-                <a href="{{ route('cars.show', $car->slug) }}" class="relative h-52 sm:h-60 lg:h-64 overflow-hidden z-10 block">
-                    <img
-                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        loading="lazy"
-                        alt="{{ $car->name }}"
-                        src="{{ $car->primary_image_url }}" />
-                    <div class="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-wrap gap-2">
-                        <span class="bg-surface-container-high/85 backdrop-blur-md px-3 py-1 text-[11px] font-label-sm uppercase rounded">{{ $car->brand->name }}</span>
-                        @if($car->status === 'sold')
-                        <span class="bg-metallic-start px-3 py-1 text-[11px] font-label-sm text-white uppercase rounded">Terjual</span>
-                        @endif
-                    </div>
-                </a>
-                <div class="p-5 sm:p-6 lg:p-8 flex flex-col flex-grow relative z-10">
-                    <div class="flex justify-between items-start gap-3 mb-2">
-                        <a href="{{ route('cars.show', $car->slug) }}" class="font-headline-md text-xl sm:text-2xl font-semibold tracking-tight uppercase text-primary group-hover:text-metallic-start transition-colors">
-                            {{ $car->name }}
-                        </a>
-                        <span class="text-metallic-start font-bold font-label-sm text-sm shrink-0 mt-1">{{ $car->year }}</span>
-                    </div>
-                    <p class="text-on-surface-variant mb-5 sm:mb-6 text-sm sm:text-body-md font-body-md">{{ Str::limit($car->description, 65) }}</p>
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
-                        <div class="flex flex-col bg-surface-container/70 rounded-lg p-2.5 sm:p-3 border border-outline-variant/30 dark:border-white/5">
-                            <span class="text-outline font-label-sm text-[10px] uppercase tracking-wider">Transmisi</span>
-                            <span class="font-body-md text-sm font-semibold mt-0.5 text-primary">{{ $car->transmission ?? '—' }}</span>
+            <div data-reveal data-reveal-delay="{{ ($loop->index % 3) * 70 }}" class="h-full">
+                <div class="tilt-card group relative overflow-hidden glass-card rounded-2xl border border-outline-variant/30 h-full flex flex-col p-4 sm:p-5">
+                    <a href="{{ route('cars.show', $car->slug) }}" class="relative h-52 sm:h-56 lg:h-60 overflow-hidden rounded-xl z-10 block mb-4">
+                        <img
+                            class="tilt-media w-full h-full object-cover"
+                            loading="lazy"
+                            alt="{{ $car->name }}"
+                            src="{{ $car->primary_image_url }}" />
+                        <div class="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-wrap gap-2">
+                            <span class="bg-surface-container-high/85 backdrop-blur-md px-3 py-1 text-[11px] font-label-sm uppercase rounded">{{ $car->brand->name }}</span>
+                            @if($car->status === 'sold')
+                            <span class="bg-metallic-start px-3 py-1 text-[11px] font-label-sm text-white uppercase rounded">Terjual</span>
+                            @endif
                         </div>
-                        <div class="flex flex-col bg-surface-container/70 rounded-lg p-2.5 sm:p-3 border border-outline-variant/30 dark:border-white/5">
-                            <span class="text-outline font-label-sm text-[10px] uppercase tracking-wider">Kilometer</span>
-                            <span class="font-body-md text-sm font-semibold mt-0.5 text-primary">{{ $car->mileage ? number_format($car->mileage,0,',','.') . ' km' : '—' }}</span>
+                    </a>
+                    <div class="px-1 sm:px-2 pb-1 flex flex-col flex-grow relative z-10">
+                        <div class="flex justify-between items-start gap-3 mb-2">
+                            <a href="{{ route('cars.show', $car->slug) }}" class="font-headline-md text-xl sm:text-2xl font-semibold tracking-tight uppercase text-primary group-hover:text-metallic-start transition-colors">
+                                {{ $car->name }}
+                            </a>
+                            <span class="text-metallic-start font-bold font-label-sm text-sm shrink-0 mt-1">{{ $car->year }}</span>
                         </div>
-                    </div>
-                    <div class="mt-auto pt-4 border-t border-outline-variant/30 dark:border-white/5 flex items-center justify-between gap-3">
-                        <div class="flex flex-col min-w-0">
-                            <span class="text-outline font-label-sm text-[10px] uppercase">Starting At</span>
-                            <span class="text-primary font-bold text-lg sm:text-xl lg:text-2xl truncate">
-                                {{ $car->price_formatted }}
-                            </span>
+                        <p class="text-on-surface-variant mb-5 sm:mb-6 text-sm sm:text-body-md font-body-md">{{ Str::limit($car->description, 65) }}</p>
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-7">
+                            <div class="flex flex-col bg-surface-container/70 rounded-lg p-2.5 sm:p-3 border border-outline-variant/30 dark:border-white/5">
+                                <span class="text-outline font-label-sm text-[10px] uppercase tracking-wider">Transmisi</span>
+                                <span class="font-body-md text-sm font-semibold mt-0.5 text-primary">{{ $car->transmission ?? '—' }}</span>
+                            </div>
+                            <div class="flex flex-col bg-surface-container/70 rounded-lg p-2.5 sm:p-3 border border-outline-variant/30 dark:border-white/5">
+                                <span class="text-outline font-label-sm text-[10px] uppercase tracking-wider">Kilometer</span>
+                                <span class="font-body-md text-sm font-semibold mt-0.5 text-primary">{{ $car->mileage ? number_format($car->mileage,0,',','.') . ' km' : '—' }}</span>
+                            </div>
                         </div>
+                        <div class="mt-auto pt-4 border-t border-outline-variant/30 dark:border-white/5 flex items-center justify-between gap-3">
+                            <div class="flex flex-col min-w-0">
+                                <span class="text-outline font-label-sm text-[10px] uppercase">Starting At</span>
+                                <span class="text-primary font-bold text-lg sm:text-xl lg:text-2xl truncate">
+                                    {{ $car->price_formatted }}
+                                </span>
+                            </div>
 
-                        <a href="{{ route('cars.show', $car->slug) }}"
-                            aria-label="Lihat detail {{ $car->name }}"
-                            class="material-symbols-outlined text-primary bg-surface-container-highest p-2.5 sm:p-3 rounded-full hover:bg-metallic-start hover:text-white transition-colors shrink-0">
-                            arrow_forward
-                        </a>
+                            <a href="{{ route('cars.show', $car->slug) }}"
+                                aria-label="Lihat detail {{ $car->name }}"
+                                class="material-symbols-outlined text-primary bg-surface-container-highest p-2.5 sm:p-3 rounded-full group-hover:bg-metallic-start group-hover:text-white transition-colors shrink-0">
+                                arrow_forward
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

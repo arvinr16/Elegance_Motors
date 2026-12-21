@@ -135,7 +135,7 @@
                 <div
                     class="tilt-card relative rounded-xl overflow-hidden min-h-[260px] sm:min-h-[340px] h-full group border border-outline-variant/30">
                     <img
-                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        class="tilt-media w-full h-full object-cover"
                         loading="lazy"
                         alt="Jakarta Flagship Showroom"
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuDi_G_hU6z9gXP3DfGihe9Ixu9rL7iZAzrdmWNEtWS7eetPbGKpy4vtyBTdKHAbrQCXsBcToWRQIOY1nvCSCB0tQ3K2z9Upa9RT-rnglcIkV4Va0Yxx8zIflY3Sz-qLPWXF15SxuS95tu85jOpFfJeYQgwtWCuPHeOkRBZnU4CPfLx_OY2g_YpiTNRGBRbAnMos33cnXBlaGp3fmFmU_aCuSGhS-vPfmqc41Pprsa-0t8UHjc_VcMAWZZ2jzlzKdOD1rZ6S6E9fNQwU" />

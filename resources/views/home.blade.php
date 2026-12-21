@@ -29,11 +29,13 @@
         <div class="relative group flex justify-center lg:justify-end" data-reveal data-reveal-delay="120">
             <div class="absolute -inset-4 bg-metallic-start/15 blur-3xl rounded-full opacity-50 group-hover:opacity-75 transition-opacity pointer-events-none"></div>
             @if($featuredCar)
-            <a href="{{ route('cars.show', $featuredCar->slug) }}" class="relative z-10 block w-full max-w-md lg:max-w-lg">
-                <img
-                    alt="{{ $featuredCar->name }}"
-                    class="w-full rounded-2xl object-cover aspect-[16/10] sm:aspect-auto drop-shadow-2xl tilt-card transition-transform duration-500 hover:scale-[1.03]"
-                    src="{{ $featuredCar->primary_image_url }}" />
+            <a href="{{ route('cars.show', $featuredCar->slug) }}" class="tilt-card glass-card rounded-2xl overflow-hidden border border-outline-variant/30 p-3 sm:p-4 relative z-10 block w-full max-w-md lg:max-w-lg">
+                <div class="relative rounded-xl overflow-hidden aspect-[16/10]">
+                    <img
+                        alt="{{ $featuredCar->name }}"
+                        class="tilt-media w-full h-full object-cover"
+                        src="{{ $featuredCar->primary_image_url }}" />
+                </div>
             </a>
             @endif
         </div>
@@ -65,33 +67,33 @@
     @else
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-gutter">
         @foreach($latestCars as $car)
-        <a href="{{ route('cars.show', $car->slug) }}"
-            data-reveal
-            data-reveal-delay="{{ ($loop->index % 3) * 80 }}"
-            class="tilt-card group relative overflow-hidden glass-panel rounded-xl p-5 sm:p-6 flex flex-col hover:border-metallic-start/30">
-            <div class="relative h-52 sm:h-56 overflow-hidden rounded-lg mb-4">
-                <img
-                    alt="{{ $car->name }}"
-                    loading="lazy"
-                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    src="{{ $car->primary_image_url }}" />
-                <div class="absolute top-3 left-3">
-                    <span class="bg-surface-container-high/85 backdrop-blur-md px-3 py-1 text-label-sm font-label-sm uppercase rounded">
-                        {{ $car->brand->name }}
+        <div data-reveal data-reveal-delay="{{ ($loop->index % 3) * 80 }}" class="h-full">
+            <a href="{{ route('cars.show', $car->slug) }}"
+                class="tilt-card group relative overflow-hidden glass-card rounded-2xl p-5 sm:p-6 h-full flex flex-col border border-outline-variant/30">
+                <div class="relative h-52 sm:h-56 overflow-hidden rounded-xl mb-4">
+                    <img
+                        alt="{{ $car->name }}"
+                        loading="lazy"
+                        class="tilt-media w-full h-full object-cover"
+                        src="{{ $car->primary_image_url }}" />
+                    <div class="absolute top-3 left-3">
+                        <span class="bg-surface-container-high/85 backdrop-blur-md px-3 py-1 text-label-sm font-label-sm uppercase rounded">
+                            {{ $car->brand->name }}
+                        </span>
+                    </div>
+                </div>
+                <h3 class="font-headline-md text-lg sm:text-[22px] font-semibold text-primary mb-1 group-hover:text-metallic-start transition-colors">
+                    {{ $car->name }}
+                </h3>
+                <p class="text-on-surface-variant text-xs sm:text-sm mb-4">{{ $car->year }} &middot; {{ $car->transmission ?? 'N/A' }}</p>
+                <div class="mt-auto pt-3 border-t border-outline-variant/30 dark:border-white/5 flex items-center justify-between gap-3">
+                    <span class="text-primary font-bold text-lg sm:text-2xl truncate">{{ $car->price_formatted }}</span>
+                    <span class="material-symbols-outlined text-primary bg-surface-container-highest p-2.5 sm:p-3 rounded-full group-hover:bg-metallic-start group-hover:text-white transition-colors shrink-0">
+                        arrow_forward
                     </span>
                 </div>
-            </div>
-            <h3 class="font-headline-md text-lg sm:text-[22px] font-semibold text-primary mb-1 group-hover:text-metallic-start transition-colors">
-                {{ $car->name }}
-            </h3>
-            <p class="text-on-surface-variant text-xs sm:text-sm mb-4">{{ $car->year }} &middot; {{ $car->transmission ?? 'N/A' }}</p>
-            <div class="mt-auto pt-3 border-t border-outline-variant/30 dark:border-white/5 flex items-center justify-between gap-3">
-                <span class="text-primary font-bold text-lg sm:text-2xl truncate">{{ $car->price_formatted }}</span>
-                <span class="material-symbols-outlined text-primary bg-surface-container-highest p-2.5 sm:p-3 rounded-full group-hover:bg-metallic-start group-hover:text-white transition-colors shrink-0">
-                    arrow_forward
-                </span>
-            </div>
-        </a>
+            </a>
+        </div>
         @endforeach
     </div>
     @endif
@@ -193,21 +195,21 @@
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-gutter">
         @foreach($latestArticles as $article)
-        <a href="{{ route('articles.show', $article->slug) }}"
-            data-reveal
-            data-reveal-delay="{{ ($loop->index % 3) * 80 }}"
-            class="tilt-card group glass-panel rounded-xl overflow-hidden flex flex-col hover:border-metallic-start/30">
-            <div class="relative h-48 overflow-hidden">
-                <img src="{{ Storage::url($article->image) }}" alt="{{ $article->title }}" loading="lazy"
-                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            </div>
-            <div class="p-5 sm:p-6">
-                <span class="font-label-sm text-[11px] sm:text-label-sm text-metallic-start uppercase">{{ $article->category->name }}</span>
-                <h3 class="font-headline-md text-lg sm:text-[20px] font-semibold text-primary mt-2 group-hover:text-metallic-start transition-colors line-clamp-2">
-                    {{ $article->title }}
-                </h3>
-            </div>
-        </a>
+        <div data-reveal data-reveal-delay="{{ ($loop->index % 3) * 80 }}" class="h-full">
+            <a href="{{ route('articles.show', $article->slug) }}"
+                class="tilt-card group glass-card rounded-2xl overflow-hidden border border-outline-variant/30 h-full flex flex-col">
+                <div class="relative h-48 overflow-hidden">
+                    <img src="{{ Storage::url($article->image) }}" alt="{{ $article->title }}" loading="lazy"
+                        class="tilt-media w-full h-full object-cover" />
+                </div>
+                <div class="p-5 sm:p-6">
+                    <span class="font-label-sm text-[11px] sm:text-label-sm text-metallic-start uppercase">{{ $article->category->name }}</span>
+                    <h3 class="font-headline-md text-lg sm:text-[20px] font-semibold text-primary mt-2 group-hover:text-metallic-start transition-colors line-clamp-2">
+                        {{ $article->title }}
+                    </h3>
+                </div>
+            </a>
+        </div>
         @endforeach
     </div>
 </section>

@@ -21,45 +21,46 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach($officialPartners as $partner)
-            <div class="tilt-card glass-panel rounded-2xl p-6 flex flex-col justify-between hover:border-metallic-start/40"
-                 data-reveal data-reveal-delay="{{ ($loop->index % 3) * 80 }}">
-                <div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <span class="inline-flex items-center gap-1 font-label-sm text-[10px] uppercase px-2.5 py-1 rounded-full bg-metallic-start text-white font-bold">
-                            <span class="material-symbols-outlined text-[13px]">star</span>
-                            Mitra Resmi
-                        </span>
-                        @if($partner['ojk_verified'])
-                            <span class="inline-flex items-center gap-1 font-label-sm text-[10px] uppercase px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25 font-bold">
-                                <span class="material-symbols-outlined text-[13px]">verified</span>
-                                Terdaftar OJK
+            <div data-reveal data-reveal-delay="{{ ($loop->index % 3) * 80 }}" class="h-full">
+                <div class="tilt-card glass-card rounded-2xl p-6 border border-outline-variant/30 h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span class="inline-flex items-center gap-1 font-label-sm text-[10px] uppercase px-2.5 py-1 rounded-full bg-metallic-start text-white font-bold">
+                                <span class="material-symbols-outlined text-[13px]">star</span>
+                                Mitra Resmi
                             </span>
+                            @if($partner['ojk_verified'])
+                                <span class="inline-flex items-center gap-1 font-label-sm text-[10px] uppercase px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25 font-bold">
+                                    <span class="material-symbols-outlined text-[13px]">verified</span>
+                                    Terdaftar OJK
+                                </span>
+                            @endif
+                        </div>
+
+                        <h3 class="font-headline-md text-xl font-bold text-primary mb-2">
+                            {{ $partner['name'] }}
+                        </h3>
+
+                        @if(!empty($partner['description']))
+                            <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-5">
+                                {{ $partner['description'] }}
+                            </p>
                         @endif
                     </div>
 
-                    <h3 class="font-headline-md text-xl font-bold text-primary mb-2">
-                        {{ $partner['name'] }}
-                    </h3>
-
-                    @if(!empty($partner['description']))
-                        <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-5">
-                            {{ $partner['description'] }}
-                        </p>
+                    @if(!empty($partner['service_highlights']))
+                        <div class="pt-4 border-t border-outline-variant/30 space-y-2.5">
+                            @foreach($partner['service_highlights'] as $hl)
+                                <div class="flex items-center justify-between gap-2 text-xs">
+                                    <span class="text-outline truncate">{{ $hl['criterion'] }}</span>
+                                    <span class="font-label-sm text-[11px] font-semibold text-primary shrink-0">
+                                        {{ $hl['label'] ?? ($hl['rating'] . '/5') }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
                     @endif
                 </div>
-
-                @if(!empty($partner['service_highlights']))
-                    <div class="pt-4 border-t border-outline-variant/30 space-y-2.5">
-                        @foreach($partner['service_highlights'] as $hl)
-                            <div class="flex items-center justify-between gap-2 text-xs">
-                                <span class="text-outline truncate">{{ $hl['criterion'] }}</span>
-                                <span class="font-label-sm text-[11px] font-semibold text-primary shrink-0">
-                                    {{ $hl['label'] ?? ($hl['rating'] . '/5') }}
-                                </span>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
             </div>
         @endforeach
     </div>

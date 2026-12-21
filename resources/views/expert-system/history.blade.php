@@ -134,7 +134,7 @@
                                     </span>
                                 </td>
                                 <td class="py-4 px-4 font-label-sm text-xs text-outline whitespace-nowrap">
-                                    {{ $item->created_at->timezone(config('app.timezone'))->translatedFormat('d M Y, H:i') }}
+                                    {{ $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                 </td>
                                 <td class="py-4 px-4 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-2">

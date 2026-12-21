@@ -27,12 +27,12 @@
             <article class="{{ $index === 0 ? 'md:col-span-12 lg:col-span-8' : 'md:col-span-6 lg:col-span-4' }} group"
                 data-reveal data-reveal-delay="{{ ($index % 3) * 70 }}">
                 <a href="{{ route('articles.show', $article->slug) }}"
-                    class="tilt-card h-full bg-surface-container-low border border-outline-variant/20 hover:border-metallic-start/30 rounded-xl overflow-hidden flex flex-col cursor-pointer">
+                    class="tilt-card h-full glass-card border border-outline-variant/30 rounded-2xl overflow-hidden flex flex-col cursor-pointer">
                     <div class="relative {{ $index === 0 ? 'h-56 sm:h-72 lg:h-[400px]' : 'h-52 sm:h-[240px]' }} overflow-hidden">
                         <img
                             alt="{{ $article->title }}"
                             loading="lazy"
-                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            class="tilt-media w-full h-full object-cover"
                             src="{{ Storage::url($article->image) }}" />
                         <div class="absolute top-4 left-4 sm:top-6 sm:left-6 flex gap-2">
                             <span class="font-label-sm text-[11px] sm:text-label-sm bg-surface-container-highest/90 px-3 py-1 rounded text-primary border border-outline-variant/30 backdrop-blur-md">
@@ -42,7 +42,7 @@
                     </div>
                     <div class="{{ $index === 0 ? 'p-5 sm:p-8' : 'p-5 sm:p-6' }} flex flex-col flex-grow">
                         <div class="flex items-center gap-4 mb-3 sm:mb-4 font-label-sm text-[11px] sm:text-label-sm text-outline">
-                            <span>{{ $article->created_at->translatedFormat('d F Y') }}</span>
+                            <span>{{ $article->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</span>
                         </div>
                         <h2 class="{{ $index === 0 ? 'font-headline-md text-xl sm:text-2xl lg:text-headline-md' : 'font-headline-md text-lg sm:text-[22px]' }} font-semibold text-primary mb-3 sm:mb-4 group-hover:text-metallic-start transition-colors leading-snug">
                             {{ $article->title }}

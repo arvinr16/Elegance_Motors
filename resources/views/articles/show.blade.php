@@ -17,7 +17,7 @@
                 {{ $article->title }}
             </h1>
             <div class="flex items-center gap-4 font-label-sm text-xs sm:text-label-sm text-outline">
-                <span>{{ $article->created_at->translatedFormat('d F Y') }}</span>
+                <span>{{ $article->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</span>
             </div>
         </div>
 
