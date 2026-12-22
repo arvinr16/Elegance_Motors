@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Brand;
 use App\Models\Car;
-use App\Models\CarImage;
 use App\Models\CarType;
+use App\Models\Brand;
+use App\Models\CarImage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class CarController extends Controller
 {
@@ -24,7 +24,7 @@ class CarController extends Controller
     public function create()
     {
         $brands = Brand::orderBy('name')->get();
-        $carTypes = Schema::hasTable('car_types') ? CarType::orderBy('code')->get() : collect();
+        $carTypes = CarType::orderBy('code')->get();
         return view('admin.cars.create', compact('brands', 'carTypes'));
     }
 
@@ -71,14 +71,14 @@ class CarController extends Controller
             ]);
         }
 
-        session()->flash('success', 'Vehicle added to the showroom catalog.');
+        session()->flash('success', 'Mobil berhasil ditambahkan dan terhubung dengan katalog Sistem Pakar!');
         return redirect()->route('admin.cars.index');
     }
 
     public function edit(Car $car)
     {
         $brands = Brand::orderBy('name')->get();
-        $carTypes = Schema::hasTable('car_types') ? CarType::orderBy('code')->get() : collect();
+        $carTypes = CarType::orderBy('code')->get();
         $car->load('images');
         return view('admin.cars.edit', compact('car', 'brands', 'carTypes'));
     }
@@ -119,9 +119,7 @@ class CarController extends Controller
             $currentCount = $car->images()->count();
 
             foreach ($galleryFiles as $index => $file) {
-                if ($currentCount + $index >= 6) {
-                    break;
-                }
+                if ($currentCount + $index >= 6) break;
 
                 CarImage::create([
                     'car_id'     => $car->id,
@@ -132,12 +130,12 @@ class CarController extends Controller
             }
 
             return redirect()->route('admin.cars.index')
-                ->with('success', 'Vehicle details updated.');
+                ->with('success', 'Data mobil berhasil diperbarui!');
         } catch (\Exception $e) {
-            Log::error('Car update failed: ' . $e->getMessage());
+            Log::error('UPDATE ERROR: ' . $e->getMessage());
 
             return back()
-                ->with('error', 'Update failed: ' . $e->getMessage())
+                ->with('error', 'Gagal update: ' . $e->getMessage())
                 ->withInput();
         }
     }
@@ -153,19 +151,15 @@ class CarController extends Controller
 
         $car->delete();
         return redirect()->route('admin.cars.index')
-            ->with('success', 'Vehicle removed from catalog.');
+            ->with('success', 'Mobil berhasil dihapus!');
     }
 
     public function setPrimary(CarImage $image)
     {
-        $allImages = CarImage::where('car_id', $image->car_id)->get();
+        CarImage::where('car_id', $image->car_id)->update(['is_primary' => 0]);
+        $image->update(['is_primary' => 1]);
 
-        foreach ($allImages as $img) {
-            $img->is_primary = ($img->id === $image->id) ? 1 : 0;
-            $img->save();
-        }
-
-        return back()->with('success', 'Primary cover photo updated.');
+        return back()->with('success', 'Foto utama berhasil diubah!');
     }
 
     public function deleteImage(CarImage $image)
@@ -190,6 +184,6 @@ class CarController extends Controller
             }
         }
 
-        return back()->with('success', 'Photo deleted.');
+        return back()->with('success', 'Foto berhasil dihapus!');
     }
 }

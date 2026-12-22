@@ -1,43 +1,44 @@
 @extends('admin.layouts.app')
-@section('title', 'Insurance Partners')
-@section('page-title', 'Insurance Partner Candidates (Matrix X)')
+@section('title', 'Mitra Asuransi')
+@section('page-title', 'Alternatif Perusahaan Asuransi (Matriks X)')
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">Insurance DSS / Partners</div>
-        <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Insurance Partner Candidates</h1>
+        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">DSS Asuransi / Alternatif</div>
+        <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Data Alternatif Perusahaan Asuransi</h1>
         <p class="text-xs sm:text-sm text-on-surface-var mt-1">
-            Manage evaluated insurers, select from the <strong class="text-primary">OJK Reference Directory ({{ $ojkCount }} companies)</strong>, or bulk-import via CSV.
+            Kelola kandidat asuransi, tambah dari <strong class="text-primary">Katalog Referensi OJK ({{ $ojkCount }} perusahaan)</strong>, atau impor massal lewat CSV.
         </p>
     </div>
     <div class="flex flex-wrap gap-2.5 shrink-0">
         <form action="{{ route('dss.alternatives.reset-baseline') }}" method="POST"
-              onsubmit="return confirm('Restore all 15 baseline OJK insurance alternatives and 4 criteria?');">
+              onsubmit="return confirm('PERHATIAN: Aksi ini memulihkan 15 alternatif asuransi + 4 kriteria sesuai Data Acuan Final OJK. Lanjutkan?');">
             @csrf
-            <button type="submit" class="btn-ghost px-4 py-2.5 text-xs font-semibold">Reset 15 Baseline Records</button>
+            <button type="submit" class="btn-ghost px-4 py-2.5 text-xs font-semibold">Reset 15 Data Acuan</button>
         </form>
         <a href="{{ route('dss.alternatives.create') }}" class="btn-metallic px-5 py-2.5 text-xs inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[17px]">add</span>
-            <span>Add / Pick from OJK</span>
+            <span>Tambah / Pilih OJK</span>
         </a>
     </div>
 </div>
 
+{{-- OJK Hybrid Import CSV Card --}}
 <section class="admin-card p-5 sm:p-6 mb-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
         <div>
             <span class="font-mono text-[10px] uppercase px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 font-bold">
-                OJK Reference &bull; General Insurance Directory
+                Referensi Resmi OJK &bull; Direktori IKNB
             </span>
-            <h2 class="font-display text-base sm:text-lg font-bold text-primary mt-1.5">Bulk Import Insurance Candidates via CSV</h2>
-            <p class="text-xs text-on-surface-var">Supports both comma (<code>,</code>) and semicolon (<code>;</code>) spreadsheet delimiters.</p>
+            <h2 class="font-display text-base sm:text-lg font-bold text-primary mt-1.5">Import Data Alternatif dari CSV (Format OJK / Excel)</h2>
+            <p class="text-xs text-on-surface-var">Mendukung pemisah koma (<code>,</code>) maupun titik koma (<code>;</code>) dari Excel Indonesia.</p>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0">
-            <a href="{{ route('dss.alternatives.template-csv') }}" class="btn-ghost px-3.5 py-2 text-xs font-semibold">Download CSV Template</a>
+            <a href="{{ route('dss.alternatives.template-csv') }}" class="btn-ghost px-3.5 py-2 text-xs font-semibold">Download Template CSV</a>
             <a href="https://www.ojk.go.id/id/kanal/iknb/data-dan-statistik/direktori/asuransi/Default.aspx"
                target="_blank" rel="noopener noreferrer" class="btn-ghost px-3.5 py-2 text-xs font-semibold">
-                OJK.go.id Directory &nearr;
+                Direktori OJK.go.id &nearr;
             </a>
         </div>
     </div>
@@ -46,7 +47,7 @@
           class="flex flex-col sm:flex-row sm:items-end gap-3 p-4 rounded-xl bg-surface-container-mid border border-outline-variant/30">
         @csrf
         <div class="flex-1">
-            <label for="csv_file" class="admin-label">Select Insurance CSV File</label>
+            <label for="csv_file" class="admin-label">Pilih File CSV Data Asuransi OJK</label>
             <input type="file" id="csv_file" name="csv_file" accept=".csv,.txt" required
                    class="admin-input file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:bg-surface-container-highest file:text-primary file:text-xs">
         </div>
@@ -54,17 +55,18 @@
     </form>
 </section>
 
+{{-- Search & Filter Bar --}}
 <section class="admin-card p-4 sm:p-5 mb-6">
     <form action="{{ route('dss.alternatives.index') }}" method="GET" class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
             <input type="text" name="search" value="{{ request('search') }}" class="admin-input flex-1"
-                   placeholder="Search code (A1), company name, or OJK license...">
+                   placeholder="Cari kode (A1), nama perusahaan, atau status OJK...">
             <select name="filter" class="admin-input sm:!w-52">
-                <option value="">All Statuses</option>
-                <option value="ojk" {{ request('filter') === 'ojk' ? 'selected' : '' }}>OJK Verified</option>
-                <option value="official" {{ request('filter') === 'official' ? 'selected' : '' }}>Official Showroom Partner</option>
-                <option value="active" {{ request('filter') === 'active' ? 'selected' : '' }}>Active in TOPSIS</option>
-                <option value="inactive" {{ request('filter') === 'inactive' ? 'selected' : '' }}>Inactive</option>
+                <option value="">Semua Status</option>
+                <option value="ojk" {{ request('filter') === 'ojk' ? 'selected' : '' }}>Terverifikasi OJK</option>
+                <option value="official" {{ request('filter') === 'official' ? 'selected' : '' }}>Mitra Resmi Showroom</option>
+                <option value="active" {{ request('filter') === 'active' ? 'selected' : '' }}>Aktif di TOPSIS</option>
+                <option value="inactive" {{ request('filter') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
             </select>
             <div class="flex gap-2">
                 <button type="submit" class="btn-metallic px-5 py-2.5 text-xs">Filter</button>
@@ -73,23 +75,24 @@
                 @endif
             </div>
         </div>
-        <div class="font-mono text-xs text-outline shrink-0">Total: <strong class="text-primary">{{ $alternatives->count() }}</strong> insurers</div>
+        <div class="font-mono text-xs text-outline shrink-0">Total: <strong class="text-primary">{{ $alternatives->count() }}</strong> alternatif</div>
     </form>
 </section>
 
+{{-- Alternatives Table --}}
 <section class="admin-card overflow-hidden">
     <div class="overflow-x-auto">
         <table class="admin-table w-full min-w-[860px]">
             <thead>
                 <tr>
-                    <th>Code</th>
-                    <th>Insurance Company &amp; OJK Standing</th>
+                    <th>Kode</th>
+                    <th>Perusahaan Asuransi &amp; Legalitas OJK</th>
                     @foreach ($criteria as $crit)
-                        <th class="text-center" title="{{ $crit->display_name }}">{{ $crit->code }}</th>
+                        <th class="text-center" title="{{ $crit->name }}">{{ $crit->code }}</th>
                     @endforeach
-                    <th class="text-center">TOPSIS Status</th>
-                    <th class="text-center">Official Partner</th>
-                    <th class="text-right">Actions</th>
+                    <th class="text-center">Status TOPSIS</th>
+                    <th class="text-center">Mitra Resmi</th>
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -104,9 +107,9 @@
                                 @endif
                             </div>
                             <div class="text-[11px] text-outline mt-0.5">
-                                Source: <strong>{{ $alt->display_data_source }}</strong>
-                                @if ($alt->display_ojk_license)
-                                    &bull; {{ \Illuminate\Support\Str::limit($alt->display_ojk_license, 55) }}
+                                Sumber: <strong>{{ $alt->data_source ?: 'Manual Owner' }}</strong>
+                                @if ($alt->ojk_license_number)
+                                    &bull; {{ \Illuminate\Support\Str::limit($alt->ojk_license_number, 55) }}
                                 @endif
                             </div>
                         </td>
@@ -119,7 +122,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" class="{{ $alt->is_active ? 'badge-available' : 'badge-read' }} font-mono text-[10px] px-2.5 py-1 rounded-full cursor-pointer">
-                                    {{ $alt->is_active ? 'Active' : 'Inactive' }}
+                                    {{ $alt->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </button>
                             </form>
                         </td>
@@ -128,7 +131,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" class="font-mono text-[10px] px-3 py-1 rounded-full cursor-pointer transition-colors {{ $alt->is_official_partner ? 'bg-metallic-start text-white font-bold' : 'bg-surface-container-high text-on-surface-var hover:text-primary' }}">
-                                    {{ $alt->is_official_partner ? '★ Official' : '☆ Candidate' }}
+                                    {{ $alt->is_official_partner ? '★ Resmi' : '☆ Kandidat' }}
                                 </button>
                             </form>
                         </td>
@@ -138,9 +141,9 @@
                                 <button type="button"
                                         class="btn-danger"
                                         data-url="{{ route('dss.alternatives.destroy', $alt) }}"
-                                        data-message='Delete insurance candidate "{{ $alt->name }}"?'
+                                        data-message='Hapus alternatif asuransi "{{ $alt->name }}"?'
                                         onclick="confirmDelete(this.dataset.url, this.dataset.message)">
-                                    Delete
+                                    Hapus
                                 </button>
                             </div>
                         </td>
@@ -148,7 +151,7 @@
                 @empty
                     <tr>
                         <td colspan="{{ $criteria->count() + 5 }}" class="text-center py-10 text-outline text-sm">
-                            No insurance candidates match the current filter.
+                            Belum ada data alternatif asuransi yang sesuai filter.
                         </td>
                     </tr>
                 @endforelse

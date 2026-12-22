@@ -1,30 +1,31 @@
 @extends('admin.layouts.app')
-@section('title', 'DSS Overview')
-@section('page-title', 'Insurance Partner DSS (TOPSIS)')
+@section('title', 'DSS Dashboard')
+@section('page-title', 'DSS — Mitra Asuransi (TOPSIS)')
 
 @section('content')
+{{-- Executive Hero Banner --}}
 <section class="admin-card p-6 sm:p-8 mb-6 border-l-4 border-l-metallic-start relative overflow-hidden">
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-center relative z-10">
         <div class="xl:col-span-7">
             <div class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-metallic-start mb-2">
                 <span>Decision Support System</span>
                 <span>&bull;</span>
-                <span>TOPSIS Methodology</span>
+                <span>Metode TOPSIS</span>
             </div>
             <h1 class="font-display text-2xl sm:text-3xl font-bold text-primary mb-2">
-                Motor Insurance Partner Selection <span class="text-metallic-start">Elegance Motors</span>
+                Optimalisasi Mitra Asuransi Kendaraan <span class="text-metallic-start">Elegance Motors</span>
             </h1>
             <p class="text-sm text-on-surface-var leading-relaxed mb-5 max-w-2xl">
-                Objective evaluation grounded in OJK general insurance benchmarks and after-sales service metrics, balancing <strong class="text-primary">commercial commission returns</strong> with <strong class="text-primary">client claim reliability</strong>.
+                Evaluasi objektif berbasis referensi OJK &amp; performa layanan purna jual untuk menentukan perusahaan asuransi rekanan terbaik — menyeimbangkan <strong class="text-primary">profit komisi kemitraan</strong> dan <strong class="text-primary">reputasi layanan klaim pelanggan</strong>.
             </p>
             <div class="flex flex-wrap gap-2.5">
                 <a href="{{ route('dss.topsis') }}" class="btn-metallic px-5 py-2.5 text-xs inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[17px]">calculate</span>
-                    <span>6-Step TOPSIS Matrix</span>
+                    <span>6 Tahap TOPSIS</span>
                 </a>
                 <a href="{{ route('dss.simulation') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[17px]">tune</span>
-                    <span>Weight Simulation</span>
+                    <span>Simulasi Bobot</span>
                 </a>
                 <a href="{{ route('dss.reports.export-csv') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[17px]">download</span>
@@ -38,9 +39,9 @@
                 <div class="p-5 sm:p-6 rounded-xl bg-surface-container-mid border border-metallic-start/30">
                     <div class="flex items-center justify-between gap-2 mb-2">
                         <span class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-metallic-start text-white font-bold">
-                            Top Ranked #1
+                            Rekomendasi Terbaik #1
                         </span>
-                        <span class="font-mono text-xs text-outline">Code {{ $topPartner['code'] }}</span>
+                        <span class="font-mono text-xs text-outline">Kode {{ $topPartner['code'] }}</span>
                     </div>
                     <div class="font-display text-xl sm:text-2xl font-bold text-primary mb-1">
                         {{ $topPartner['name'] }}
@@ -50,7 +51,7 @@
                     </p>
                     <div class="pt-3 border-t border-outline-variant/30 flex items-end justify-between gap-4">
                         <div>
-                            <div class="font-mono text-[10px] uppercase text-outline">Preference Score (V)</div>
+                            <div class="font-mono text-[10px] uppercase text-outline">Nilai Preferensi (V)</div>
                             <div class="font-display text-3xl font-bold text-metallic-start leading-tight">
                                 {{ number_format($topPartner['preference'], 3) }}
                             </div>
@@ -66,35 +67,36 @@
     </div>
 </section>
 
+{{-- KPI Summary Strip --}}
 <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
     <div class="admin-card p-5">
-        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Current #1 Partner</div>
+        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Peringkat #1 Saat Ini</div>
         <div class="font-display text-xl font-bold text-primary truncate">{{ $topPartner['name'] ?? '—' }}</div>
         <div class="text-xs text-on-surface-var mt-1">
-            Score V = <strong class="text-metallic-start font-mono">{{ $topPartner ? number_format($topPartner['preference'], 3) : '0.000' }}</strong> (0–1 Scale)
+            Skor V = <strong class="text-metallic-start font-mono">{{ $topPartner ? number_format($topPartner['preference'], 3) : '0.000' }}</strong> (Skala 0–1)
         </div>
     </div>
 
     <div class="admin-card p-5">
-        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Insurance Candidates</div>
+        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Alternatif Asuransi</div>
         <div class="font-display text-2xl font-bold text-primary">
             {{ $activeAlternatives }} <span class="text-sm font-normal text-outline">/ {{ $totalAlternatives }}</span>
         </div>
-        <div class="text-xs text-on-surface-var mt-1">Active in TOPSIS matrix</div>
+        <div class="text-xs text-on-surface-var mt-1">Aktif dihitung dalam matriks TOPSIS</div>
     </div>
 
     <div class="admin-card p-5">
-        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Criteria &amp; Total Weight</div>
-        <div class="font-display text-2xl font-bold text-primary">{{ $result['criteria']->count() }} Criteria</div>
+        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Kriteria &amp; Total Bobot</div>
+        <div class="font-display text-2xl font-bold text-primary">{{ $result['criteria']->count() }} Kriteria</div>
         <div class="text-xs text-on-surface-var mt-1">
-            Total Weight = <strong class="text-primary">{{ number_format(($result['total_weight'] ?? 0) * 100, 0) }}%</strong> (All Benefit)
+            Total Bobot = <strong class="text-primary">{{ number_format(($result['total_weight'] ?? 0) * 100, 0) }}%</strong> (Semua Benefit)
         </div>
     </div>
 
     <div class="admin-card p-5">
-        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Official Partners</div>
-        <div class="font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ $officialPartnersCount }} Selected</div>
-        <div class="text-xs text-on-surface-var mt-1">Published on public website</div>
+        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Mitra Resmi Terpilih</div>
+        <div class="font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ $officialPartnersCount }} Mitra</div>
+        <div class="text-xs text-on-surface-var mt-1">Tampil otomatis di halaman publik Web Profile</div>
     </div>
 </section>
 
@@ -103,14 +105,15 @@
         {{ $result['error'] }}
     </div>
 @else
+    {{-- Top 3 Podium Recommendations --}}
     <section class="mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-                <h2 class="font-display text-lg sm:text-xl font-bold text-primary">Top 3 Recommended Insurance Partners</h2>
-                <p class="text-xs sm:text-sm text-on-surface-var">Leading candidates for official Elegance Motors after-sales MoU partnerships.</p>
+                <h2 class="font-display text-lg sm:text-xl font-bold text-primary">Top 3 Mitra Asuransi Terbaik (Podium Rekomendasi)</h2>
+                <p class="text-xs sm:text-sm text-on-surface-var">Kandidat prioritas untuk kerja sama MoU resmi layanan purna jual Elegance Motors.</p>
             </div>
             <a href="{{ route('dss.alternatives.index') }}" class="btn-ghost px-4 py-2 text-xs font-semibold w-fit">
-                Manage Partners
+                Kelola Data Alternatif
             </a>
         </div>
 
@@ -118,9 +121,9 @@
             @foreach ($topThree as $idx => $item)
                 @php
                     $rankLabel = match ($idx) {
-                        0 => 'Rank #1 • Primary',
-                        1 => 'Rank #2 • Runner-Up',
-                        default => 'Rank #3 • Priority',
+                        0 => 'Peringkat #1 • Utama',
+                        1 => 'Peringkat #2 • Runner-Up',
+                        default => 'Peringkat #3 • Prioritas',
                     };
                 @endphp
                 <div class="admin-card p-5 sm:p-6 flex flex-col {{ $idx === 0 ? 'border-metallic-start/40 ring-1 ring-metallic-start/20' : '' }}">
@@ -133,12 +136,12 @@
 
                     <h3 class="font-display text-lg font-bold text-primary mb-1.5">{{ $item['name'] }}</h3>
                     <p class="text-xs text-on-surface-var leading-relaxed mb-4 flex-1">
-                        {{ $item['alternative']->display_description ?: $item['tier_summary'] }}
+                        {{ $item['alternative']->short_description ?: $item['tier_summary'] }}
                     </p>
 
                     <div class="p-3.5 rounded-xl bg-surface-container-mid border border-outline-variant/30 mb-4">
                         <div class="flex items-center justify-between mb-1.5">
-                            <span class="font-mono text-[11px] text-outline">Preference Score (V)</span>
+                            <span class="font-mono text-[11px] text-outline">Nilai Preferensi (V)</span>
                             <span class="font-display text-lg font-bold text-metallic-start">
                                 {{ number_format($item['preference'], 3) }}
                             </span>
@@ -162,7 +165,7 @@
                         @csrf
                         @method('PATCH')
                         <button type="submit" class="w-full py-2.5 px-4 rounded-lg text-xs font-bold transition-colors {{ $item['is_official_partner'] ? 'btn-metallic text-white' : 'btn-ghost' }}">
-                            {{ $item['is_official_partner'] ? '★ Selected: Official Showroom Partner' : '+ Set as Official Partner' }}
+                            {{ $item['is_official_partner'] ? '★ Terpilih: Mitra Resmi Showroom' : '+ Tetapkan Mitra Resmi' }}
                         </button>
                     </form>
                 </div>
@@ -170,43 +173,45 @@
         </div>
     </section>
 
+    {{-- Visual Analytics Charts --}}
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 mb-6">
         <div class="admin-card p-5 sm:p-6 xl:col-span-7">
-            <h2 class="font-display text-base sm:text-lg font-bold text-primary">Preference Score (V) Ranking Chart</h2>
-            <p class="text-xs text-on-surface-var mb-4">Values closer to 1.000 indicate stronger alignment with dealership and client service goals.</p>
+            <h2 class="font-display text-base sm:text-lg font-bold text-primary">Grafik Peringkat Nilai Preferensi (V)</h2>
+            <p class="text-xs text-on-surface-var mb-4">Semakin mendekati 1.000, semakin optimal bagi bisnis &amp; layanan after-sales showroom.</p>
             <div class="relative h-[380px] sm:h-[420px]">
                 <canvas id="topsisBarChart"></canvas>
             </div>
         </div>
 
         <div class="admin-card p-5 sm:p-6 xl:col-span-5 flex flex-col">
-            <h2 class="font-display text-base sm:text-lg font-bold text-primary">Top 3 Partner Profile Comparison</h2>
-            <p class="text-xs text-on-surface-var mb-4">Comparison of C1–C4 scores (1–5 scale) across the top three candidates.</p>
+            <h2 class="font-display text-base sm:text-lg font-bold text-primary">Komparasi Profil Top 3 Mitra</h2>
+            <p class="text-xs text-on-surface-var mb-4">Perbandingan skor C1–C4 (skala 1–5) pada tiga kandidat tertinggi.</p>
             <div class="relative h-[280px] sm:h-[310px]">
                 <canvas id="topsisRadarChart"></canvas>
             </div>
             <div class="flex flex-wrap gap-1.5 mt-4">
                 @foreach ($result['criteria'] as $crit)
                     <span class="font-mono text-[10px] px-2.5 py-1 rounded bg-surface-container-mid border border-outline-variant/30 text-on-surface-var">
-                        <strong class="text-primary">{{ $crit->code }}</strong>: {{ $crit->display_name }}
+                        <strong class="text-primary">{{ $crit->code }}</strong>: {{ $crit->name }}
                     </span>
                 @endforeach
             </div>
             <div class="mt-3 p-3 rounded-lg bg-metallic-start/10 border border-metallic-start/20 text-xs text-on-surface-var">
-                <strong class="text-primary">B2B Confidentiality Note:</strong> Commission rates (<code>C3</code>) remain strictly internal to Admin/Owner views and are never exposed on the public website.
+                <strong class="text-primary">Catatan Privasi B2B:</strong> Data komisi (<code>C3</code>) bersifat internal Admin/Owner dan otomatis disembunyikan dari tampilan publik Web Profile.
             </div>
         </div>
     </section>
 
+    {{-- Complete Ranking Table --}}
     <section class="admin-card overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-outline-variant/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-                <h2 class="font-display text-lg font-bold text-primary">Complete Insurance Partner Ranking</h2>
-                <p class="text-xs text-on-surface-var">Live TOPSIS ranking across all active insurance candidates.</p>
+                <h2 class="font-display text-lg font-bold text-primary">Peringkat Lengkap Seluruh Alternatif Asuransi</h2>
+                <p class="text-xs text-on-surface-var">Urutan keputusan final berdasarkan perhitungan TOPSIS real-time.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('dss.topsis') }}" class="btn-ghost px-3.5 py-2 text-xs font-semibold">View TOPSIS Matrix</a>
-                <a href="{{ route('dss.reports.index') }}" class="btn-metallic px-4 py-2 text-xs">Archive Snapshot</a>
+                <a href="{{ route('dss.topsis') }}" class="btn-ghost px-3.5 py-2 text-xs font-semibold">Audit Rumus TOPSIS</a>
+                <a href="{{ route('dss.reports.index') }}" class="btn-metallic px-4 py-2 text-xs">Arsipkan Snapshot</a>
             </div>
         </div>
 
@@ -215,18 +220,18 @@
                 <thead>
                     <tr>
                         <th class="text-center">Rank</th>
-                        <th>Code</th>
-                        <th>Insurance Company</th>
+                        <th>Kode</th>
+                        <th>Perusahaan Asuransi</th>
                         @foreach ($result['criteria'] as $crit)
-                            <th class="text-center" title="{{ $crit->display_name }}">
+                            <th class="text-center" title="{{ $crit->name }}">
                                 {{ $crit->code }} ({{ number_format($result['weights'][$crit->id] * 100, 0) }}%)
                             </th>
                         @endforeach
                         <th class="text-right">D⁺</th>
                         <th class="text-right">D⁻</th>
-                        <th>Preference Score (V)</th>
-                        <th>Tier</th>
-                        <th class="text-center">Public Partner</th>
+                        <th>Nilai Preferensi (V)</th>
+                        <th>Kategori</th>
+                        <th class="text-center">Mitra Resmi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -246,7 +251,7 @@
                                 <div class="font-semibold text-primary">{{ $row['name'] }}</div>
                                 @if ($row['alternative']->ojk_verified)
                                     <span class="inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 mt-0.5">
-                                        OJK Registered
+                                        Terdaftar OJK
                                     </span>
                                 @endif
                             </td>
@@ -282,9 +287,9 @@
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit"
-                                            title="Toggle Official Partner visibility on the public website"
+                                            title="Klik untuk mengubah status Mitra Resmi di Web Profile"
                                             class="font-mono text-[11px] px-3 py-1 rounded-full transition-colors cursor-pointer {{ $row['is_official_partner'] ? 'bg-metallic-start text-white font-bold' : 'bg-surface-container-high text-on-surface-var hover:text-primary' }}">
-                                        {{ $row['is_official_partner'] ? '★ Official' : '☆ Candidate' }}
+                                        {{ $row['is_official_partner'] ? '★ Mitra Resmi' : '☆ Kandidat' }}
                                     </button>
                                 </form>
                             </td>
@@ -349,7 +354,7 @@
                     data: {
                         labels: isMobile ? rawBarLabels.map(buildCompactBarLabel) : rawBarLabels,
                         datasets: [{
-                            label: 'Preference Score (V)',
+                            label: 'Nilai Preferensi (V)',
                             data: rawBarScores,
                             backgroundColor: rawBarColors,
                             borderRadius: 5,
@@ -365,7 +370,7 @@
                             tooltip: {
                                 callbacks: {
                                     title: function (items) { return rawBarLabels[items[0].dataIndex] || ''; },
-                                    label: function (ctx) { return ' Preference Score (V): ' + Number(ctx.raw).toFixed(3); }
+                                    label: function (ctx) { return ' Skor Preferensi (V): ' + Number(ctx.raw).toFixed(3); }
                                 }
                             }
                         },
@@ -425,6 +430,7 @@
             resizeTimer = setTimeout(renderCharts, 150);
         });
 
+        // Re-render chart colors smoothly when White/Dark mode toggles
         var observer = new MutationObserver(function () { renderCharts(); });
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     })();

@@ -4,39 +4,39 @@
     <div
         class="max-w-container-max mx-auto w-full px-4 sm:px-6 md:px-10 lg:px-margin-desktop flex justify-between items-center gap-4"
         id="nav-inner">
-        <a href="{{ url('/') }}" class="whitespace-nowrap text-primary" aria-label="Elegance Motors Home">
+        <a href="{{ url('/') }}" class="whitespace-nowrap text-primary" aria-label="Beranda Elegance Motors">
             <x-brand-logo />
         </a>
 
         <div class="hidden lg:flex gap-5 xl:gap-7 items-center">
             <a
                 class="{{ request()->routeIs('home') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
-                href="{{ route('home') }}">Home</a>
+                href="{{ route('home') }}">Beranda</a>
             <a
                 class="{{ request()->routeIs('pages.show') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
-                href="{{ route('pages.show', 'about-us') }}">About</a>
+                href="{{ route('pages.show', 'about-us') }}">Tentang Kami</a>
             <a
                 class="{{ request()->routeIs('cars.*') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
-                href="{{ route('cars.index') }}">Cars</a>
+                href="{{ route('cars.index') }}">Katalog Mobil</a>
             <a
                 class="{{ request()->routeIs('es.*') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold inline-flex items-center gap-1.5' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors inline-flex items-center gap-1.5' }}"
                 href="{{ route('es.landing') }}">
-                <span>Car Advisor</span>
+                <span>Sistem Pakar</span>
                 <span class="w-1.5 h-1.5 rounded-full bg-metallic-start"></span>
             </a>
             <a
                 class="{{ request()->routeIs('articles.*') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
-                href="{{ route('articles.index') }}">Articles</a>
+                href="{{ route('articles.index') }}">Artikel</a>
             <a
                 class="{{ request()->routeIs('contact.*') ? 'font-body-md text-sm xl:text-body-md text-primary border-b-2 border-metallic-start pb-1 font-bold' : 'font-body-md text-sm xl:text-body-md text-on-surface-variant hover:text-primary transition-colors' }}"
-                href="{{ route('contact.index') }}">Contact</a>
+                href="{{ route('contact.index') }}">Kontak</a>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 sm:gap-2.5">
             <button
                 type="button"
                 data-theme-toggle
-                aria-label="Switch display theme"
+                aria-label="Ganti tema tampilan"
                 class="w-9 h-9 rounded-full bg-surface-container-high/80 border border-outline-variant/40 hover:border-metallic-start/50 text-primary flex items-center justify-center transition-colors">
                 <span class="material-symbols-outlined text-[19px] theme-icon-sun">light_mode</span>
                 <span class="material-symbols-outlined text-[19px] theme-icon-moon">dark_mode</span>
@@ -46,7 +46,7 @@
             <a
                 href="{{ route('login') }}"
                 class="hidden lg:inline-flex items-center bg-primary text-on-primary px-5 xl:px-6 py-2 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-metallic-start hover:text-white transition-colors">
-                Login
+                Masuk
             </a>
             @else
             @if(auth()->user()->is_admin)
@@ -57,7 +57,7 @@
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" aria-label="Logout" title="Logout" class="text-outline hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-high">
+                    <button type="submit" aria-label="Keluar" title="Keluar" class="text-outline hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-high">
                         <span class="material-symbols-outlined text-[18px] block">logout</span>
                     </button>
                 </form>
@@ -68,7 +68,7 @@
                 <span class="text-xs font-medium text-primary max-w-[110px] truncate">{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}" class="ml-1 flex items-center">
                     @csrf
-                    <button type="submit" aria-label="Logout" title="Logout" class="text-outline hover:text-primary transition-colors">
+                    <button type="submit" aria-label="Keluar" title="Keluar" class="text-outline hover:text-primary transition-colors">
                         <span class="material-symbols-outlined text-[16px] block">logout</span>
                     </button>
                 </form>
@@ -78,7 +78,7 @@
 
             <button
                 type="button"
-                aria-label="Open navigation menu"
+                aria-label="Buka menu navigasi"
                 aria-expanded="false"
                 aria-controls="mobile-menu-overlay"
                 class="lg:hidden flex flex-col justify-center items-end gap-1.5 p-2 rounded-lg hover:bg-surface-container-high transition-colors"
@@ -96,16 +96,16 @@
     id="mobile-menu-overlay"
     aria-hidden="true">
     <div class="flex justify-between items-center mb-8 shrink-0">
-        <a href="{{ url('/') }}" class="text-primary" aria-label="Elegance Motors Home">
+        <a href="{{ url('/') }}" class="text-primary" aria-label="Beranda Elegance Motors">
             <x-brand-logo />
         </a>
         <div class="flex items-center gap-2">
-            <button type="button" data-theme-toggle aria-label="Switch display theme"
+            <button type="button" data-theme-toggle aria-label="Ganti tema tampilan"
                 class="w-10 h-10 rounded-lg bg-surface-container-high border border-outline-variant/40 text-primary flex items-center justify-center transition-colors">
                 <span class="material-symbols-outlined text-[20px] theme-icon-sun">light_mode</span>
                 <span class="material-symbols-outlined text-[20px] theme-icon-moon">dark_mode</span>
             </button>
-            <button type="button" aria-label="Close navigation menu" class="p-2 rounded-lg hover:bg-surface-container-high transition-colors text-primary" id="close-menu-btn">
+            <button type="button" aria-label="Tutup menu navigasi" class="p-2 rounded-lg hover:bg-surface-container-high transition-colors text-primary" id="close-menu-btn">
                 <span class="material-symbols-outlined text-3xl block">close</span>
             </button>
         </div>
@@ -115,37 +115,37 @@
         <a
             class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('home') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('home') }}">
-            <span>Home</span>
+            <span>Beranda</span>
             @if(request()->routeIs('home'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
             class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('pages.show') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('pages.show', 'about-us') }}">
-            <span>About</span>
+            <span>Tentang Kami</span>
             @if(request()->routeIs('pages.show'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
             class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('cars.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('cars.index') }}">
-            <span>Cars</span>
+            <span>Katalog Mobil</span>
             @if(request()->routeIs('cars.*'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
             class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('es.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('es.landing') }}">
-            <span>Car Advisor</span>
+            <span>Sistem Pakar</span>
             @if(request()->routeIs('es.*'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
             class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('articles.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('articles.index') }}">
-            <span>Articles</span>
+            <span>Artikel</span>
             @if(request()->routeIs('articles.*'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
         <a
             class="text-2xl sm:text-3xl font-headline font-bold uppercase tracking-tight flex items-center justify-between py-1 {{ request()->routeIs('contact.*') ? 'text-metallic-start' : 'text-primary hover:text-metallic-start' }} transition-colors"
             href="{{ route('contact.index') }}">
-            <span>Contact</span>
+            <span>Kontak</span>
             @if(request()->routeIs('contact.*'))<span class="w-2.5 h-2.5 rounded-full bg-metallic-start"></span>@endif
         </a>
 
@@ -154,13 +154,13 @@
             <a
                 href="{{ route('login') }}"
                 class="block w-full bg-primary text-on-primary py-3.5 rounded-xl text-sm font-bold uppercase tracking-widest text-center hover:bg-metallic-start hover:text-white transition-colors">
-                Login
+                Masuk
             </a>
             @else
             @if(auth()->user()->is_admin)
             <a href="{{ route('admin.dashboard') }}" class="w-full metallic-cta text-white py-3.5 rounded-xl text-sm font-bold uppercase tracking-widest text-center flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
-                Admin Dashboard
+                Dashboard Admin
             </a>
             @else
             <div class="flex items-center justify-center gap-3 py-3.5 px-4 rounded-xl bg-surface-container-high border border-outline-variant/30">
@@ -171,7 +171,7 @@
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="w-full bg-surface-container-high border border-outline-variant/30 text-on-surface hover:text-primary hover:border-metallic-start/40 py-3.5 rounded-xl text-sm font-bold uppercase tracking-widest text-center transition-colors">
-                    Logout
+                    Keluar
                 </button>
             </form>
             @endguest

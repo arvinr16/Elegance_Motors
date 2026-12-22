@@ -24,6 +24,6 @@ class ContactController extends Controller
 
         Message::create($validated);
 
-        return back()->with('success', 'Your inquiry has been sent. Our concierge team will contact you shortly.');
+        return back()->with('success', 'Pesan Anda berhasil dikirim! Tim kami akan segera menghubungi Anda.');
     }
 }

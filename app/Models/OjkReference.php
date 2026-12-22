@@ -32,14 +32,4 @@ class OjkReference extends Model
         'suggested_c3' => 'integer',
         'suggested_c4' => 'integer',
     ];
-
-    public function getDisplayDescriptionAttribute(): string
-    {
-        $raw = trim((string) $this->description);
-        if ($raw === '' || preg_match('/klaim|bengkel|asuransi|layanan|produk|perusahaan|jaringan/i', $raw)) {
-            return "OJK-registered general insurer ({$this->company_name}) offering comprehensive motor vehicle coverage and partner workshop claim support.";
-        }
-
-        return $raw;
-    }
 }

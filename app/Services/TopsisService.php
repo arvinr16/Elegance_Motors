@@ -5,12 +5,19 @@ namespace App\Services;
 use App\Models\Alternative;
 use App\Models\Criterion;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
 class TopsisService
 {
+    public const PUBLIC_PARTNERS_CACHE_KEY = 'dss_public_official_partners';
+
+    public static function clearPublicPartnersCache(): void
+    {
+        Cache::forget(self::PUBLIC_PARTNERS_CACHE_KEY);
+    }
     /**
-     * Run TOPSIS ranking across active insurance alternatives and criteria.
+     * Execute full TOPSIS calculation across active alternatives and criteria.
      *
      * @param  array<string, float>|null  $customWeights
      * @param  bool  $activeOnly
@@ -39,7 +46,7 @@ class TopsisService
         if ($criteria->isEmpty() || $alternatives->isEmpty()) {
             return [
                 'is_valid' => false,
-                'error' => 'Active criteria or insurance alternatives are not yet available for TOPSIS calculation.',
+                'error' => 'Data kriteria atau alternatif aktif belum tersedia untuk perhitungan TOPSIS.',
                 'criteria' => $criteria,
                 'alternatives' => $alternatives,
                 'weights' => [],
@@ -204,92 +211,94 @@ class TopsisService
     }
 
     /**
-     * Build public-facing list of official insurance partners (omits internal B2B commission C3).
+     * Public-safe list of official insurance partners (deliberately excluding internal B2B commission C3).
      *
      * @return array<int, array<string, mixed>>
      */
     public function getPublicOfficialPartners(): array
     {
-        try {
-            if (!Schema::hasTable('dss_alternatives') || !Schema::hasTable('dss_criteria')) {
-                return [];
-            }
-
-            $result = $this->calculate();
-            if (!$result['is_valid']) {
-                return [];
-            }
-
-            $publicCriteria = $result['criteria']->reject(fn ($c) => strtoupper($c->code) === 'C3');
-            $partners = [];
-
-            foreach ($result['rankings'] as $row) {
-                if (!$row['is_official_partner']) {
-                    continue;
+        return Cache::remember(self::PUBLIC_PARTNERS_CACHE_KEY, now()->addHour(), function () {
+            try {
+                if (!Schema::hasTable('dss_alternatives') || !Schema::hasTable('dss_criteria')) {
+                    return [];
                 }
 
-                $serviceHighlights = [];
-                foreach ($publicCriteria as $crit) {
-                    $score = (int) ($row['scores'][$crit->id] ?? 0);
-                    $labels = $crit->score_labels;
-                    $serviceHighlights[] = [
-                        'code' => $crit->code,
-                        'criterion' => $crit->display_name,
-                        'rating' => $score,
-                        'max_rating' => 5,
-                        'label' => $labels[$score] ?? null,
+                $result = $this->calculate();
+                if (!$result['is_valid']) {
+                    return [];
+                }
+
+                $publicCriteria = $result['criteria']->reject(fn ($c) => strtoupper($c->code) === 'C3');
+                $partners = [];
+
+                foreach ($result['rankings'] as $row) {
+                    if (!$row['is_official_partner']) {
+                        continue;
+                    }
+
+                    $serviceHighlights = [];
+                    foreach ($publicCriteria as $crit) {
+                        $score = (int) ($row['scores'][$crit->id] ?? 0);
+                        $labels = $crit->score_labels;
+                        $serviceHighlights[] = [
+                            'code' => $crit->code,
+                            'criterion' => $crit->name,
+                            'rating' => $score,
+                            'max_rating' => 5,
+                            'label' => $labels[$score] ?? null,
+                        ];
+                    }
+
+                    $partners[] = [
+                        'rank' => $row['rank'],
+                        'code' => $row['code'],
+                        'name' => $row['name'],
+                        'ojk_verified' => (bool) $row['alternative']->ojk_verified,
+                        'ojk_status' => $row['alternative']->ojk_license_number,
+                        'contact_info' => $row['alternative']->contact_info,
+                        'description' => $row['alternative']->short_description,
+                        'recommendation_badge' => $row['tier_label'],
+                        'service_highlights' => $serviceHighlights,
                     ];
                 }
 
-                $partners[] = [
-                    'rank' => $row['rank'],
-                    'code' => $row['code'],
-                    'name' => $row['name'],
-                    'ojk_verified' => (bool) $row['alternative']->ojk_verified,
-                    'ojk_status' => $row['alternative']->display_ojk_license,
-                    'contact_info' => $row['alternative']->contact_info,
-                    'description' => $row['alternative']->display_description,
-                    'recommendation_badge' => $row['tier_label'],
-                    'service_highlights' => $serviceHighlights,
-                ];
+                return $partners;
+            } catch (\Throwable $e) {
+                return [];
             }
-
-            return $partners;
-        } catch (\Throwable $e) {
-            return [];
-        }
+        });
     }
 
     public static function resolveRecommendationTier(float $preference): array
     {
         if ($preference >= 0.74) {
             return [
-                'label' => 'Highly Recommended',
+                'label' => 'Sangat Direkomendasikan',
                 'badge' => 'priority',
-                'summary' => 'Primary Tier Partner — Optimal balance between rapid after-sales claim service and commercial viability.',
+                'summary' => 'Mitra Prioritas Utama — Keseimbangan optimal antara kualitas klaim after-sales dan profit komisi.',
             ];
         }
 
         if ($preference >= 0.65) {
             return [
-                'label' => 'Recommended',
+                'label' => 'Direkomendasikan',
                 'badge' => 'recommended',
-                'summary' => 'Strong Partner Candidate — Dependable after-sales service with low reputational risk.',
+                'summary' => 'Mitra Potensial — Layanan purna jual kuat dengan profil risiko reputasi terjaga.',
             ];
         }
 
         if ($preference >= 0.45) {
             return [
-                'label' => 'Under Consideration',
+                'label' => 'Dipertimbangkan',
                 'badge' => 'consider',
-                'summary' => 'Requires SLA Negotiation — Review claim turnaround commitments or commercial terms prior to onboarding.',
+                'summary' => 'Perlu Negosiasi SLA — Evaluasi ulang kecepatan klaim atau struktur komisi sebelum kerja sama.',
             ];
         }
 
         return [
-            'label' => 'Not Recommended',
+            'label' => 'Kurang Direkomendasikan',
             'badge' => 'warning',
-            'summary' => 'Elevated Reputational Risk — Higher commission does not offset weak claim service performance.',
+            'summary' => 'Risiko Reputasi Tinggi — Komisi besar tidak sebanding dengan rendahnya performa layanan klaim.',
         ];
     }
 }

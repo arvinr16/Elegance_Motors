@@ -17,7 +17,7 @@ class EsShowroomCarSeeder extends Seeder
             return;
         }
 
-        // Auto-assign car_type_id for existing catalog units missing a segment
+        // 1. Auto-mapping untuk data mobil showroom yang sudah ada namun belum memiliki car_type_id
         $unmappedCars = Car::whereNull('car_type_id')->get();
         foreach ($unmappedCars as $car) {
             $detectedCode = $this->detectCarTypeCode($car->name, $car->description ?? '', (float) $car->price);
@@ -34,11 +34,11 @@ class EsShowroomCarSeeder extends Seeder
             $car->update([
                 'car_type_id' => $types[$detectedCode]->id,
                 'seats' => $car->seats ?: $defaultSeats,
-                'fuel_type' => $car->fuel_type ?: 'Gasoline',
+                'fuel_type' => $car->fuel_type ?: 'Bensin',
             ]);
         }
 
-        // Reference units per segment when a category has no available stock
+        // 2. Pastikan setiap kategori (T01-T05) memiliki unit showroom tersedia
         $referenceCars = [
             // T01: City Car (Hatchback)
             [
@@ -213,6 +213,7 @@ class EsShowroomCarSeeder extends Seeder
                 ->where('status', 'available')
                 ->count();
 
+            // Jika kategori ini belum punya unit tersedia di showroom, isi otomatis dengan unit referensi
             if ($availableCount === 0 && isset($referenceByType[$code])) {
                 foreach ($referenceByType[$code] as $item) {
                     $brand = Brand::firstOrCreate(

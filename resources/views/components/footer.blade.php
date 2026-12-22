@@ -4,49 +4,48 @@
         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-gutter px-5 sm:px-8 lg:px-margin-desktop max-w-container-max mx-auto">
         <div class="col-span-1">
             <div class="mb-4 sm:mb-6">
-                <a href="{{ url('/') }}" aria-label="Elegance Motors Home">
+                <a href="{{ url('/') }}" aria-label="Beranda Elegance Motors">
                     <x-brand-logo size="lg" />
                 </a>
             </div>
             <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant leading-relaxed">
-                The premier destination for curated automotive excellence in
-                Indonesia. Craftsmanship, heritage, and trusted ownership.
+                Destinasi utama untuk koleksi kendaraan pilihan dan layanan otomotif terbaik di Indonesia. Kualitas terkurasi, transparansi penuh, dan kepemilikan terpercaya.
             </p>
         </div>
         <div class="flex flex-col gap-3 sm:gap-4">
             <h4 class="font-label-sm text-label-sm font-bold text-primary uppercase tracking-widest mb-1">
-                Showrooms
+                Showroom
             </h4>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors"
-                href="{{ route('contact.index') }}">Jakarta Flagship: Jl. Sudirman No. 12</a>
+                href="{{ route('contact.index') }}">Galeri Jakarta: Jl. Sudirman No. 12</a>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors"
-                href="{{ route('contact.index') }}">Surabaya Gallery: Jl. Basuki Rahmat No. 45</a>
+                href="{{ route('contact.index') }}">Galeri Surabaya: Jl. Basuki Rahmat No. 45</a>
         </div>
         <div class="flex flex-col gap-3 sm:gap-4">
             <h4 class="font-label-sm text-label-sm font-bold text-primary uppercase tracking-widest mb-1">
-                Concierge
+                Layanan Konsierge
             </h4>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors"
-                href="tel:+62215550123">Phone: +62 21 555 0123</a>
+                href="tel:+62215550123">Telepon: +62 21 555 0123</a>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors break-all"
                 href="mailto:concierge@elegance-motors.id">Email: concierge@elegance-motors.id</a>
         </div>
         <div class="flex flex-col gap-3 sm:gap-4">
             <h4 class="font-label-sm text-label-sm font-bold text-primary uppercase tracking-widest mb-1">
-                Company
+                Perusahaan
             </h4>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors"
-                href="{{ route('pages.show', 'about-us') }}">About Us</a>
+                href="{{ route('pages.show', 'about-us') }}">Tentang Kami</a>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors"
-                href="{{ route('pages.show', 'privacy-policy') }}">Privacy Policy</a>
+                href="{{ route('pages.show', 'privacy-policy') }}">Kebijakan Privasi</a>
             <div class="mt-2 sm:mt-4 font-body-md text-xs sm:text-sm text-on-surface-variant opacity-60">
-                &copy; {{ date('Y') }} Elegance Motors Indonesia. All rights reserved.
+                &copy; {{ date('Y') }} Elegance Motors Indonesia. Hak cipta dilindungi.
             </div>
         </div>
     </div>

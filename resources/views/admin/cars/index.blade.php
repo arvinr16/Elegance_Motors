@@ -1,16 +1,17 @@
 @extends('admin.layouts.app')
 @section('title', 'Cars')
-@section('page-title', 'Vehicle Inventory')
+@section('page-title', 'Daftar Mobil')
 
 @section('content')
+
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">Catalog</div>
-        <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Vehicle Inventory</h1>
+        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">Katalog</div>
+        <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Daftar Mobil</h1>
     </div>
     <a href="{{ route('admin.cars.create') }}" class="btn-metallic px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-2 w-full sm:w-auto">
         <span class="material-symbols-outlined text-[18px]">add</span>
-        Add Vehicle
+        Tambah Mobil
     </a>
 </div>
 
@@ -19,21 +20,21 @@
         <table class="admin-table w-full min-w-[700px]">
             <thead>
                 <tr>
-                    <th>Photo</th>
-                    <th>Vehicle Name</th>
+                    <th>Foto</th>
+                    <th>Nama Mobil</th>
                     <th>Brand</th>
-                    <th>Advisor Segment</th>
-                    <th>Year</th>
-                    <th>Price</th>
+                    <th>Kategori ES</th>
+                    <th>Tahun</th>
+                    <th>Harga</th>
                     <th>Status</th>
-                    <th class="text-right">Actions</th>
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($cars as $car)
                 <tr>
                     <td>
-                        <img src="{{ $car->primary_image_url }}" alt="{{ $car->name }}" class="w-14 h-10 rounded-md object-cover border border-outline-variant/40">
+                        <img src="{{ $car->primary_image_url }}" alt="{{ $car->name }}" loading="lazy" decoding="async" class="w-14 h-10 rounded-md object-cover border border-outline-variant/40">
                     </td>
                     <td class="font-medium text-primary">{{ $car->name }}</td>
                     <td>
@@ -42,10 +43,10 @@
                     <td>
                         @if($car->carType)
                         <span class="inline-flex items-center gap-1 font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-metallic-start/10 text-metallic-start border border-metallic-start/20 whitespace-nowrap">
-                            {{ $car->carType->code }} &bull; {{ $car->carType->display_name }}
+                            {{ $car->carType->code }} • {{ $car->carType->name }}
                         </span>
                         @else
-                        <span class="font-mono text-xs text-outline">&mdash;</span>
+                        <span class="font-mono text-xs text-outline">—</span>
                         @endif
                     </td>
                     <td><span class="font-mono text-xs">{{ $car->year }}</span></td>
@@ -62,9 +63,9 @@
                                 type="button"
                                 class="btn-danger"
                                 data-url="{{ route('admin.cars.destroy', $car) }}"
-                                data-message='Delete vehicle "{{ $car->name }}"? This action cannot be undone.'
+                                data-message='Hapus mobil "{{ $car->name }}"? Tindakan ini tidak dapat dibatalkan.'
                                 onclick="confirmDelete(this.dataset.url, this.dataset.message)">
-                                Delete
+                                Hapus
                             </button>
                         </div>
                     </td>
@@ -72,7 +73,7 @@
                 @empty
                 <tr>
                     <td colspan="8" class="text-center py-10 text-outline text-sm">
-                        No vehicles listed yet. Click "Add Vehicle" to create one.
+                        Belum ada data mobil. Klik "Tambah Mobil" untuk menambahkan.
                     </td>
                 </tr>
                 @endforelse
@@ -86,4 +87,5 @@
     {{ $cars->links() }}
 </div>
 @endif
+
 @endsection

@@ -15,6 +15,7 @@ class ArticleController extends Controller
 
     public function show(Article $article)
     {
+        $article->load('category');
         return view('articles.show', compact('article'));
     }
 }

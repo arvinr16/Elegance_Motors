@@ -4,17 +4,17 @@
         <div>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-metallic-start/10 border border-metallic-start/25 mb-3">
                 <span class="material-symbols-outlined text-[15px] text-metallic-start">verified_user</span>
-                <span class="font-label-sm text-[11px] uppercase tracking-widest text-metallic-start">After-Sales Protection</span>
+                <span class="font-label-sm text-[11px] uppercase tracking-widest text-metallic-start">Perlindungan Purna Jual</span>
             </div>
             <h2 class="font-headline-xl text-2xl sm:text-4xl font-bold text-primary">
-                Official Motor Insurance Partners
+                Mitra Resmi Asuransi Kendaraan
             </h2>
             <p class="text-sm sm:text-body-md text-on-surface-variant max-w-2xl mt-2">
-                OJK-registered general insurance partners selected by Elegance Motors management for fast claim authorization, reliable coverage, and nationwide authorized workshop support.
+                Perusahaan asuransi umum terdaftar &amp; diawasi OJK yang telah dikurasi secara objektif oleh manajemen Elegance Motors untuk menjamin kecepatan klaim dan perlindungan terbaik kendaraan Anda.
             </p>
         </div>
         <a href="{{ route('contact.index') }}" class="font-label-sm text-xs text-metallic-start uppercase inline-flex items-center gap-2 hover:gap-3 transition-all shrink-0">
-            <span>Protection &amp; Policy Consultation</span>
+            <span>Konsultasi Polis &amp; Proteksi</span>
             <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
         </a>
     </div>
@@ -27,12 +27,12 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <span class="inline-flex items-center gap-1 font-label-sm text-[10px] uppercase px-2.5 py-1 rounded-full bg-metallic-start text-white font-bold">
                                 <span class="material-symbols-outlined text-[13px]">star</span>
-                                Official Partner
+                                Mitra Resmi
                             </span>
                             @if($partner['ojk_verified'])
                                 <span class="inline-flex items-center gap-1 font-label-sm text-[10px] uppercase px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25 font-bold">
                                     <span class="material-symbols-outlined text-[13px]">verified</span>
-                                    OJK Registered
+                                    Terdaftar OJK
                                 </span>
                             @endif
                         </div>

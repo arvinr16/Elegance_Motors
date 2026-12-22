@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Admin Dashboard') | Elegance Motors</title>
+    <title>@yield('title', 'Dashboard Admin') — Elegance MOTORS</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
 
     <script>
@@ -461,7 +461,11 @@
 
 <body class="min-h-screen bg-surface-dim">
     @php
-        $unreadMessagesCount = \App\Models\Message::where('is_read', false)->count();
+        $unreadMessagesCount = $unreadMessages ?? \Illuminate\Support\Facades\Cache::remember(
+            'admin_unread_messages_count',
+            300,
+            fn () => \App\Models\Message::where('is_read', false)->count()
+        );
     @endphp
 
     <!-- Mobile Sidebar Backdrop -->
@@ -477,7 +481,7 @@
                 <a href="{{ route('admin.dashboard') }}" class="text-primary" aria-label="Elegance Admin">
                     <x-brand-logo subtitle="ADMIN" />
                 </a>
-                <button type="button" id="closeSidebarBtn" aria-label="Close admin menu"
+                <button type="button" id="closeSidebarBtn" aria-label="Tutup menu admin"
                     class="lg:hidden p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container-high transition-colors">
                     <span class="material-symbols-outlined text-[22px] block">close</span>
                 </button>
@@ -491,41 +495,41 @@
                 </a>
 
                 <div class="mt-6 mb-2 px-3">
-                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Catalog</div>
+                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Katalog</div>
                 </div>
 
                 <a href="{{ route('admin.brands.index') }}"
                     class="sidebar-link {{ request()->routeIs('admin.brands.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">branding_watermark</span>
-                    <span class="font-medium text-sm">Brands</span>
+                    <span class="font-medium text-sm">Merek</span>
                 </a>
 
                 <a href="{{ route('admin.cars.index') }}"
                     class="sidebar-link {{ request()->routeIs('admin.cars.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">directions_car</span>
-                    <span class="font-medium text-sm">Cars</span>
+                    <span class="font-medium text-sm">Mobil</span>
                 </a>
 
                 <div class="mt-6 mb-2 px-3">
-                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Content</div>
+                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Konten</div>
                 </div>
 
                 <a href="{{ route('admin.categories.index') }}"
                     class="sidebar-link {{ request()->routeIs('admin.categories.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">category</span>
-                    <span class="font-medium text-sm">Categories</span>
+                    <span class="font-medium text-sm">Kategori</span>
                 </a>
 
                 <a href="{{ route('admin.articles.index') }}"
                     class="sidebar-link {{ request()->routeIs('admin.articles.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">article</span>
-                    <span class="font-medium text-sm">Articles</span>
+                    <span class="font-medium text-sm">Artikel</span>
                 </a>
 
                 <a href="{{ route('admin.pages.index') }}"
                     class="sidebar-link {{ request()->routeIs('admin.pages.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">description</span>
-                    <span class="font-medium text-sm">Pages</span>
+                    <span class="font-medium text-sm">Halaman</span>
                 </a>
 
                 <div class="mt-6 mb-2 px-3">
@@ -535,7 +539,7 @@
                 <a href="{{ route('admin.messages.index') }}"
                     class="sidebar-link {{ request()->routeIs('admin.messages.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">mail</span>
-                    <span class="font-medium text-sm">Messages</span>
+                    <span class="font-medium text-sm">Pesan</span>
                     @if($unreadMessagesCount > 0)
                     <span class="ml-auto bg-metallic-start text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                         {{ $unreadMessagesCount }}
@@ -544,43 +548,43 @@
                 </a>
 
                 <div class="mt-6 mb-2 px-3">
-                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Insurance DSS (TOPSIS)</div>
+                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">SPK Asuransi (TOPSIS)</div>
                 </div>
 
                 <a href="{{ route('dss.dashboard') }}"
                     class="sidebar-link {{ request()->routeIs('dss.dashboard') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">analytics</span>
-                    <span class="font-medium text-sm">DSS Overview</span>
+                    <span class="font-medium text-sm">Ringkasan SPK</span>
                 </a>
 
                 <a href="{{ route('dss.topsis') }}"
                     class="sidebar-link {{ request()->routeIs('dss.topsis') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">calculate</span>
-                    <span class="font-medium text-sm">TOPSIS Matrix</span>
+                    <span class="font-medium text-sm">Matriks TOPSIS</span>
                 </a>
 
                 <a href="{{ route('dss.simulation') }}"
                     class="sidebar-link {{ request()->routeIs('dss.simulation') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">tune</span>
-                    <span class="font-medium text-sm">Weight Simulation</span>
+                    <span class="font-medium text-sm">Simulasi Bobot</span>
                 </a>
 
                 <a href="{{ route('dss.criteria.index') }}"
                     class="sidebar-link {{ request()->routeIs('dss.criteria.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">rule</span>
-                    <span class="font-medium text-sm">Criteria &amp; Weights</span>
+                    <span class="font-medium text-sm">Kriteria &amp; Bobot</span>
                 </a>
 
                 <a href="{{ route('dss.alternatives.index') }}"
                     class="sidebar-link {{ request()->routeIs('dss.alternatives.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">verified_user</span>
-                    <span class="font-medium text-sm">Insurance Partners</span>
+                    <span class="font-medium text-sm">Mitra Asuransi</span>
                 </a>
 
                 <a href="{{ route('dss.reports.index') }}"
                     class="sidebar-link {{ request()->routeIs('dss.reports.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">assignment</span>
-                    <span class="font-medium text-sm">Reports &amp; Snapshots</span>
+                    <span class="font-medium text-sm">Laporan &amp; Snapshot</span>
                 </a>
             </nav>
 
@@ -599,7 +603,7 @@
                     @csrf
                     <button type="submit" class="sidebar-link w-full text-on-surface-var hover:text-primary">
                         <span class="material-symbols-outlined text-[20px]">logout</span>
-                        <span class="font-medium text-sm">Logout</span>
+                        <span class="font-medium text-sm">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -609,7 +613,7 @@
         <div class="flex-1 min-w-0 lg:ml-64 flex flex-col min-h-screen">
             <header class="h-16 border-b border-outline-variant/40 bg-surface-container-low/85 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" id="openSidebarBtn" aria-label="Open admin menu"
+                    <button type="button" id="openSidebarBtn" aria-label="Buka menu admin"
                         class="lg:hidden p-2 -ml-1 rounded-lg text-on-surface-var hover:text-primary hover:bg-surface-container-high transition-colors shrink-0">
                         <span class="material-symbols-outlined text-[24px] block">menu</span>
                     </button>
@@ -617,8 +621,8 @@
                         @yield('page-title', View::getSection('title', 'Dashboard'))
                     </h1>
                 </div>
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <button type="button" data-theme-toggle aria-label="Switch display theme"
+                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                    <button type="button" data-theme-toggle aria-label="Ganti tema tampilan"
                         class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-surface-container-mid border border-outline-variant/50 hover:border-metallic-start/50 text-primary flex items-center justify-center transition-colors">
                         <span class="material-symbols-outlined text-[19px] theme-icon-sun">light_mode</span>
                         <span class="material-symbols-outlined text-[19px] theme-icon-moon">dark_mode</span>
@@ -627,8 +631,8 @@
                     <a href="{{ route('home') }}" target="_blank"
                         class="text-xs sm:text-sm text-on-surface-var hover:text-primary bg-surface-container-mid border border-outline-variant/50 hover:border-metallic-start/50 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 sm:gap-2">
                         <span class="material-symbols-outlined text-[18px]">visibility</span>
-                        <span class="hidden sm:inline">View Website</span>
-                        <span class="sm:hidden">Site</span>
+                        <span class="hidden sm:inline">Lihat Website</span>
+                        <span class="sm:hidden">Web</span>
                     </a>
                 </div>
             </header>
@@ -674,14 +678,14 @@
     <!-- Delete Confirmation Modal -->
     <div id="deleteModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
         <div class="admin-card p-6 max-w-md w-full animate-fade-in">
-            <h3 class="font-display font-bold text-lg text-primary mb-2">Confirm Deletion</h3>
-            <p id="deleteMessage" class="text-sm text-on-surface-var mb-6 leading-relaxed">Are you sure you want to delete this item?</p>
+            <h3 class="font-display font-bold text-lg text-primary mb-2">Konfirmasi Hapus</h3>
+            <p id="deleteMessage" class="text-sm text-on-surface-var mb-6 leading-relaxed">Yakin ingin menghapus data ini?</p>
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3">
-                <button type="button" onclick="closeDeleteModal()" class="btn-ghost px-5 py-2.5 rounded-lg text-sm font-medium w-full sm:w-auto">Cancel</button>
+                <button type="button" onclick="closeDeleteModal()" class="btn-ghost px-5 py-2.5 rounded-lg text-sm font-medium w-full sm:w-auto">Batal</button>
                 <form id="deleteForm" method="POST" class="inline w-full sm:w-auto">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn-danger px-5 py-2.5 rounded-lg text-sm font-bold w-full sm:w-auto">Yes, Delete</button>
+                    <button type="submit" class="btn-danger px-5 py-2.5 rounded-lg text-sm font-bold w-full sm:w-auto">Ya, Hapus</button>
                 </form>
             </div>
         </div>
@@ -695,7 +699,7 @@
                 document.documentElement.dataset.theme = theme;
                 document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
                     btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-                    btn.setAttribute('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+                    btn.setAttribute('title', isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap');
                 });
             }
 

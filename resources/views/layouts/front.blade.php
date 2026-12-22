@@ -1,6 +1,6 @@
 <!doctype html>
 
-<html class="dark scroll-smooth" lang="en">
+<html class="dark scroll-smooth" lang="id">
 
 <head>
   <meta charset="utf-8" />
@@ -161,13 +161,16 @@
       transform-style: preserve-3d;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      will-change: transform;
       transition:
         transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
         background-color 0.25s ease;
       overflow: hidden;
+    }
+
+    .tilt-card.is-tilting {
+      will-change: transform;
     }
 
     .tilt-card::before {
@@ -185,7 +188,6 @@
 
     .tilt-card .tilt-media {
       transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
     }
 
     @media (hover: hover) and (pointer: fine) {
@@ -198,6 +200,7 @@
         opacity: 1;
       }
       .tilt-card:hover .tilt-media {
+        will-change: transform;
         transform: scale3d(1.022, 1.022, 1);
       }
     }
@@ -507,9 +510,11 @@
         document.documentElement.dataset.theme = theme;
         document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
           btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-          btn.setAttribute("title", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
+          btn.setAttribute("title", isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap");
           var label = btn.querySelector("[data-theme-label]");
-          if (label) label.textContent = isDark ? "Light Mode" : "Dark Mode";
+          if (label) {
+            label.textContent = isDark ? "Mode Terang" : "Mode Gelap";
+          }
         });
       }
 

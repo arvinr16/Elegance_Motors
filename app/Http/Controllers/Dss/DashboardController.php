@@ -15,9 +15,12 @@ class DashboardController extends Controller
     public function index()
     {
         $result = $this->topsis->calculate();
-        $totalAlternatives = Alternative::count();
-        $activeAlternatives = Alternative::where('is_active', true)->count();
-        $officialPartnersCount = Alternative::where('is_official_partner', true)->count();
+        $altStats = Alternative::query()
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active_count, SUM(CASE WHEN is_official_partner = 1 THEN 1 ELSE 0 END) as official_count')
+            ->first();
+        $totalAlternatives = (int) ($altStats->total ?? 0);
+        $activeAlternatives = (int) ($altStats->active_count ?? 0);
+        $officialPartnersCount = (int) ($altStats->official_count ?? 0);
         $latestLogs = DecisionLog::latest()->take(4)->get();
 
         $topThree = array_slice($result['rankings'] ?? [], 0, 3);
@@ -41,7 +44,7 @@ class DashboardController extends Controller
 
         $radarLabels = [];
         foreach ($result['criteria'] ?? [] as $crit) {
-            $radarLabels[] = $crit->code . ': ' . $crit->display_name;
+            $radarLabels[] = $crit->code . ': ' . $crit->name;
         }
 
         $radarDatasets = [];
@@ -96,23 +99,23 @@ class DashboardController extends Controller
 
         $presets = [
             'baseline' => [
-                'label' => 'Elegance Motors Standard',
-                'description' => 'Balanced weightings across claim service quality (65%), commercial commission (20%), and workshop network (15%).',
+                'label' => 'Standar Elegance Motors (Acuan)',
+                'description' => 'Keseimbangan optimal kualitas klaim (65%), profit komisi (20%), dan jaringan bengkel (15%).',
                 'weights' => ['C1' => 35, 'C2' => 30, 'C3' => 20, 'C4' => 15],
             ],
             'customer_first' => [
-                'label' => 'Client Satisfaction First',
-                'description' => 'Prioritizes claim turnaround speed and approval reliability to safeguard showroom reputation.',
+                'label' => 'Prioritas Kepuasan & Reputasi',
+                'description' => 'Memaksimalkan kecepatan & persetujuan klaim untuk melindungi brand premium showroom.',
                 'weights' => ['C1' => 45, 'C2' => 35, 'C3' => 5, 'C4' => 15],
             ],
             'profit_focused' => [
-                'label' => 'Commercial Margin Focus',
-                'description' => 'Tests ranking sensitivity if partnership commission weight is raised to 45%.',
+                'label' => 'Agresif Profit / Komisi',
+                'description' => 'Menguji dampak jika showroom menaikkan bobot komisi kemitraan hingga 45%.',
                 'weights' => ['C1' => 25, 'C2' => 20, 'C3' => 45, 'C4' => 10],
             ],
             'network_focused' => [
-                'label' => 'Nationwide Workshop Reach',
-                'description' => 'Emphasizes authorized body shop coverage for intercity and corporate fleet buyers.',
+                'label' => 'Ekspansi Nasional / Bengkel',
+                'description' => 'Prioritas luas jaringan bengkel rekanan untuk pembeli lintas kota & korporasi.',
                 'weights' => ['C1' => 25, 'C2' => 25, 'C3' => 15, 'C4' => 35],
             ],
         ];

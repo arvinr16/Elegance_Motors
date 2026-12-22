@@ -11,7 +11,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
-    public function __construct(private readonly TopsisService $topsis) {}
+    public function __construct(private readonly TopsisService $topsis)
+    {
+    }
 
     public function index()
     {
@@ -30,14 +32,14 @@ class ReportController extends Controller
 
         $result = $this->topsis->calculate();
         if (!$result['is_valid'] || empty($result['rankings'])) {
-            return back()->withErrors(['snapshot' => 'Unable to archive snapshot because matrix data is incomplete.']);
+            return back()->withErrors(['snapshot' => 'Tidak dapat menyimpan snapshot karena data perhitungan belum valid.']);
         }
 
         $weightsSnapshot = [];
         foreach ($result['criteria'] as $crit) {
             $weightsSnapshot[] = [
                 'code' => $crit->code,
-                'name' => $crit->display_name,
+                'name' => $crit->name,
                 'weight' => round($result['weights'][$crit->id], 4),
                 'type' => $crit->type,
             ];
@@ -71,7 +73,7 @@ class ReportController extends Controller
 
         return redirect()
             ->route('dss.reports.index')
-            ->with('success', 'Decision snapshot archived.');
+            ->with('success', 'Snapshot keputusan TOPSIS berhasil diarsipkan ke Riwayat Keputusan Owner.');
     }
 
     public function showSnapshot(DecisionLog $decisionLog)
@@ -85,9 +87,12 @@ class ReportController extends Controller
 
         return redirect()
             ->route('dss.reports.index')
-            ->with('success', 'Decision snapshot deleted.');
+            ->with('success', 'Arsip snapshot keputusan berhasil dihapus.');
     }
 
+    /**
+     * Clean A4 Print-Ready Executive Report for Owner / Academic Presentation.
+     */
     public function printReport()
     {
         $result = $this->topsis->calculate();
@@ -96,26 +101,30 @@ class ReportController extends Controller
         return view('dss.reports.print', compact('result', 'generatedAt'));
     }
 
+    /**
+     * Export complete TOPSIS calculation and ranking as CSV (Excel compatible).
+     */
     public function exportCsv(): StreamedResponse
     {
         $result = $this->topsis->calculate();
-        $filename = 'EleganceMotors_TOPSIS_Insurance_Partners_' . now()->format('Ymd_His') . '.csv';
+        $filename = 'SPK_TOPSIS_Mitra_Asuransi_EleganceMotors_' . now()->format('Ymd_His') . '.csv';
 
         return response()->streamDownload(function () use ($result) {
             $handle = fopen('php://output', 'w');
+            // UTF-8 BOM for clean Excel opening
             fwrite($handle, "\xEF\xBB\xBF");
 
-            $headers = ['Rank', 'Code', 'Insurance Company', 'Official Partner Status'];
+            $headers = ['Peringkat', 'Kode', 'Nama Perusahaan Asuransi', 'Status Mitra Resmi'];
             foreach ($result['criteria'] as $crit) {
-                $headers[] = "{$crit->code} (Score X)";
+                $headers[] = "{$crit->code} (Skor X)";
             }
             foreach ($result['criteria'] as $crit) {
-                $headers[] = "{$crit->code} (Normalized R)";
+                $headers[] = "{$crit->code} (Norm R)";
             }
             foreach ($result['criteria'] as $crit) {
-                $headers[] = "{$crit->code} (Weighted Y)";
+                $headers[] = "{$crit->code} (Terbobot Y)";
             }
-            $headers = array_merge($headers, ['D+', 'D-', 'Preference Score (V)', 'Recommendation Tier']);
+            $headers = array_merge($headers, ['D+', 'D-', 'Nilai Preferensi (V)', 'Kategori Rekomendasi']);
             fputcsv($handle, $headers);
 
             foreach ($result['rankings'] as $row) {
@@ -124,7 +133,7 @@ class ReportController extends Controller
                     $row['rank'],
                     $row['code'],
                     $row['name'],
-                    $row['is_official_partner'] ? 'Official Partner' : 'Candidate',
+                    $row['is_official_partner'] ? 'Mitra Resmi' : 'Kandidat',
                 ];
                 foreach ($result['criteria'] as $crit) {
                     $line[] = $result['matrix_x'][$altId][$crit->id];

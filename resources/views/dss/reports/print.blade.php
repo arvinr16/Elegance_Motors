@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Executive TOPSIS Decision Report | Elegance Motors</title>
+    <title>Laporan Executive SPK TOPSIS — Elegance Motors</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,8 +143,8 @@
 </head>
 <body>
     <div class="toolbar">
-        <a href="{{ route('dss.reports.index') }}" class="btn btn-neutral">&larr; Back to Admin Panel</a>
-        <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save as PDF</button>
+        <a href="{{ route('dss.reports.index') }}" class="btn btn-neutral">&larr; Kembali ke Panel Admin</a>
+        <button type="button" onclick="window.print()" class="btn btn-primary">Cetak / Simpan sebagai PDF</button>
     </div>
 
     <div class="sheet">
@@ -158,12 +158,12 @@
                     </svg>
                     <p class="brand-title">Elegance <span>Motors</span></p>
                 </div>
-                <p class="doc-title">Motor Insurance Partner Evaluation Report</p>
-                <div style="font-size:11.5px; color:#52525b;">TOPSIS Methodology &bull; After-Sales Partnership Assessment</div>
+                <p class="doc-title">Laporan Evaluasi Mitra Asuransi Kendaraan</p>
+                <div style="font-size:11.5px; color:#52525b;">Metode TOPSIS &bull; Evaluasi Kemitraan Layanan Purna Jual</div>
             </div>
             <div class="meta">
-                <div><strong>Internal Management Document</strong></div>
-                <div>Generated: {{ $generatedAt->timezone('Asia/Jakarta')->format('d F Y, H:i') }} WIB</div>
+                <div><strong>Dokumen Internal Manajemen</strong></div>
+                <div>Dicetak: {{ $generatedAt->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</div>
                 <div>Elegance Motors Indonesia</div>
             </div>
         </div>
@@ -171,31 +171,31 @@
         @php $top3 = array_slice($result['rankings'] ?? [], 0, 3); @endphp
         @if (!empty($top3))
             <div class="summary-box">
-                <strong>Executive Recommendation Summary:</strong>
-                Based on objective TOPSIS evaluation across <strong>{{ count($result['rankings']) }}</strong> general insurance companies and <strong>{{ $result['criteria']->count() }}</strong> Benefit criteria, the top three recommended official partners for Elegance Motors are:
-                <strong>#1 {{ $top3[0]['name'] }} (V = {{ number_format($top3[0]['preference'], 3) }})</strong>@if (isset($top3[1])), <strong>#2 {{ $top3[1]['name'] }} (V = {{ number_format($top3[1]['preference'], 3) }})</strong>@endif @if (isset($top3[2]))and <strong>#3 {{ $top3[2]['name'] }} (V = {{ number_format($top3[2]['preference'], 3) }})</strong>@endif.
+                <strong>Ringkasan Rekomendasi Eksekutif:</strong>
+                Berdasarkan evaluasi objektif metode TOPSIS terhadap <strong>{{ count($result['rankings']) }}</strong> perusahaan asuransi kendaraan dengan <strong>{{ $result['criteria']->count() }}</strong> kriteria Benefit, tiga mitra terbaik yang direkomendasikan untuk kerja sama resmi Elegance Motors adalah:
+                <strong>#1 {{ $top3[0]['name'] }} (V = {{ number_format($top3[0]['preference'], 3) }})</strong>@if (isset($top3[1])), <strong>#2 {{ $top3[1]['name'] }} (V = {{ number_format($top3[1]['preference'], 3) }})</strong>@endif @if (isset($top3[2]))dan <strong>#3 {{ $top3[2]['name'] }} (V = {{ number_format($top3[2]['preference'], 3) }})</strong>@endif.
             </div>
         @endif
 
-        <h3>1. Criteria, Weights, Normalization Divisors &amp; Ideal Solutions</h3>
+        <h3>1. Kriteria, Bobot, Penyebut &amp; Solusi Ideal</h3>
         <div class="table-scroll">
             <table>
                 <thead>
                     <tr>
-                        <th class="text-center">Code</th>
-                        <th>Criterion</th>
-                        <th class="text-center">Type</th>
-                        <th class="text-center">Weight (W)</th>
-                        <th class="text-right">Divisor (&radic;&Sigma;X&sup2;)</th>
-                        <th class="text-right">Positive Ideal (A⁺)</th>
-                        <th class="text-right">Negative Ideal (A⁻)</th>
+                        <th class="text-center">Kode</th>
+                        <th>Nama Kriteria</th>
+                        <th class="text-center">Tipe</th>
+                        <th class="text-center">Bobot (W)</th>
+                        <th class="text-right">Penyebut (&radic;&Sigma;X&sup2;)</th>
+                        <th class="text-right">Ideal Positif (A⁺)</th>
+                        <th class="text-right">Ideal Negatif (A⁻)</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($result['criteria'] as $crit)
                         <tr>
                             <td class="text-center"><strong>{{ $crit->code }}</strong></td>
-                            <td>{{ $crit->display_name }}</td>
+                            <td>{{ $crit->name }}</td>
                             <td class="text-center">{{ ucfirst($crit->type) }}</td>
                             <td class="text-center">{{ number_format($result['weights'][$crit->id] * 100, 0) }}% ({{ number_format($result['weights'][$crit->id], 2) }})</td>
                             <td class="text-right">{{ number_format($result['divisors'][$crit->id], 3) }}</td>
@@ -207,21 +207,21 @@
             </table>
         </div>
 
-        <h3>2. Final Ranking Across All Insurance Candidates</h3>
+        <h3>2. Peringkat Final Seluruh Alternatif Perusahaan Asuransi</h3>
         <div class="table-scroll">
             <table>
                 <thead>
                     <tr>
-                        <th class="text-center">Rank</th>
-                        <th class="text-center">Code</th>
-                        <th>Insurance Company</th>
+                        <th class="text-center">Peringkat</th>
+                        <th class="text-center">Kode</th>
+                        <th>Perusahaan Asuransi</th>
                         @foreach ($result['criteria'] as $crit)
                             <th class="text-center">{{ $crit->code }}</th>
                         @endforeach
                         <th class="text-right">D⁺</th>
                         <th class="text-right">D⁻</th>
-                        <th class="text-right">Score V</th>
-                        <th>Tier</th>
+                        <th class="text-right">Nilai V</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -244,17 +244,17 @@
         </div>
 
         <div style="font-size:11px; color:#52525b;">
-            Note: ★ denotes insurers designated as Official Showroom Partners of Elegance Motors. Reference data: OJK IKNB Insurance Statistics &amp; Corporate Annual Reports.
+            Keterangan: Tanda ★ menunjukkan perusahaan yang ditetapkan sebagai Mitra Resmi Showroom Elegance Motors. Sumber acuan: Statistik IKNB OJK &amp; Laporan Tahunan Perusahaan Asuransi.
         </div>
 
         <div class="sig-grid">
             <div class="sig-box">
-                <div>Prepared by,</div>
-                <div class="sig-line">After-Sales Operations Manager</div>
+                <div>Disiapkan oleh,</div>
+                <div class="sig-line">Manajer Layanan Purna Jual (After-Sales)</div>
             </div>
             <div class="sig-box">
-                <div>Approved by,</div>
-                <div class="sig-line">Managing Director, Elegance Motors</div>
+                <div>Disetujui oleh,</div>
+                <div class="sig-line">Owner Showroom Elegance Motors</div>
             </div>
         </div>
     </div>

@@ -31,7 +31,7 @@ class CarController extends Controller
 
     public function show(Car $car)
     {
-        $car->load(['images', 'carType']);
+        $car->load(['brand', 'images', 'carType']);
         $officialPartners = $this->topsisService->getPublicOfficialPartners();
 
         return view('cars.show', compact('car', 'officialPartners'));

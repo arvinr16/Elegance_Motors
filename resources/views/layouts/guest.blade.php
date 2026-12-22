@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Elegance Motors') | Account Access</title>
+    <title>@yield('title', 'Elegance Motors') | Portal Akun</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}" />
 
     <script>
@@ -199,7 +199,7 @@
     <div class="fixed inset-0 pointer-events-none z-0" aria-hidden="true" style="background-size: 50px 50px; background-image: linear-gradient(to right, var(--guest-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--guest-grid) 1px, transparent 1px); mask-image: radial-gradient(circle at center, black, transparent 80%); -webkit-mask-image: radial-gradient(circle at center, black, transparent 80%);"></div>
     <div class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true" style="background: radial-gradient(560px circle at 50% 45%, var(--guest-glow), transparent 45%);"></div>
 
-    <button type="button" data-theme-toggle aria-label="Switch display theme"
+    <button type="button" data-theme-toggle aria-label="Ganti tema tampilan"
         class="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 w-10 h-10 rounded-full bg-surface-container-low border border-outline-variant/60 text-primary hover:border-metallic-start/50 flex items-center justify-center shadow-sm transition-colors">
         <span class="material-symbols-outlined text-[20px] theme-icon-sun">light_mode</span>
         <span class="material-symbols-outlined text-[20px] theme-icon-moon">dark_mode</span>
@@ -207,10 +207,10 @@
 
     <div class="w-full max-w-md relative z-10 guest-enter">
         <div class="text-center mb-6 sm:mb-8">
-            <a href="/" class="inline-flex justify-center !text-primary" aria-label="Elegance Motors Home">
+            <a href="/" class="inline-flex justify-center !text-primary" aria-label="Beranda Elegance Motors">
                 <x-brand-logo size="lg" />
             </a>
-            <p class="font-mono text-[11px] text-outline tracking-widest uppercase mt-3">Client &amp; Admin Portal</p>
+            <p class="font-mono text-[11px] text-outline tracking-widest uppercase mt-3">Portal Klien &amp; Admin</p>
         </div>
 
         <div class="glass-panel p-6 sm:p-8 rounded-2xl">
@@ -220,7 +220,7 @@
         <div class="mt-6 text-center">
             <a href="/" class="font-mono text-xs !text-outline hover:!text-primary transition-colors inline-flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                Back to Home
+                Kembali ke Beranda
             </a>
         </div>
     </div>
@@ -233,9 +233,11 @@
                 document.documentElement.dataset.theme = theme;
                 document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
                     btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-                    btn.setAttribute("title", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
+                    btn.setAttribute("title", isDark ? "Beralih ke Mode Terang" : "Beralih ke Mode Gelap");
                 });
             }
+
+            applyTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
 
             document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
                 btn.addEventListener("click", function () {

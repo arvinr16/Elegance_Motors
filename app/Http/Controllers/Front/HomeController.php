@@ -13,16 +13,13 @@ class HomeController extends Controller
 
     public function index()
     {
-        $featuredCar = Car::with(['brand', 'primaryImage', 'carType'])
-            ->where('status', 'available')
-            ->latest()
-            ->first();
-
         $latestCars = Car::with(['brand', 'primaryImage', 'carType'])
             ->where('status', 'available')
             ->latest()
             ->take(3)
             ->get();
+
+        $featuredCar = $latestCars->first();
 
         $latestArticles = Article::with('category')
             ->latest()

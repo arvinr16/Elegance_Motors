@@ -85,75 +85,15 @@ class Car extends Model
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
-            'available' => 'Available',
-            'sold' => 'Sold',
+            'available' => 'Tersedia',
+            'sold' => 'Terjual',
             default => ucfirst((string) $this->status),
         };
     }
 
-    public function getTransmissionLabelAttribute(): string
-    {
-        return match (mb_strtolower(trim((string) $this->transmission))) {
-            'matic', 'automatic', 'at', 'cvt' => 'Automatic',
-            'manual', 'mt' => 'Manual',
-            '' => 'N/A',
-            default => (string) $this->transmission,
-        };
-    }
-
-    public function getFuelLabelAttribute(): string
-    {
-        return match (mb_strtolower(trim((string) $this->fuel_type))) {
-            'bensin', 'petrol', 'gasoline' => 'Gasoline',
-            'diesel' => 'Diesel',
-            'hybrid' => 'Hybrid',
-            'listrik (ev)', 'listrik', 'electric', 'electric (ev)', 'ev' => 'Electric (EV)',
-            '' => 'Gasoline',
-            default => (string) $this->fuel_type,
-        };
-    }
-
-    public function getDisplayDescriptionAttribute(): string
-    {
-        $raw = trim((string) $this->description);
-        $lowerName = mb_strtolower((string) $this->name);
-
-        $englishDefaults = [
-            'fortuner' => 'Commanding ladder-frame SUV engineered with high-torque diesel performance, elevated ground clearance, and refined cabin comfort for both highway cruising and demanding terrain.',
-            'civic type r' => 'Track-bred flagship performance hatchback powered by Honda VTEC Turbo engineering, delivering razor-sharp chassis balance and unmistakable motorsport pedigree.',
-            'm4 competition' => 'High-performance luxury coupe equipped with a twin-turbocharged inline-six engine, precision M chassis tuning, and a driver-focused cockpit.',
-            's-class' => 'Flagship executive luxury sedan combining whisper-quiet acoustic insulation, first-class rear cabin comfort, and effortless powertrain refinement.',
-            'alphard' => 'First-class executive MPV featuring hybrid efficiency, lounge-grade captain seats, and serene ride quality tailored for VIP mobility.',
-            'veloz' => 'Modern 7-seater family MPV equipped with Toyota Safety Sense active driver assistance, versatile Long Sofa cabin configuration, and dependable fuel economy.',
-            'xpander' => 'Refined family MPV renowned for class-leading suspension comfort, quiet cabin acoustics, and generous three-row space for long-distance travel.',
-            'l300' => 'Proven commercial flatbed pickup powered by a high-torque Euro 4 common-rail diesel engine with an expansive cargo deck built for heavy-duty business logistics.',
-            'carry' => 'Dependable commercial utility pickup offering a 1-ton payload capacity, low daily operating costs, and exceptional maneuverability for growing enterprises.',
-        ];
-
-        $indonesianMarkers = ['dengan ', 'untuk ', 'mobil ', 'kendaraan ', 'keluarga', 'mesin ', 'nyaman', 'tangguh', 'usaha', 'kabin '];
-        $looksIndonesian = false;
-        $rawLower = mb_strtolower($raw);
-        foreach ($indonesianMarkers as $marker) {
-            if (str_contains($rawLower, $marker)) {
-                $looksIndonesian = true;
-                break;
-            }
-        }
-
-        if ($looksIndonesian || $raw === '') {
-            foreach ($englishDefaults as $keyword => $enText) {
-                if (str_contains($lowerName, $keyword)) {
-                    return $enText;
-                }
-            }
-        }
-
-        return $raw;
-    }
-
     public function getPriceFormattedAttribute(): string
     {
-        return 'IDR ' . number_format((float) $this->price, 0, ',', '.');
+        return 'Rp ' . number_format((float) $this->price, 0, ',', '.');
     }
 
     public function getFormattedPriceAttribute(): string
@@ -164,22 +104,18 @@ class Car extends Model
     public function getComputedShortSpecsAttribute(): string
     {
         if (!empty($this->short_specs)) {
-            return str_ireplace(
-                ['Kursi', 'Penumpang', 'Matic', 'Bensin', 'Konsumsi', 'Irit BBM', 'Suspensi Nyaman', 'Kabin Senyap', 'Bak Flat Deck Luas', 'Daya Angkut Besar', 'Daya Angkut 1 Ton', 'Irit & Tangguh'],
-                ['Seats', 'Passengers', 'Automatic', 'Gasoline', 'Fuel Economy', 'Fuel Efficient', 'Comfort Suspension', 'Quiet Cabin', 'Wide Flat Deck', 'Heavy Payload', '1-Ton Payload', 'Efficient & Durable'],
-                $this->short_specs
-            );
+            return $this->short_specs;
         }
 
         $parts = array_filter([
             $this->engine_capacity,
-            $this->transmission ? $this->transmission_label : null,
-            $this->fuel_type ? $this->fuel_label : null,
-            $this->seats ? $this->seats . ' Seats' : null,
+            $this->transmission,
+            $this->fuel_type,
+            $this->seats ? $this->seats . ' Kursi' : null,
             $this->mileage !== null ? number_format($this->mileage, 0, ',', '.') . ' km' : null,
         ]);
 
-        return !empty($parts) ? implode(' • ', $parts) : ($this->year . ' • ' . $this->transmission_label);
+        return !empty($parts) ? implode(' • ', $parts) : ($this->year . ' • ' . ($this->transmission ?? 'Standar Showroom'));
     }
 
     public function getImageUrlAttribute(): string

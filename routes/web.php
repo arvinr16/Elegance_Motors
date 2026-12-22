@@ -19,13 +19,20 @@ use App\Http\Controllers\Dss\AlternativeController as DssAlternativeController;
 use App\Http\Controllers\Dss\ReportController as DssReportController;
 use App\Http\Controllers\ProfileController;
 
-// Public pages
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+*/
+
+// => PUBLIC - Halaman yang tidak perlu autentikasi/login
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// Katalog & Detail Mobil
 Route::get('/cars', [CarController::class, 'index'])->name('cars.index');
 Route::get('/cars/{car:slug}', [CarController::class, 'show'])->name('cars.show');
 
-// Car Advisor consultation module
+// Sistem Pakar Pemilihan Mobil
 Route::prefix('sistem-pakar')->name('es.')->group(function () {
     Route::get('/', [ExpertSystemController::class, 'landing'])->name('landing');
     Route::get('/konsultasi/mulai-ulang', [ExpertSystemController::class, 'reset'])->name('reset');
@@ -55,15 +62,18 @@ Route::prefix('sistem-pakar')->name('es.')->group(function () {
     Route::delete('/riwayat/{sessionCode}', [ExpertSystemController::class, 'destroyHistory'])->name('history.destroy');
 });
 
+// Artikel
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/articles/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
 
+// Halaman Statis (About, Services, dll)
 Route::get('/pages/{page:slug}', [PageController::class, 'show'])->name('pages.show');
 
+// Kontak
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
-// Auth & profile
+// => AUTENTIKASI - Bawaan Laravel Breeze
 Route::get('/dashboard', function () {
     if (auth()->user()->is_admin) {
         return redirect()->route('admin.dashboard');
@@ -79,13 +89,22 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__ . '/auth.php';
 
-// Admin catalog, content & CRM
+// => ADMIN - Halaman yang memerlukan autentikasi + role admin
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+
+    // 1. Dashboard
     Route::get('/', function () {
-        $totalCars = \App\Models\Car::count();
-        $availableCars = \App\Models\Car::where('status', 'available')->count();
-        $soldCars = \App\Models\Car::where('status', 'sold')->count();
-        $unreadMessages = \App\Models\Message::where('is_read', false)->count();
+        $carStats = \App\Models\Car::query()
+            ->selectRaw("COUNT(*) as total, SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) as available_count, SUM(CASE WHEN status = 'sold' THEN 1 ELSE 0 END) as sold_count")
+            ->first();
+        $totalCars = (int) ($carStats->total ?? 0);
+        $availableCars = (int) ($carStats->available_count ?? 0);
+        $soldCars = (int) ($carStats->sold_count ?? 0);
+        $unreadMessages = \Illuminate\Support\Facades\Cache::remember(
+            'admin_unread_messages_count',
+            300,
+            fn () => \App\Models\Message::where('is_read', false)->count()
+        );
         $recentCars = \App\Models\Car::with(['brand', 'primaryImage'])->latest()->take(5)->get();
 
         return view('admin.dashboard', compact(
@@ -97,24 +116,41 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ));
     })->name('dashboard');
 
+    // 2. Katalog - Brand (tanpa show)
     Route::resource('brands', BrandController::class)->except(['show']);
+
+    // Katalog - Car (tanpa show)
     Route::resource('cars', AdminCarController::class)->except(['show']);
+
+    // 3. Konten - Category (tanpa show)
     Route::resource('categories', CategoryController::class)->except(['show']);
+
+    // Konten - Article (tanpa show)
     Route::resource('articles', AdminArticleController::class)->except(['show']);
+
+    // Konten - Page (tanpa show)
     Route::resource('pages', AdminPageController::class)->except(['show']);
+
+    // 4. CRM - Messages (hanya index, show, destroy)
     Route::resource('messages', MessageController::class)->only(['index', 'show', 'destroy']);
 
+    // Tandai pesan sudah dibaca
     Route::patch('messages/{message}/read', [MessageController::class, 'markRead'])->name('messages.markRead');
+
+    // Set foto utama
     Route::patch('car-images/{image}/set-primary', [AdminCarController::class, 'setPrimary'])->name('car-images.setPrimary');
+
+    // Hapus satu foto galeri
     Route::delete('car-images/{image}', [AdminCarController::class, 'deleteImage'])->name('car-images.delete');
 });
 
-// Admin Insurance DSS (TOPSIS)
+// => ADMIN DSS - Sistem Pendukung Keputusan Mitra Asuransi (Metode TOPSIS)
 Route::middleware(['auth', 'admin'])->prefix('admin/dss')->name('dss.')->group(function () {
     Route::get('/', [DssDashboardController::class, 'index'])->name('dashboard');
     Route::get('/topsis', [DssDashboardController::class, 'topsis'])->name('topsis');
     Route::get('/simulation', [DssDashboardController::class, 'simulation'])->name('simulation');
 
+    // Kelola Kriteria & Bobot
     Route::prefix('criteria')->name('criteria.')->group(function () {
         Route::get('/', [DssCriterionController::class, 'index'])->name('index');
         Route::put('/weights', [DssCriterionController::class, 'updateWeights'])->name('weights.update');
@@ -122,6 +158,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin/dss')->name('dss.')->group(f
         Route::put('/{criterion}', [DssCriterionController::class, 'update'])->name('update');
     });
 
+    // Kelola Alternatif Mitra Asuransi
     Route::prefix('alternatives')->name('alternatives.')->group(function () {
         Route::get('/', [DssAlternativeController::class, 'index'])->name('index');
         Route::get('/create', [DssAlternativeController::class, 'create'])->name('create');
@@ -136,6 +173,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin/dss')->name('dss.')->group(f
         Route::delete('/{alternative}', [DssAlternativeController::class, 'destroy'])->name('destroy');
     });
 
+    // Laporan & Snapshot Keputusan
     Route::prefix('reports')->name('reports.')->group(function () {
         Route::get('/', [DssReportController::class, 'index'])->name('index');
         Route::post('/snapshot', [DssReportController::class, 'storeSnapshot'])->name('snapshot.store');
