@@ -72,7 +72,7 @@
                 </div>
 
                 @if($photoTotal > 1)
-                <div class="flex gap-2.5 sm:gap-3 overflow-x-auto pt-3 pb-1 no-scrollbar">
+                <div id="carThumbStrip" class="flex gap-2.5 sm:gap-3 overflow-x-auto pt-3 pb-1 no-scrollbar">
                     @foreach($galleryUrls as $index => $url)
                     <button type="button" data-slide-index="{{ $index }}"
                         id="thumb-{{ $index }}"
@@ -235,10 +235,12 @@
         var photos = @json($galleryUrls);
         var totalSlides = photos.length;
         var galleryContainer = document.getElementById('carGalleryStage');
+        var thumbStrip = document.getElementById('carThumbStrip');
         if (!galleryContainer || totalSlides === 0) return;
 
         var currentIdx = 0;
         var autoPlay = null;
+        var isGalleryVisible = true;
 
         var lightbox = document.getElementById('carLightbox');
         var lightboxImg = document.getElementById('lightboxImage');
@@ -305,7 +307,17 @@
             if (targetThumb) {
                 targetThumb.classList.remove('border-transparent', 'opacity-60');
                 targetThumb.classList.add('border-metallic-start', 'ring-2', 'ring-metallic-start/30', 'opacity-100');
-                targetThumb.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+
+                // Geser strip thumbnail secara horizontal saja (jangan pakai scrollIntoView agar halaman tidak loncat ke atas)
+                if (thumbStrip) {
+                    var thumbLeft = targetThumb.offsetLeft - thumbStrip.offsetLeft;
+                    var thumbRight = thumbLeft + targetThumb.offsetWidth;
+                    if (thumbLeft < thumbStrip.scrollLeft) {
+                        thumbStrip.scrollTo({ left: Math.max(0, thumbLeft - 12), behavior: 'smooth' });
+                    } else if (thumbRight > thumbStrip.scrollLeft + thumbStrip.clientWidth) {
+                        thumbStrip.scrollTo({ left: thumbRight - thumbStrip.clientWidth + 12, behavior: 'smooth' });
+                    }
+                }
             }
 
             var counter = document.getElementById('currentSlide');
@@ -438,8 +450,12 @@
 
         function startAutoPlay() {
             stopAutoPlay();
-            if (totalSlides <= 1 || isLightboxOpen()) return;
-            autoPlay = setInterval(function () { changeSlide(1); }, 5000);
+            if (totalSlides <= 1 || isLightboxOpen() || !isGalleryVisible) return;
+            autoPlay = setInterval(function () {
+                if (isGalleryVisible && !isLightboxOpen()) {
+                    changeSlide(1);
+                }
+            }, 5000);
         }
 
         function stopAutoPlay() {
@@ -447,10 +463,25 @@
             autoPlay = null;
         }
 
+        // Jeda autoplay otomatis jika galeri sedang tidak terlihat di layar
+        if ('IntersectionObserver' in window) {
+            var galleryObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    isGalleryVisible = entry.isIntersecting;
+                    if (isGalleryVisible && !isLightboxOpen()) {
+                        startAutoPlay();
+                    } else {
+                        stopAutoPlay();
+                    }
+                });
+            }, { threshold: 0.15 });
+            galleryObserver.observe(galleryContainer);
+        }
+
         startAutoPlay();
         galleryContainer.addEventListener('mouseenter', stopAutoPlay);
         galleryContainer.addEventListener('mouseleave', function () {
-            if (!isLightboxOpen()) startAutoPlay();
+            if (!isLightboxOpen() && isGalleryVisible) startAutoPlay();
         });
     })();
 </script>

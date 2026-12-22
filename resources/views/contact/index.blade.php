@@ -18,18 +18,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
           <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">location_on</span>
-            <h4 class="text-primary font-bold mb-1.5">Showroom Jakarta</h4>
-            <p class="text-sm text-on-surface-variant leading-relaxed">Jl. Sudirman No. 12<br />Pusat Bisnis Utama</p>
+            <h4 class="text-primary font-bold mb-1.5">Showroom Pusat (Jl. Magelang)</h4>
+            <p class="text-sm text-on-surface-variant leading-relaxed">Jl. Magelang KM 5,5<br />Sleman, DI Yogyakarta</p>
           </div>
           <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">storefront</span>
-            <h4 class="text-primary font-bold mb-1.5">Showroom Surabaya</h4>
-            <p class="text-sm text-on-surface-variant leading-relaxed">Jl. Basuki Rahmat No. 45</p>
+            <h4 class="text-primary font-bold mb-1.5">Cabang Ring Road Utara</h4>
+            <p class="text-sm text-on-surface-variant leading-relaxed">Jl. Ring Road Utara No. 88<br />Sleman, DI Yogyakarta</p>
           </div>
           <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">call</span>
             <h4 class="text-primary font-bold mb-1.5">Kontak Langsung</h4>
-            <p class="text-sm text-on-surface-variant leading-relaxed break-all">+62 21 555 0123<br />concierge@elegance-motors.id</p>
+            <p class="text-sm text-on-surface-variant leading-relaxed break-all">+62 274 555 0123<br />concierge@elegance-motors.id</p>
           </div>
           <div class="tilt-card glass-card rounded-2xl border border-outline-variant/30 p-5">
             <span class="material-symbols-outlined text-metallic-start mb-2 block">schedule</span>

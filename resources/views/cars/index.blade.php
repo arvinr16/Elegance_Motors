@@ -10,7 +10,7 @@
                     Katalog <span class="text-metallic-start">Unit</span>
                 </h1>
                 <p class="font-body-lg text-base sm:text-body-lg text-on-surface-variant max-w-2xl">
-                    Performa terkurasi dan kenyamanan kelas atas. Jelajahi koleksi kendaraan pilihan terbaik dari showroom kami di Jakarta.
+                    Performa terkurasi dan kenyamanan kelas atas. Jelajahi koleksi kendaraan pilihan terbaik dari showroom kami di Yogyakarta.
                 </p>
             </div>
             <div class="flex items-center gap-3 sm:gap-4 text-label-sm font-label-sm bg-surface-container-low/80 border border-outline-variant/20 rounded-xl px-4 py-3 self-start md:self-auto">

@@ -310,78 +310,137 @@
                 </div>
             </section>
 
-            {{-- Step 4: Prioritas Irit BBM --}}
+            {{-- Step 4: Prioritas Tambahan (Dinamis mengikuti fakta Step 4 dari Admin ES) --}}
             <section class="es-step-panel glass-card rounded-2xl p-6 sm:p-8 lg:p-10" data-panel="4">
                 @php
+                    $isMultiStep4 = $step4Facts->count() > 1;
                     $priorityFact = $step4Facts->first();
-                    $s4Choice = old('include_f10', isset($draft['step4']['F10']) ? 'yes' : 'no');
-                    $s4Cf = (string) old('step4_cf', $draft['step4']['F10'] ?? '0.8');
+                    $priorityCode = $priorityFact->code ?? 'F10';
+                    $draftStep4 = $draft['step4'] ?? [];
+                    $s4Choice = old('include_f10', isset($draftStep4[$priorityCode]) ? 'yes' : 'no');
+                    $s4Cf = (string) old('step4_cf', $draftStep4[$priorityCode] ?? '0.8');
+                    $s4SelectedCodes = old('step4_facts', array_keys($draftStep4));
                 @endphp
 
                 <span class="font-label-sm text-xs text-metallic-start uppercase tracking-widest block mb-2">
-                    Langkah 4 dari 5 &bull; Prioritas Efisiensi
+                    Langkah 4 dari 5 &bull; Prioritas Tambahan
                 </span>
-                <h2 class="font-headline-md text-2xl sm:text-3xl font-bold text-primary mb-2">
-                    Apakah efisiensi bahan bakar (Irit BBM) menjadi prioritas penting bagi Anda?
-                </h2>
-                <p class="text-sm sm:text-body-md text-on-surface-variant mb-7">
-                    Membantu kami menyesuaikan rekomendasi kendaraan bagi Anda yang mengutamakan biaya operasional harian yang hemat.
-                </p>
 
-                <div class="space-y-3 mb-7">
-                    <label data-card-group="step4"
-                           class="block rounded-xl p-4 sm:p-5 border cursor-pointer transition-colors {{ $s4Choice === 'yes' ? 'border-metallic-start bg-metallic-start/10 ring-1 ring-metallic-start/40' : 'border-outline-variant/40 bg-surface-container-low/60 hover:border-metallic-start/40' }}">
-                        <div class="flex items-start gap-3.5">
-                            <input type="radio" name="include_f10" value="yes"
-                                   data-f10-label="{{ $priorityFact->label ?? 'Irit BBM' }}"
-                                   class="mt-1 w-4 h-4 text-metallic-start border-outline-variant focus:ring-metallic-start"
-                                   {{ $s4Choice === 'yes' ? 'checked' : '' }}>
-                            <div class="flex-1">
-                                <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">
-                                    Ya, {{ $priorityFact->label ?? 'Irit BBM' }} menjadi prioritas saya
-                                </span>
-                                <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">
-                                    {{ $priorityFact->description ?? 'Mengutamakan efisiensi konsumsi bahan bakar untuk penggunaan harian.' }}
-                                </p>
+                @if(!$isMultiStep4 && $priorityFact)
+                    <h2 class="font-headline-md text-2xl sm:text-3xl font-bold text-primary mb-2">
+                        Apakah {{ $priorityFact->label }} menjadi prioritas penting bagi Anda?
+                    </h2>
+                    <p class="text-sm sm:text-body-md text-on-surface-variant mb-7">
+                        {{ $priorityFact->description ?: 'Membantu kami menyesuaikan rekomendasi kendaraan sesuai prioritas tambahan Anda.' }}
+                    </p>
+
+                    <input type="hidden" name="step4_fact" value="{{ $priorityCode }}">
+
+                    <div class="space-y-3 mb-7">
+                        <label data-card-group="step4"
+                               class="block rounded-xl p-4 sm:p-5 border cursor-pointer transition-colors {{ $s4Choice === 'yes' ? 'border-metallic-start bg-metallic-start/10 ring-1 ring-metallic-start/40' : 'border-outline-variant/40 bg-surface-container-low/60 hover:border-metallic-start/40' }}">
+                            <div class="flex items-start gap-3.5">
+                                <input type="radio" name="include_f10" value="yes"
+                                       data-f10-label="{{ $priorityFact->label }}"
+                                       data-f10-category="{{ $priorityFact->category }}"
+                                       class="mt-1 w-4 h-4 text-metallic-start border-outline-variant focus:ring-metallic-start"
+                                       {{ $s4Choice === 'yes' ? 'checked' : '' }}>
+                                <div class="flex-1">
+                                    <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">
+                                        Ya, {{ $priorityFact->label }} menjadi prioritas saya
+                                    </span>
+                                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">
+                                        {{ $priorityFact->description ?? 'Mengutamakan prioritas ini untuk rekomendasi kendaraan Anda.' }}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                    </label>
+                        </label>
 
-                    <label data-card-group="step4"
-                           class="block rounded-xl p-4 sm:p-5 border cursor-pointer transition-colors {{ $s4Choice === 'no' ? 'border-metallic-start bg-metallic-start/10 ring-1 ring-metallic-start/40' : 'border-outline-variant/40 bg-surface-container-low/60 hover:border-metallic-start/40' }}">
-                        <div class="flex items-start gap-3.5">
-                            <input type="radio" name="include_f10" value="no"
-                                   class="mt-1 w-4 h-4 text-metallic-start border-outline-variant focus:ring-metallic-start"
-                                   {{ $s4Choice === 'no' ? 'checked' : '' }}>
-                            <div class="flex-1">
-                                <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">
-                                    Tidak wajib / Fleksibel
-                                </span>
-                                <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">
-                                    Saya lebih mengutamakan performa mesin, kenyamanan kabin eksekutif, atau daya angkut.
-                                </p>
+                        <label data-card-group="step4"
+                               class="block rounded-xl p-4 sm:p-5 border cursor-pointer transition-colors {{ $s4Choice === 'no' ? 'border-metallic-start bg-metallic-start/10 ring-1 ring-metallic-start/40' : 'border-outline-variant/40 bg-surface-container-low/60 hover:border-metallic-start/40' }}">
+                            <div class="flex items-start gap-3.5">
+                                <input type="radio" name="include_f10" value="no"
+                                       class="mt-1 w-4 h-4 text-metallic-start border-outline-variant focus:ring-metallic-start"
+                                       {{ $s4Choice === 'no' ? 'checked' : '' }}>
+                                <div class="flex-1">
+                                    <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">
+                                        Tidak wajib / Fleksibel
+                                    </span>
+                                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">
+                                        Saya lebih mengutamakan performa mesin, kenyamanan kabin eksekutif, atau daya angkut.
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                    </label>
-                </div>
-
-                <div id="step4CfWrap" class="{{ $s4Choice === 'yes' ? 'block' : 'hidden' }} rounded-xl p-5 bg-surface-container/60 border border-outline-variant/30 mb-8">
-                    <div class="text-sm font-bold text-primary mb-3">
-                        Seberapa penting efisiensi bahan bakar bagi Anda?
+                        </label>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        @foreach($cfOptions as $val => $label)
-                            @php $cfChecked = $s4Cf === (string) $val; @endphp
-                            <label data-pill-group="step4_cf"
-                                   class="flex items-center gap-2.5 p-3 rounded-lg border cursor-pointer transition-colors {{ $cfChecked ? 'border-metallic-start bg-metallic-start/10 text-primary font-bold' : 'border-outline-variant/40 bg-surface-container-low/70 text-on-surface-variant hover:border-metallic-start/40' }}">
-                                <input type="radio" name="step4_cf" value="{{ $val }}" data-cf-text="{{ $label }}"
-                                       class="w-4 h-4 text-metallic-start border-outline-variant focus:ring-metallic-start"
-                                       {{ $cfChecked ? 'checked' : '' }}>
-                                <span class="text-sm">{{ $label }}</span>
-                            </label>
+
+                    <div id="step4CfWrap" class="{{ $s4Choice === 'yes' ? 'block' : 'hidden' }} rounded-xl p-5 bg-surface-container/60 border border-outline-variant/30 mb-8">
+                        <div class="text-sm font-bold text-primary mb-3">
+                            Seberapa penting {{ $priorityFact->label }} bagi Anda?
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            @foreach($cfOptions as $val => $label)
+                                @php $cfChecked = $s4Cf === (string) $val; @endphp
+                                <label data-pill-group="step4_cf"
+                                       class="flex items-center gap-2.5 p-3 rounded-lg border cursor-pointer transition-colors {{ $cfChecked ? 'border-metallic-start bg-metallic-start/10 text-primary font-bold' : 'border-outline-variant/40 bg-surface-container-low/70 text-on-surface-variant hover:border-metallic-start/40' }}">
+                                    <input type="radio" name="step4_cf" value="{{ $val }}" data-cf-text="{{ $label }}"
+                                           class="w-4 h-4 text-metallic-start border-outline-variant focus:ring-metallic-start"
+                                           {{ $cfChecked ? 'checked' : '' }}>
+                                    <span class="text-sm">{{ $label }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @elseif($isMultiStep4)
+                    <h2 class="font-headline-md text-2xl sm:text-3xl font-bold text-primary mb-2">
+                        Apakah ada prioritas tambahan yang Anda utamakan?
+                    </h2>
+                    <p class="text-sm sm:text-body-md text-on-surface-variant mb-7">
+                        Opsional — centang satu atau beberapa prioritas tambahan di bawah ini, atau langsung lanjutkan jika fleksibel.
+                    </p>
+
+                    <div class="space-y-3 mb-8">
+                        @foreach($step4Facts as $fact)
+                            @php
+                                $isChecked = in_array($fact->code, $s4SelectedCodes, true);
+                                $currentCf = (string) old("step4_cfs.{$fact->code}", $draftStep4[$fact->code] ?? '0.8');
+                            @endphp
+                            <div data-check-box-s4="{{ $fact->code }}"
+                                 class="rounded-xl p-4 sm:p-5 border transition-colors {{ $isChecked ? 'border-metallic-start bg-metallic-start/10 ring-1 ring-metallic-start/40' : 'border-outline-variant/40 bg-surface-container-low/60 hover:border-metallic-start/40' }}">
+                                <label class="flex items-start gap-3.5 cursor-pointer">
+                                    <input type="checkbox" name="step4_facts[]" value="{{ $fact->code }}"
+                                           data-step4-check="{{ $fact->code }}"
+                                           data-label="{{ $fact->label }}" data-category="{{ $fact->category }}"
+                                           class="mt-1 w-4 h-4 rounded text-metallic-start border-outline-variant focus:ring-metallic-start"
+                                           {{ $isChecked ? 'checked' : '' }}>
+                                    <div class="flex-1">
+                                        <span class="font-headline-md text-base sm:text-lg font-bold text-primary block">{{ $fact->label }}</span>
+                                        @if($fact->description)
+                                            <p class="text-xs sm:text-sm text-on-surface-variant mt-1 leading-relaxed">{{ $fact->description }}</p>
+                                        @endif
+                                    </div>
+                                </label>
+
+                                <div data-step4-cf-wrap="{{ $fact->code }}"
+                                     class="{{ $isChecked ? 'flex' : 'hidden' }} flex-col sm:flex-row sm:items-center justify-between gap-2.5 mt-4 pt-3.5 border-t border-outline-variant/30 pl-0 sm:pl-7">
+                                    <label for="s4_cf_{{ $fact->code }}" class="text-xs sm:text-sm font-semibold text-primary">
+                                        Seberapa penting prioritas ini:
+                                    </label>
+                                    <select name="step4_cfs[{{ $fact->code }}]" id="s4_cf_{{ $fact->code }}"
+                                            class="w-full sm:w-52 bg-surface-container-low border border-outline-variant rounded-lg text-sm text-primary py-2 px-3 focus:border-metallic-start focus:ring-1 focus:ring-metallic-start">
+                                        @foreach($cfOptions as $val => $label)
+                                            <option value="{{ $val }}" data-cf-text="{{ $label }}" {{ $currentCf === (string) $val ? 'selected' : '' }}>
+                                                {{ $label }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
                         @endforeach
                     </div>
-                </div>
+                @else
+                    <p class="text-sm text-on-surface-variant mb-8">Tidak ada prioritas tambahan yang dikonfigurasi. Anda dapat langsung meninjau jawaban.</p>
+                @endif
 
                 <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                     <button type="button" data-prev-step="3" class="px-6 py-3.5 rounded-lg border border-outline-variant hover:bg-surface-container-high text-primary text-xs font-label-sm uppercase tracking-wider font-bold text-center transition-colors">
@@ -592,15 +651,32 @@
                 });
             });
 
-            var s4Yes = document.querySelector('input[name="include_f10"][value="yes"]:checked');
-            if (s4Yes) {
-                var s4Cf = document.querySelector('input[name="step4_cf"]:checked');
-                rows.push({
-                    category: 'Prioritas',
-                    label: s4Yes.getAttribute('data-f10-label') || 'Irit BBM',
-                    cf: s4Cf ? s4Cf.getAttribute('data-cf-text') : 'Cukup Yakin',
-                    step: 4
+            var s4Checks = document.querySelectorAll('input[name="step4_facts[]"]:checked');
+            if (s4Checks.length > 0) {
+                s4Checks.forEach(function (cb) {
+                    var code = cb.value;
+                    var sel = document.getElementById('s4_cf_' + code);
+                    var cfTxt = sel && sel.options[sel.selectedIndex]
+                        ? sel.options[sel.selectedIndex].getAttribute('data-cf-text')
+                        : 'Cukup Yakin';
+                    rows.push({
+                        category: cb.getAttribute('data-category') || 'Prioritas',
+                        label: cb.getAttribute('data-label') || '',
+                        cf: cfTxt,
+                        step: 4
+                    });
                 });
+            } else {
+                var s4Yes = document.querySelector('input[name="include_f10"][value="yes"]:checked');
+                if (s4Yes) {
+                    var s4Cf = document.querySelector('input[name="step4_cf"]:checked');
+                    rows.push({
+                        category: s4Yes.getAttribute('data-f10-category') || 'Prioritas',
+                        label: s4Yes.getAttribute('data-f10-label') || 'Irit BBM',
+                        cf: s4Cf ? s4Cf.getAttribute('data-cf-text') : 'Cukup Yakin',
+                        step: 4
+                    });
+                }
             }
 
             tbody.innerHTML = rows.map(function (r) {
@@ -740,6 +816,28 @@
                 var code = cb.getAttribute('data-step3-check');
                 var card = document.querySelector('[data-check-box="' + code + '"]');
                 var wrap = document.querySelector('[data-step3-cf-wrap="' + code + '"]');
+                if (cb.checked) {
+                    card.classList.remove.apply(card.classList, idleCard);
+                    card.classList.add.apply(card.classList, activeCard);
+                    wrap.classList.remove('hidden');
+                    wrap.classList.add('flex');
+                } else {
+                    card.classList.remove.apply(card.classList, activeCard);
+                    card.classList.add.apply(card.classList, idleCard);
+                    wrap.classList.add('hidden');
+                    wrap.classList.remove('flex');
+                }
+            });
+        });
+
+        // Step 4 multi-checkbox visual state (aktif bila Admin menambah lebih dari 1 fakta di Step 4)
+        document.querySelectorAll('[data-step4-check]').forEach(function (cb) {
+            cb.addEventListener('change', function () {
+                clearError();
+                var code = cb.getAttribute('data-step4-check');
+                var card = document.querySelector('[data-check-box-s4="' + code + '"]');
+                var wrap = document.querySelector('[data-step4-cf-wrap="' + code + '"]');
+                if (!card || !wrap) return;
                 if (cb.checked) {
                     card.classList.remove.apply(card.classList, idleCard);
                     card.classList.add.apply(card.classList, activeCard);

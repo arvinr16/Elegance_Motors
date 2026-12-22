@@ -13,6 +13,11 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\Es\DashboardController as AdminEsDashboardController;
+use App\Http\Controllers\Admin\Es\CarTypeController as AdminEsCarTypeController;
+use App\Http\Controllers\Admin\Es\FactController as AdminEsFactController;
+use App\Http\Controllers\Admin\Es\RuleController as AdminEsRuleController;
+use App\Http\Controllers\Admin\Es\ConsultationController as AdminEsConsultationController;
 use App\Http\Controllers\Dss\DashboardController as DssDashboardController;
 use App\Http\Controllers\Dss\CriterionController as DssCriterionController;
 use App\Http\Controllers\Dss\AlternativeController as DssAlternativeController;
@@ -142,6 +147,27 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Hapus satu foto galeri
     Route::delete('car-images/{image}', [AdminCarController::class, 'deleteImage'])->name('car-images.delete');
+});
+
+// => ADMIN ES - Sistem Pakar Pemilihan Mobil (Metode Certainty Factor)
+Route::middleware(['auth', 'admin'])->prefix('admin/es')->name('admin.es.')->group(function () {
+    Route::get('/', [AdminEsDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/reset-baseline', [AdminEsDashboardController::class, 'resetBaseline'])->name('reset-baseline');
+
+    // Kelola Segmen / Tipe Mobil (Hipotesis)
+    Route::resource('car-types', AdminEsCarTypeController::class)->except(['show']);
+
+    // Kelola Fakta & Pertanyaan Wizard
+    Route::resource('facts', AdminEsFactController::class)->except(['show']);
+
+    // Kelola Aturan & Bobot CF Pakar
+    Route::resource('rules', AdminEsRuleController::class)->except(['show']);
+    Route::patch('rules/{rule}/toggle-active', [AdminEsRuleController::class, 'toggleActive'])->name('rules.toggle-active');
+
+    // Riwayat & Audit Konsultasi Pelanggan
+    Route::get('consultations', [AdminEsConsultationController::class, 'index'])->name('consultations.index');
+    Route::get('consultations/{consultation}', [AdminEsConsultationController::class, 'show'])->name('consultations.show');
+    Route::delete('consultations/{consultation}', [AdminEsConsultationController::class, 'destroy'])->name('consultations.destroy');
 });
 
 // => ADMIN DSS - Sistem Pendukung Keputusan Mitra Asuransi (Metode TOPSIS)

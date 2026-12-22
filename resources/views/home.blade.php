@@ -136,25 +136,25 @@
             <div class="grid grid-cols-2 gap-4 sm:gap-5 items-start">
                 <div class="tilt-card group relative rounded-2xl w-full h-56 sm:h-72 lg:h-[360px] overflow-hidden glass-card border border-outline-variant/30 shadow-lg dark:shadow-2xl">
                     <img
-                        src="{{ asset('images/showroom/sudirman-flagship.jpg') }}"
-                        alt="Sudirman Flagship Showroom"
+                        src="{{ asset('images/showroom/magelang-flagship.jpg') }}"
+                        alt="Galeri Utama Jl. Magelang Yogyakarta"
                         loading="lazy"
                         decoding="async"
                         class="tilt-media w-full h-full object-cover" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-4 sm:p-5">
-                        <span class="font-label-sm text-[10px] uppercase tracking-widest text-metallic-start font-bold">Koridor Sudirman</span>
-                        <span class="font-headline-md text-sm sm:text-lg font-bold text-white mt-0.5">Galeri Utama Sudirman</span>
+                        <span class="font-label-sm text-[10px] uppercase tracking-widest text-metallic-start font-bold">Jl. Magelang &bull; Yogyakarta</span>
+                        <span class="font-headline-md text-sm sm:text-lg font-bold text-white mt-0.5">Galeri Utama Jl. Magelang</span>
                     </div>
                 </div>
                 <div class="tilt-card group relative rounded-2xl w-full h-56 sm:h-72 lg:h-[360px] overflow-hidden glass-card border border-outline-variant/30 shadow-lg dark:shadow-2xl sm:mt-6">
                     <img
                         src="{{ asset('images/showroom/private-concierge.jpg') }}"
-                        alt="Private Concierge Lounge"
+                        alt="Cabang Ring Road Utara &amp; Konsierge Privat"
                         loading="lazy"
                         decoding="async"
                         class="tilt-media w-full h-full object-cover" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-4 sm:p-5">
-                        <span class="font-label-sm text-[10px] uppercase tracking-widest text-metallic-start font-bold">Ruang Klien</span>
+                        <span class="font-label-sm text-[10px] uppercase tracking-widest text-metallic-start font-bold">Ring Road Utara &bull; Cabang</span>
                         <span class="font-headline-md text-sm sm:text-lg font-bold text-white mt-0.5">Layanan Konsierge Privat</span>
                     </div>
                 </div>
@@ -162,10 +162,10 @@
         </div>
         <div class="order-1 lg:order-2" data-reveal data-reveal-delay="100">
             <h2 class="font-headline-xl text-3xl sm:text-4xl lg:text-headline-xl font-bold text-primary mb-5 sm:mb-6 leading-tight">
-                Pengalaman<br />Showroom Jakarta.
+                Pengalaman<br />Showroom Yogyakarta.
             </h2>
             <p class="font-body-lg text-base sm:text-body-lg text-on-surface-variant mb-8 leading-relaxed">
-                Berlokasi di jantung kawasan Sudirman, galeri utama kami bukan sekadar showroom biasa. Ini adalah ruang khusus bagi para pencinta otomotif di mana ketelitian teknis berpadu dengan keramahan layanan privat.
+                Berbasis di Jl. Magelang serta didukung cabang kami di Ring Road Utara, Yogyakarta, galeri Elegance Motors bukan sekadar showroom biasa. Ini adalah ruang khusus bagi para pencinta otomotif di mana ketelitian teknis berpadu dengan keramahan layanan privat khas Yogyakarta.
             </p>
             <div class="space-y-5 sm:space-y-6 mb-8 sm:mb-10">
                 <div class="flex gap-4 items-start">

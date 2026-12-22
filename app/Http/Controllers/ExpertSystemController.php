@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule as ValidationRule;
 use Illuminate\View\View;
 
 class ExpertSystemController extends Controller
@@ -96,21 +97,32 @@ class ExpertSystemController extends Controller
     }
 
     /**
-     * Single-request submission from the instant wizard -> saves consultation & redirects straight to Result
+     * Submit wizard konsultasi secara dinamis mengikuti seluruh fakta aktif di database
      */
     public function submitAll(Request $request): RedirectResponse
     {
+        $factsByStep = Fact::orderBy('step_number')->orderBy('sort_order')->get()->groupBy('step_number');
+        $step1Codes = $factsByStep->get(1, collect())->pluck('code')->all();
+        $step2Codes = $factsByStep->get(2, collect())->pluck('code')->all();
+        $step3Codes = $factsByStep->get(3, collect())->pluck('code')->all();
+        $step4Codes = $factsByStep->get(4, collect())->pluck('code')->all();
+
         $validated = $request->validate([
-            'step1_fact' => ['required', 'string', 'in:F01,F02,F03'],
+            'step1_fact' => ['required', 'string', ValidationRule::in($step1Codes)],
             'step1_cf' => ['required', 'numeric', 'min:0.2', 'max:1.0'],
-            'step2_fact' => ['required', 'string', 'in:F04,F05'],
+            'step2_fact' => ['required', 'string', ValidationRule::in($step2Codes)],
             'step2_cf' => ['required', 'numeric', 'min:0.2', 'max:1.0'],
             'step3_facts' => ['required', 'array', 'min:1'],
-            'step3_facts.*' => ['string', 'in:F06,F07,F08,F09'],
+            'step3_facts.*' => ['string', ValidationRule::in($step3Codes)],
             'step3_cfs' => ['required', 'array'],
             'step3_cfs.*' => ['nullable', 'numeric', 'min:0.2', 'max:1.0'],
-            'include_f10' => ['required', 'in:yes,no'],
+            'include_f10' => ['nullable', 'in:yes,no'],
+            'step4_fact' => ['nullable', 'string', ValidationRule::in($step4Codes)],
             'step4_cf' => ['nullable', 'numeric', 'min:0.2', 'max:1.0'],
+            'step4_facts' => ['nullable', 'array'],
+            'step4_facts.*' => ['string', ValidationRule::in($step4Codes)],
+            'step4_cfs' => ['nullable', 'array'],
+            'step4_cfs.*' => ['nullable', 'numeric', 'min:0.2', 'max:1.0'],
             'customer_name' => ['nullable', 'string', 'max:120'],
             'customer_phone' => ['nullable', 'string', 'max:30'],
         ], [
@@ -129,8 +141,14 @@ class ExpertSystemController extends Controller
             $factMap[$code] = (float) ($validated['step3_cfs'][$code] ?? 0.8);
         }
 
-        if ($validated['include_f10'] === 'yes') {
-            $factMap['F10'] = (float) ($validated['step4_cf'] ?? 0.8);
+        // Dukung Step 4 mode multi-fakta (bila Admin menambah fakta baru di Step 4) maupun mode 1 fakta
+        if (!empty($validated['step4_facts'])) {
+            foreach ($validated['step4_facts'] as $code) {
+                $factMap[$code] = (float) ($validated['step4_cfs'][$code] ?? 0.8);
+            }
+        } elseif (($validated['include_f10'] ?? 'no') === 'yes' && !empty($step4Codes)) {
+            $targetCode = $validated['step4_fact'] ?? $step4Codes[0];
+            $factMap[$targetCode] = (float) ($validated['step4_cf'] ?? 0.8);
         }
 
         $consultation = $this->persistConsultation(
@@ -144,11 +162,12 @@ class ExpertSystemController extends Controller
         return redirect()->route('es.result', ['sessionCode' => $consultation->session_code]);
     }
 
-    // Legacy per-step POST handlers kept for backward compatibility
+    // Handler per-step tetap didukung dengan validasi fakta dinamis dari database
     public function storeStep1(Request $request): RedirectResponse
     {
+        $codes = Fact::where('step_number', 1)->pluck('code')->all();
         $validated = $request->validate([
-            'fact_code' => ['required', 'string', 'in:F01,F02,F03'],
+            'fact_code' => ['required', 'string', ValidationRule::in($codes)],
             'cf_user' => ['required', 'numeric', 'min:0.2', 'max:1.0'],
         ]);
 
@@ -164,8 +183,9 @@ class ExpertSystemController extends Controller
 
     public function storeStep2(Request $request): RedirectResponse
     {
+        $codes = Fact::where('step_number', 2)->pluck('code')->all();
         $validated = $request->validate([
-            'fact_code' => ['required', 'string', 'in:F04,F05'],
+            'fact_code' => ['required', 'string', ValidationRule::in($codes)],
             'cf_user' => ['required', 'numeric', 'min:0.2', 'max:1.0'],
         ]);
 
@@ -181,9 +201,10 @@ class ExpertSystemController extends Controller
 
     public function storeStep3(Request $request): RedirectResponse
     {
+        $codes = Fact::where('step_number', 3)->pluck('code')->all();
         $validated = $request->validate([
             'facts' => ['required', 'array', 'min:1'],
-            'facts.*' => ['string', 'in:F06,F07,F08,F09'],
+            'facts.*' => ['string', ValidationRule::in($codes)],
             'cf_values' => ['required', 'array'],
             'cf_values.*' => ['nullable', 'numeric', 'min:0.2', 'max:1.0'],
         ]);
@@ -203,15 +224,18 @@ class ExpertSystemController extends Controller
 
     public function storeStep4(Request $request): RedirectResponse
     {
+        $step4Codes = Fact::where('step_number', 4)->pluck('code')->all();
         $validated = $request->validate([
-            'include_f10' => ['required', 'in:yes,no'],
+            'include_f10' => ['nullable', 'in:yes,no'],
+            'fact_code' => ['nullable', 'string', ValidationRule::in($step4Codes)],
             'cf_user' => ['nullable', 'numeric', 'min:0.2', 'max:1.0'],
         ]);
 
         $draft = session(self::SESSION_KEY, []);
-        if ($validated['include_f10'] === 'yes') {
+        if (($validated['include_f10'] ?? 'no') === 'yes' && !empty($step4Codes)) {
+            $targetCode = $validated['fact_code'] ?? $step4Codes[0];
             $cfVal = $validated['cf_user'] ?? 0.8;
-            $draft['step4'] = ['F10' => number_format((float) $cfVal, 1, '.', '')];
+            $draft['step4'] = [$targetCode => number_format((float) $cfVal, 1, '.', '')];
         } else {
             $draft['step4'] = [];
         }

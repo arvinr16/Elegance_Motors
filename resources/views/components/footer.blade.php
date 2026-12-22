@@ -18,10 +18,10 @@
             </h4>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors"
-                href="{{ route('contact.index') }}">Galeri Jakarta: Jl. Sudirman No. 12</a>
+                href="{{ route('contact.index') }}">Showroom Pusat: Jl. Magelang KM 5,5, Yogyakarta</a>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors"
-                href="{{ route('contact.index') }}">Galeri Surabaya: Jl. Basuki Rahmat No. 45</a>
+                href="{{ route('contact.index') }}">Cabang: Jl. Ring Road Utara No. 88, Yogyakarta</a>
         </div>
         <div class="flex flex-col gap-3 sm:gap-4">
             <h4 class="font-label-sm text-label-sm font-bold text-primary uppercase tracking-widest mb-1">
@@ -29,7 +29,7 @@
             </h4>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors"
-                href="tel:+62215550123">Telepon: +62 21 555 0123</a>
+                href="tel:+622745550123">Telepon: +62 274 555 0123</a>
             <a
                 class="font-body-md text-sm sm:text-body-md text-on-surface-variant hover:text-primary transition-colors break-all"
                 href="mailto:concierge@elegance-motors.id">Email: concierge@elegance-motors.id</a>

@@ -548,6 +548,40 @@
                 </a>
 
                 <div class="mt-6 mb-2 px-3">
+                    <div class="font-mono text-[10px] text-outline uppercase tracking-widest">Sistem Pakar (CF)</div>
+                </div>
+
+                <a href="{{ route('admin.es.dashboard') }}"
+                    class="sidebar-link {{ request()->routeIs('admin.es.dashboard') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">psychology</span>
+                    <span class="font-medium text-sm">Ringkasan ES</span>
+                </a>
+
+                <a href="{{ route('admin.es.car-types.index') }}"
+                    class="sidebar-link {{ request()->routeIs('admin.es.car-types.*') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">commute</span>
+                    <span class="font-medium text-sm">Segmen Tipe Mobil</span>
+                </a>
+
+                <a href="{{ route('admin.es.facts.index') }}"
+                    class="sidebar-link {{ request()->routeIs('admin.es.facts.*') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">quiz</span>
+                    <span class="font-medium text-sm">Fakta &amp; Pertanyaan</span>
+                </a>
+
+                <a href="{{ route('admin.es.rules.index') }}"
+                    class="sidebar-link {{ request()->routeIs('admin.es.rules.*') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">account_tree</span>
+                    <span class="font-medium text-sm">Aturan &amp; CF Pakar</span>
+                </a>
+
+                <a href="{{ route('admin.es.consultations.index') }}"
+                    class="sidebar-link {{ request()->routeIs('admin.es.consultations.*') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">history</span>
+                    <span class="font-medium text-sm">Riwayat Konsultasi</span>
+                </a>
+
+                <div class="mt-6 mb-2 px-3">
                     <div class="font-mono text-[10px] text-outline uppercase tracking-widest">SPK Asuransi (TOPSIS)</div>
                 </div>
 
