@@ -1,5 +1,5 @@
 @extends('layouts.front')
-@section('title', 'Elegance MOTORS — Keunggulan Otomotif')
+@section('title', 'Elegance MOTORS — Solusi Otomotif')
 
 @section('content')
 <!-- Hero Section -->

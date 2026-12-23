@@ -64,7 +64,9 @@ Route::prefix('sistem-pakar')->name('es.')->group(function () {
     Route::get('/hasil/{sessionCode}', [ExpertSystemController::class, 'result'])->name('result');
 
     Route::get('/riwayat', [ExpertSystemController::class, 'history'])->name('history');
-    Route::delete('/riwayat/{sessionCode}', [ExpertSystemController::class, 'destroyHistory'])->name('history.destroy');
+    Route::delete('/riwayat/{sessionCode}', [ExpertSystemController::class, 'destroyHistory'])
+        ->middleware(['auth', 'admin'])
+        ->name('history.destroy');
 });
 
 // Artikel

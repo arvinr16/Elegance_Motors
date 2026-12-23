@@ -15,6 +15,22 @@
         var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
         document.documentElement.classList.toggle('dark', theme === 'dark');
         document.documentElement.dataset.theme = theme;
+
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var lowPower = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)
+          || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+        if (lowPower) {
+          document.documentElement.classList.add('em-low-power');
+        }
+
+        var navEntry = (window.performance && performance.getEntriesByType)
+          ? performance.getEntriesByType('navigation')[0]
+          : null;
+        var isReload = navEntry && navEntry.type === 'reload';
+        var isHome = window.location.pathname === '/' || window.location.pathname === '';
+        if (!reduced && (!sessionStorage.getItem('elegance_preloader_seen') || (isReload && isHome))) {
+          document.documentElement.classList.add('em-preloader-active');
+        }
       } catch (e) {}
     })();
   </script>
@@ -103,6 +119,10 @@
       --nav-float-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
       --scrollbar-track: #0e0e11;
       --scrollbar-thumb: #2a2a2d;
+    }
+
+    html {
+      overflow-y: scroll;
     }
 
     body {
@@ -263,20 +283,111 @@
     }
     .sheen-effect:hover::after { left: 150%; }
 
-    /* Scroll reveal */
+    /* First-Visit Liquid Circle Preloader (2 waves at different speeds) */
+    #em-preloader {
+      display: none;
+      opacity: 1;
+      will-change: opacity;
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #em-preloader .em-preloader-core {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      will-change: transform, opacity;
+      transition:
+        opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.em-preloader-active #em-preloader {
+      display: flex;
+    }
+
+    html.em-preloader-active::-webkit-scrollbar-track {
+      background: rgb(var(--c-surface-dim));
+    }
+
+    html.em-preloader-active::-webkit-scrollbar-thumb {
+      background: transparent;
+    }
+
+    #em-preloader.is-exiting {
+      display: flex;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #em-preloader.is-exiting .em-preloader-core {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(0.96);
+    }
+
+    .em-liquid-rise {
+      transform: translate3d(0, 142px, 0);
+      animation: emLiquidRise 2.85s cubic-bezier(0.42, 0, 0.28, 1) forwards;
+    }
+
+    .em-wave-back {
+      transform: translate3d(-160px, 0, 0);
+      animation: emWaveSlideRight 3.2s linear infinite;
+    }
+
+    .em-wave-front {
+      transform: translate3d(0, 0, 0);
+      animation: emWaveSlideLeft 1.65s linear infinite;
+    }
+
+    @keyframes emLiquidRise {
+      0% { transform: translate3d(0, 142px, 0); }
+      100% { transform: translate3d(0, -38px, 0); }
+    }
+
+    @keyframes emWaveSlideLeft {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-160px, 0, 0); }
+    }
+
+    @keyframes emWaveSlideRight {
+      0% { transform: translate3d(-160px, 0, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* Super-Smooth Lightweight Section Reveal (GPU compositor-only) */
+    html.em-smooth-wheel {
+      scroll-behavior: auto !important;
+    }
+
     [data-reveal]:not(.is-revealed) {
       opacity: 0;
-      transform: translate3d(0, 14px, 0);
-      will-change: opacity, transform;
+      transform: translate3d(0, 30px, 0) scale(0.985);
     }
 
     [data-reveal] {
-      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transition:
+        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 1.05s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     [data-reveal].is-revealed {
       opacity: 1;
-      transform: translate3d(0, 0, 0);
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    html.em-low-power [data-reveal]:not(.is-revealed) {
+      transform: translate3d(0, 14px, 0);
+    }
+
+    html.em-low-power [data-reveal] {
+      transition:
+        opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.em-low-power .glass-panel,
+    html.em-low-power .glass-card {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
 
     [data-reveal].is-revealed.tilt-card {
@@ -328,8 +439,12 @@
     html.dark .theme-icon-moon { display: none; }
 
     /* Prevent scrollbar jump when mobile menu opens */
+    html.menu-open,
     body.menu-open {
       overflow: hidden;
+    }
+
+    html.menu-open body {
       padding-right: var(--scrollbar-width, 0px);
     }
 
@@ -359,7 +474,11 @@
 
     /* Respect Reduced Motion */
     @media (prefers-reduced-motion: reduce) {
-      .bg-grid-animate::before { animation: none; }
+      .bg-grid-animate::before,
+      .em-liquid-rise,
+      .em-wave-back,
+      .em-wave-front { animation: none; }
+      #em-preloader { display: none !important; }
       [data-reveal] { opacity: 1; transform: none; transition: none; }
       .tilt-card, #main-nav, #mobile-menu-overlay, #mobile-menu-content { transition: none; }
     }
@@ -392,7 +511,7 @@
         --glass-border: #cbd5e1;
         --glass-shadow: none;
       }
-      #main-nav, #mobile-menu-overlay, footer, .mouse-glow, .bg-grid-animate, .no-print {
+      #main-nav, #mobile-menu-overlay, #em-preloader, footer, .mouse-glow, .bg-grid-animate, .no-print {
         display: none !important;
       }
       body {
@@ -490,6 +609,64 @@
 </head>
 
 <body class="relative min-h-screen flex flex-col bg-surface-dim selection:bg-metallic-start selection:text-white">
+  <!-- First-Visit Liquid Circle Preloader -->
+  <div id="em-preloader" class="fixed inset-0 z-[300] flex-col items-center justify-center bg-surface-dim select-none" aria-hidden="true">
+    <div class="em-preloader-core relative flex flex-col items-center">
+      <div class="relative w-20 h-20 sm:w-24 sm:h-24">
+        <div class="absolute -inset-3 rounded-full bg-metallic-start/12 blur-xl pointer-events-none"></div>
+        <svg viewBox="0 0 160 160" class="relative w-full h-full drop-shadow-xl" aria-hidden="true">
+          <defs>
+            <clipPath id="emPreloaderCircleClip">
+              <circle cx="80" cy="80" r="69"></circle>
+            </clipPath>
+            <linearGradient id="emWaveFrontGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e23644" stop-opacity="0.96"></stop>
+              <stop offset="42%" stop-color="#b91c2e" stop-opacity="0.98"></stop>
+              <stop offset="100%" stop-color="#6f0015" stop-opacity="1"></stop>
+            </linearGradient>
+            <linearGradient id="emWaveBackGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fda4af" stop-opacity="0.72"></stop>
+              <stop offset="38%" stop-color="#fb7185" stop-opacity="0.58"></stop>
+              <stop offset="100%" stop-color="#be123c" stop-opacity="0.48"></stop>
+            </linearGradient>
+          </defs>
+
+          <!-- Circular Vessel Background -->
+          <circle cx="80" cy="80" r="71" class="fill-surface-container-low stroke-outline-variant/65" stroke-width="1.5"></circle>
+
+          <!-- Liquid Fill with 2 Waves at Different Speeds -->
+          <g clip-path="url(#emPreloaderCircleClip)">
+            <g class="em-liquid-rise">
+              <path class="em-wave-back" fill="url(#emWaveBackGrad)" stroke="rgba(255,228,230,0.52)" stroke-width="1.2"
+                    d="M 0 20 Q 40 -12 80 20 T 160 20 T 240 20 T 320 20 L 320 230 L 0 230 Z"></path>
+              <path class="em-wave-front" fill="url(#emWaveFrontGrad)" stroke="rgba(255,255,255,0.28)" stroke-width="1"
+                    d="M 0 30 Q 40 60 80 30 T 160 30 T 240 30 T 320 30 L 320 230 L 0 230 Z"></path>
+            </g>
+          </g>
+
+          <!-- Subtle Inner Glass Rim & Outer Ring -->
+          <circle cx="80" cy="80" r="69.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"></circle>
+          <path d="M 38 35 A 60 60 0 0 1 92 22" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="2" stroke-linecap="round"></path>
+
+          <!-- Minimalist Elegance Monogram Center -->
+          <g transform="translate(60, 60)" opacity="0.96">
+            <polygon points="12.5,3 27.5,3 37,12.5 37,27.5 27.5,37 12.5,37 3,27.5 3,12.5"
+                     fill="rgba(19, 19, 22, 0.42)" stroke="rgba(255,255,255,0.72)" stroke-width="1.25"></polygon>
+            <path d="M14 13.5H26.5M14 20H23.5M14 26.5H26.5M14 13.5V26.5"
+                  stroke="#ffffff" stroke-width="2.1" stroke-linecap="square"></path>
+            <rect x="25.4" y="18.7" width="2.6" height="2.6" transform="rotate(45 26.7 20)" fill="#ffffff"></rect>
+          </g>
+        </svg>
+      </div>
+
+      <div class="mt-4 flex flex-col items-center">
+        <span class="font-headline text-[11px] sm:text-xs font-bold uppercase tracking-[0.28em] text-primary">
+          Elegance <span class="text-metallic-start">Motors</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
   <div class="mouse-glow" id="mouse-glow" aria-hidden="true"></div>
   <div class="fixed inset-0 bg-grid-animate pointer-events-none z-0" aria-hidden="true"></div>
 
@@ -538,6 +715,211 @@
 
       var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      var isLowPower = document.documentElement.classList.contains("em-low-power");
+
+      // First-Visit Liquid Preloader Controller
+      var preloaderEl = document.getElementById("em-preloader");
+      var preloaderActive = document.documentElement.classList.contains("em-preloader-active") && !!preloaderEl;
+
+      function startSectionReveals() {
+        var revealEls = document.querySelectorAll("[data-reveal]");
+        if (revealEls.length === 0) return;
+
+        if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+          revealEls.forEach(function (el) { el.classList.add("is-revealed"); });
+          return;
+        }
+
+        var clearMs = isLowPower ? 680 : 1150;
+        var revealObserver = new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var target = entry.target;
+              var delay = parseInt(target.getAttribute("data-reveal-delay") || "0", 10);
+              if (isLowPower && delay > 120) delay = 80;
+              target.style.willChange = "opacity, transform";
+              if (delay > 0) {
+                target.style.transitionDelay = delay + "ms";
+              }
+              requestAnimationFrame(function () {
+                target.classList.add("is-revealed");
+              });
+              setTimeout(function () {
+                target.style.transitionDelay = "";
+                target.style.willChange = "";
+              }, delay + clearMs);
+              obs.unobserve(target);
+            }
+          });
+        }, { threshold: 0.06, rootMargin: "0px 0px -36px 0px" });
+
+        revealEls.forEach(function (el) { revealObserver.observe(el); });
+      }
+
+      if (preloaderActive) {
+        try { sessionStorage.setItem("elegance_preloader_seen", "1"); } catch (e) {}
+
+        var dismissed = false;
+
+        function preventPreloaderScroll(e) {
+          e.preventDefault();
+        }
+
+        function preventPreloaderKeys(e) {
+          if (
+            e.key === "ArrowDown" ||
+            e.key === "ArrowUp" ||
+            e.key === "PageDown" ||
+            e.key === "PageUp" ||
+            e.key === "Home" ||
+            e.key === "End" ||
+            e.key === " "
+          ) {
+            e.preventDefault();
+          }
+        }
+
+        window.addEventListener("wheel", preventPreloaderScroll, { passive: false });
+        window.addEventListener("touchmove", preventPreloaderScroll, { passive: false });
+        window.addEventListener("keydown", preventPreloaderKeys, { passive: false });
+
+        function dismissPreloader() {
+          if (dismissed) return;
+          dismissed = true;
+          window.removeEventListener("wheel", preventPreloaderScroll);
+          window.removeEventListener("touchmove", preventPreloaderScroll);
+          window.removeEventListener("keydown", preventPreloaderKeys);
+          preloaderEl.classList.add("is-exiting");
+          document.documentElement.classList.remove("em-preloader-active");
+          startSectionReveals();
+          setTimeout(function () {
+            if (preloaderEl) preloaderEl.style.display = "none";
+          }, 560);
+        }
+
+        var minDone = false;
+        var pageLoaded = document.readyState === "complete";
+        setTimeout(function () {
+          minDone = true;
+          if (pageLoaded) dismissPreloader();
+        }, 2950);
+
+        if (!pageLoaded) {
+          window.addEventListener("load", function () {
+            pageLoaded = true;
+            if (minDone) dismissPreloader();
+          }, { once: true });
+        }
+
+        // Batas maksimal agar tidak pernah menunggu terlalu lama bila jaringan lambat
+        setTimeout(dismissPreloader, 3700);
+      } else {
+        startSectionReveals();
+      }
+
+      // Aesthetic Weighted Smooth Scroll (khusus desktop pointer halus & perangkat non-low-power)
+      if (isFinePointer && !prefersReducedMotion && !isLowPower) {
+        document.documentElement.classList.add("em-smooth-wheel");
+        var smoothCurrentY = window.scrollY;
+        var smoothTargetY = window.scrollY;
+        var smoothRafId = null;
+        var smoothLastTime = 0;
+
+        function getMaxScrollY() {
+          return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        }
+
+        function isInsideScrollableChild(el, deltaY) {
+          var node = el;
+          while (node && node !== document.body && node !== document.documentElement) {
+            if (node.tagName === "TEXTAREA" || node.tagName === "SELECT") return true;
+            var style = window.getComputedStyle(node);
+            var overflowY = style.overflowY;
+            if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight + 2) {
+              var atTop = node.scrollTop <= 0 && deltaY < 0;
+              var atBottom = node.scrollTop + node.clientHeight >= node.scrollHeight - 1 && deltaY > 0;
+              if (!atTop && !atBottom) return true;
+            }
+            node = node.parentElement;
+          }
+          return false;
+        }
+
+        function smoothStep(now) {
+          if (!smoothLastTime) smoothLastTime = now;
+          var dt = Math.min(0.05, Math.max(0.001, (now - smoothLastTime) / 1000));
+          smoothLastTime = now;
+
+          // Redaman eksponensial agak berbobot & konsisten di 60Hz/120Hz/144Hz
+          var alpha = 1 - Math.exp(-6.2 * dt);
+          smoothCurrentY += (smoothTargetY - smoothCurrentY) * alpha;
+
+          if (Math.abs(smoothTargetY - smoothCurrentY) < 0.35) {
+            smoothCurrentY = smoothTargetY;
+            window.scrollTo(0, smoothCurrentY);
+            smoothRafId = null;
+            smoothLastTime = 0;
+            return;
+          }
+
+          window.scrollTo(0, smoothCurrentY);
+          smoothRafId = requestAnimationFrame(smoothStep);
+        }
+
+        window.addEventListener("wheel", function (e) {
+          if (e.ctrlKey || e.defaultPrevented) return;
+          if (document.documentElement.classList.contains("em-preloader-active")) return;
+          if (document.body.classList.contains("menu-open") || document.body.style.overflow === "hidden") return;
+          if (isInsideScrollableChild(e.target, e.deltaY)) return;
+
+          e.preventDefault();
+
+          var rawDelta = e.deltaY;
+          if (e.deltaMode === 1) rawDelta *= 32;
+          else if (e.deltaMode === 2) rawDelta *= window.innerHeight * 0.85;
+
+          // Skala lembut agar terasa berbobot & super halus
+          var clampedDelta = Math.max(-240, Math.min(240, rawDelta * 0.92));
+
+          if (!smoothRafId) {
+            smoothCurrentY = window.scrollY;
+            smoothTargetY = window.scrollY;
+          }
+
+          smoothTargetY = Math.max(0, Math.min(getMaxScrollY(), smoothTargetY + clampedDelta));
+
+          if (!smoothRafId) {
+            smoothLastTime = 0;
+            smoothRafId = requestAnimationFrame(smoothStep);
+          }
+        }, { passive: false });
+
+        // Sinkronkan bila pengguna memakai scrollbar, keyboard, atau klik tautan anchor
+        window.addEventListener("scroll", function () {
+          if (!smoothRafId) {
+            smoothCurrentY = window.scrollY;
+            smoothTargetY = window.scrollY;
+          }
+        }, { passive: true });
+
+        window.addEventListener("keydown", function (e) {
+          if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].indexOf(e.key) !== -1) {
+            if (smoothRafId) {
+              cancelAnimationFrame(smoothRafId);
+              smoothRafId = null;
+              smoothLastTime = 0;
+            }
+          }
+        }, { passive: true });
+
+        window.addEventListener("mousedown", function () {
+          if (smoothRafId) {
+            cancelAnimationFrame(smoothRafId);
+            smoothRafId = null;
+            smoothLastTime = 0;
+          }
+        }, { passive: true });
+      }
 
       // Card tilt & cursor glow
       var pointerClientX = 0;
@@ -638,33 +1020,6 @@
         }, { passive: true });
       }
 
-      // Scroll reveal observer
-      var revealEls = document.querySelectorAll("[data-reveal]");
-      if (revealEls.length > 0) {
-        if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-          revealEls.forEach(function (el) { el.classList.add("is-revealed"); });
-        } else {
-          var revealObserver = new IntersectionObserver(function (entries, obs) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                var target = entry.target;
-                var delay = parseInt(target.getAttribute("data-reveal-delay") || "0", 10);
-                if (delay > 0) {
-                  target.style.transitionDelay = delay + "ms";
-                }
-                target.classList.add("is-revealed");
-                setTimeout(function () {
-                  target.style.transitionDelay = "";
-                }, delay + 450);
-                obs.unobserve(target);
-              }
-            });
-          }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
-
-          revealEls.forEach(function (el) { revealObserver.observe(el); });
-        }
-      }
-
       // Navbar scroll state & mobile drawer
       var mainNav = document.getElementById("main-nav");
       var hamburgerBtn = document.getElementById("hamburger-btn");
@@ -707,6 +1062,7 @@
         if (!mobileMenu) return;
         mobileMenu.classList.add("active");
         mobileMenu.setAttribute("aria-hidden", "false");
+        document.documentElement.classList.add("menu-open");
         document.body.classList.add("menu-open");
         if (hamburgerBtn) hamburgerBtn.setAttribute("aria-expanded", "true");
       }
@@ -715,6 +1071,7 @@
         if (!mobileMenu) return;
         mobileMenu.classList.remove("active");
         mobileMenu.setAttribute("aria-hidden", "true");
+        document.documentElement.classList.remove("menu-open");
         document.body.classList.remove("menu-open");
         if (hamburgerBtn) hamburgerBtn.setAttribute("aria-expanded", "false");
       }

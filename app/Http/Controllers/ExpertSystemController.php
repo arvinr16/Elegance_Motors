@@ -355,6 +355,8 @@ class ExpertSystemController extends Controller
 
     public function destroyHistory(string $sessionCode): RedirectResponse
     {
+        abort_unless(auth()->check() && auth()->user()->is_admin, 403, 'Hanya Admin yang dapat menghapus riwayat konsultasi.');
+
         $consultation = Consultation::where('session_code', $sessionCode)->firstOrFail();
         $consultation->delete();
 

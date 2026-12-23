@@ -15,36 +15,72 @@
         to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
-    /* Windows 11 Smooth Circular / Round Indeterminate Ring Spinner */
-    .win-round-spinner {
-        width: 68px;
-        height: 68px;
-        animation: winRotate 1.8s linear infinite;
+    /* Shimmer Text "Thinking..." dengan sapuan pita cahaya halus */
+    .es-shimmer-text {
+        display: inline-block;
+        background-image: linear-gradient(
+            110deg,
+            rgba(20, 20, 24, 0.34) 0%,
+            rgba(20, 20, 24, 0.34) 36%,
+            rgba(220, 38, 56, 0.95) 47%,
+            rgba(20, 20, 24, 0.98) 51%,
+            rgba(20, 20, 24, 0.34) 64%,
+            rgba(20, 20, 24, 0.34) 100%
+        );
+        background-size: 260% 100%;
+        background-position: 120% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: esShimmerSweep 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
-    .win-round-spinner .track {
-        stroke: rgba(226, 54, 68, 0.16);
+    html.dark .es-shimmer-text {
+        background-image: linear-gradient(
+            110deg,
+            rgba(228, 226, 227, 0.28) 0%,
+            rgba(228, 226, 227, 0.28) 36%,
+            rgba(255, 255, 255, 1) 49%,
+            rgba(226, 54, 68, 0.92) 55%,
+            rgba(228, 226, 227, 0.28) 66%,
+            rgba(228, 226, 227, 0.28) 100%
+        );
     }
-    .win-round-spinner .arc {
-        stroke: #e23644;
-        stroke-linecap: round;
-        animation: winDash 1.4s ease-in-out infinite;
+    .es-shimmer-line {
+        position: relative;
+        overflow: hidden;
+        background: rgb(var(--c-outline-variant) / 0.35);
     }
-    @keyframes winRotate {
-        100% { transform: rotate(360deg); }
+    .es-shimmer-line::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 48%;
+        background: linear-gradient(90deg, transparent, rgb(var(--c-metallic-start) / 0.95), transparent);
+        transform: translate3d(-120%, 0, 0);
+        animation: esShimmerBar 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
-    @keyframes winDash {
-        0% {
-            stroke-dasharray: 1, 180;
-            stroke-dashoffset: 0;
+    @keyframes esShimmerSweep {
+        0% { background-position: 120% 0; }
+        100% { background-position: -120% 0; }
+    }
+    @keyframes esShimmerBar {
+        0% { transform: translate3d(-120%, 0, 0); }
+        100% { transform: translate3d(260%, 0, 0); }
+    }
+    @keyframes esOverlayEnter {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    .es-overlay-show {
+        animation: esOverlayEnter 0.24s ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .es-shimmer-text {
+            animation: none;
+            background: none;
+            color: rgb(var(--c-primary));
         }
-        50% {
-            stroke-dasharray: 100, 180;
-            stroke-dashoffset: -35px;
-        }
-        100% {
-            stroke-dasharray: 100, 180;
-            stroke-dashoffset: -138px;
-        }
+        .es-shimmer-line::after { animation: none; }
     }
 </style>
 @endpush
@@ -521,20 +557,20 @@
         </form>
     </div>
 
-    {{-- Windows 11 Style Smooth Round Loading Overlay on Submit --}}
-    <div id="esLoadingOverlay" class="fixed inset-0 z-[200] hidden items-center justify-center bg-surface-dim/90 backdrop-blur-md px-5">
-        <div class="glass-card rounded-3xl p-8 sm:p-10 max-w-sm w-full text-center shadow-2xl">
-            <div class="flex justify-center mb-5">
-                <svg class="win-round-spinner" viewBox="0 0 50 50" aria-hidden="true">
-                    <circle class="track" cx="25" cy="25" r="20" fill="none" stroke-width="4"></circle>
-                    <circle class="arc" cx="25" cy="25" r="20" fill="none" stroke-width="4"></circle>
-                </svg>
+    {{-- Shimmer Text "Thinking..." Loading Overlay on Submit --}}
+    <div id="esLoadingOverlay" class="fixed inset-0 z-[200] hidden items-center justify-center bg-surface-dim/92 backdrop-blur-md px-5">
+        <div class="glass-card rounded-3xl px-8 py-10 sm:px-12 sm:py-12 max-w-md w-full text-center shadow-2xl border border-outline-variant/40">
+            <span class="font-label-sm text-[10px] uppercase tracking-[0.26em] text-metallic-start block mb-4">
+                Elegance Car Advisor
+            </span>
+            <div class="mb-4">
+                <span class="es-shimmer-text font-headline-md text-3xl sm:text-4xl font-extrabold tracking-tight select-none">
+                    Thinking...
+                </span>
             </div>
-            <h3 class="font-headline-md text-lg sm:text-xl font-bold text-primary mb-1.5">
-                Menyiapkan Rekomendasi...
-            </h3>
+            <div class="es-shimmer-line h-[2px] w-36 mx-auto rounded-full mb-5"></div>
             <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                Mencocokkan kebutuhan Anda dengan koleksi unit terbaik di showroom Elegance Motors.
+                Mencocokkan preferensi Anda dengan koleksi unit terbaik yang tersedia di showroom Elegance Motors.
             </p>
         </div>
     </div>
@@ -852,19 +888,34 @@
             });
         });
 
-        // Show smooth round Windows-style loading spinner on final submit
+        // Tampilkan Shimmer Text "Thinking..." dengan durasi ideal sebelum submit ke server
+        var isSubmittingWizard = false;
         if (form) {
             form.addEventListener('submit', function (e) {
+                if (isSubmittingWizard) return;
+
                 var valid = validateUpTo(5);
                 if (valid !== 5) {
                     e.preventDefault();
                     goToStep(valid);
                     return;
                 }
+
+                e.preventDefault();
+                isSubmittingWizard = true;
+
+                var submitBtn = document.getElementById('btnSubmitWizard');
+                if (submitBtn) submitBtn.disabled = true;
+
                 if (overlay) {
                     overlay.classList.remove('hidden');
-                    overlay.classList.add('flex');
+                    overlay.classList.add('flex', 'es-overlay-show');
                 }
+
+                var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                setTimeout(function () {
+                    form.submit();
+                }, reduceMotion ? 120 : 1050);
             });
         }
 

@@ -77,20 +77,88 @@
         </form>
     </div>
 
-    {{-- Table --}}
-    <div class="glass-panel rounded-2xl overflow-hidden" data-reveal>
-        @if($consultations->isEmpty())
-            <div class="p-12 sm:p-16 text-center">
-                <span class="material-symbols-outlined text-5xl text-outline mb-3 block">manage_search</span>
-                <h3 class="font-headline-md text-xl font-bold text-primary mb-2">Belum Ada Riwayat Konsultasi</h3>
-                <p class="text-sm text-on-surface-variant mb-6 max-w-md mx-auto">
-                    Mulai konsultasi pertama Anda untuk mendapatkan rekomendasi mobil showroom yang paling sesuai.
-                </p>
-                <a href="{{ route('es.reset') }}" class="metallic-cta px-7 py-3.5 rounded-lg font-label-sm text-xs uppercase tracking-widest font-bold text-white inline-block">
-                    Mulai Konsultasi Sekarang
-                </a>
-            </div>
-        @else
+    {{-- Daftar Riwayat (Kartu Mobile Klik Langsung + Tabel Desktop) --}}
+    @if($consultations->isEmpty())
+        <div class="glass-panel rounded-2xl p-12 sm:p-16 text-center" data-reveal>
+            <span class="material-symbols-outlined text-5xl text-outline mb-3 block">manage_search</span>
+            <h3 class="font-headline-md text-xl font-bold text-primary mb-2">Belum Ada Riwayat Konsultasi</h3>
+            <p class="text-sm text-on-surface-variant mb-6 max-w-md mx-auto">
+                Mulai konsultasi pertama Anda untuk mendapatkan rekomendasi mobil showroom yang paling sesuai.
+            </p>
+            <a href="{{ route('es.reset') }}" class="metallic-cta px-7 py-3.5 rounded-lg font-label-sm text-xs uppercase tracking-widest font-bold text-white inline-block">
+                Mulai Konsultasi Sekarang
+            </a>
+        </div>
+    @else
+        {{-- Tampilan Mobile: Kartu modern, seluruh kotak dapat langsung diklik menuju detail konsultasi --}}
+        <div class="md:hidden space-y-3.5" data-reveal>
+            @foreach($consultations as $item)
+                <div class="glass-card rounded-2xl border border-outline-variant/35 overflow-hidden transition-all active:scale-[0.99]">
+                    <a href="{{ route('es.result', $item->session_code) }}"
+                       class="block p-4 group hover:bg-surface-container/40 transition-colors">
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="min-w-0 flex-1">
+                                <span class="font-label-sm text-[10px] uppercase tracking-wider text-outline block">
+                                    {{ $item->session_code }}
+                                </span>
+                                <h3 class="font-headline-md text-base font-bold text-primary group-hover:text-metallic-start transition-colors mt-0.5 truncate">
+                                    {{ $item->topCarType?->name ?? 'Belum ada kecocokan' }}
+                                </h3>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="font-label-sm text-xs font-bold px-2.5 py-1 rounded-full {{ $item->top_cf_percentage > 0 ? 'bg-metallic-start/15 text-metallic-start border border-metallic-start/25' : 'bg-surface-container-high text-outline' }}">
+                                    {{ number_format($item->top_cf_percentage, 1) }}%
+                                </span>
+                                <span class="material-symbols-outlined text-[20px] text-outline group-hover:text-metallic-start group-hover:translate-x-0.5 transition-all">
+                                    chevron_right
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant mb-3">
+                            <span class="inline-flex items-center gap-1 font-medium text-primary">
+                                <span class="material-symbols-outlined text-[14px] text-metallic-start">person</span>
+                                {{ $item->customer_name }}
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-label-sm text-[11px] text-outline">
+                                <span class="material-symbols-outlined text-[14px]">schedule</span>
+                                {{ $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
+                            </span>
+                        </div>
+
+                        @if($item->answers->isNotEmpty())
+                            <div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-outline-variant/25">
+                                @foreach($item->answers as $ans)
+                                    @if($ans->fact)
+                                        <span class="font-label-sm text-[10px] px-2.5 py-1 rounded-md bg-surface-container-high/80 text-on-surface-variant">
+                                            {{ $ans->fact->label }}
+                                        </span>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @endif
+                    </a>
+
+                    @if(auth()->check() && auth()->user()->is_admin)
+                        <div class="px-4 py-2.5 border-t border-outline-variant/25 bg-surface-container/35 flex items-center justify-between gap-2">
+                            <span class="font-label-sm text-[10px] uppercase tracking-wider text-outline">Aksi Admin</span>
+                            <form action="{{ route('es.history.destroy', $item->session_code) }}" method="POST"
+                                  onsubmit="return confirm('Hapus riwayat konsultasi {{ $item->session_code }}?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-3 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-label-sm text-[11px] font-bold transition-colors inline-flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">delete</span>
+                                    <span>Hapus</span>
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+
+        {{-- Tampilan Desktop: Tabel lengkap dengan tombol Detail --}}
+        <div class="hidden md:block glass-panel rounded-2xl overflow-hidden" data-reveal>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[780px]">
                     <thead>
@@ -119,9 +187,11 @@
                                 <td class="py-4 px-4 max-w-[260px]">
                                     <div class="flex flex-wrap gap-1">
                                         @foreach($item->answers as $ans)
-                                            <span class="font-label-sm text-[10px] px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant">
-                                                {{ $ans->fact->label }}
-                                            </span>
+                                            @if($ans->fact)
+                                                <span class="font-label-sm text-[10px] px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant">
+                                                    {{ $ans->fact->label }}
+                                                </span>
+                                            @endif
                                         @endforeach
                                     </div>
                                 </td>
@@ -142,14 +212,16 @@
                                            class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-metallic-start hover:text-white text-primary font-label-sm text-xs font-bold transition-colors">
                                             Detail
                                         </a>
-                                        <form action="{{ route('es.history.destroy', $item->session_code) }}" method="POST"
-                                              onsubmit="return confirm('Hapus riwayat konsultasi {{ $item->session_code }}?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-label-sm text-xs font-bold transition-colors">
-                                                Hapus
-                                            </button>
-                                        </form>
+                                        @if(auth()->check() && auth()->user()->is_admin)
+                                            <form action="{{ route('es.history.destroy', $item->session_code) }}" method="POST"
+                                                  onsubmit="return confirm('Hapus riwayat konsultasi {{ $item->session_code }}?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-label-sm text-xs font-bold transition-colors">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -157,13 +229,13 @@
                     </tbody>
                 </table>
             </div>
+        </div>
 
-            @if($consultations->hasPages())
-                <div class="p-4 border-t border-outline-variant/20 flex justify-center overflow-x-auto [&_a]:text-on-surface-variant [&_span]:text-on-surface-variant">
-                    {{ $consultations->links() }}
-                </div>
-            @endif
+        @if($consultations->hasPages())
+            <div class="mt-6 flex justify-center overflow-x-auto [&_a]:text-on-surface-variant [&_span]:text-on-surface-variant">
+                {{ $consultations->links() }}
+            </div>
         @endif
-    </div>
+    @endif
 </main>
 @endsection
