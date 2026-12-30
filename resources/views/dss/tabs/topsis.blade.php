@@ -1,35 +1,35 @@
-@extends('admin.layouts.app')
-@section('title', 'Matriks TOPSIS')
-@section('page-title', 'Detail Perhitungan TOPSIS (6 Tahap)')
-
-@section('content')
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+{{-- TAB 1: MATRIKS TOPSIS (6 TAHAP) --}}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
     <div>
-        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">DSS Asuransi / Metodologi</div>
-        <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">Detail Perhitungan Metode TOPSIS (6 Tahap)</h1>
-        <p class="text-xs sm:text-sm text-on-surface-var mt-1">Transparansi penuh seluruh matriks perhitungan — dapat diverifikasi langsung dengan Excel.</p>
+        <h2 class="font-display font-bold text-lg sm:text-xl text-primary">Detail Perhitungan Metode TOPSIS (6 Tahap) — {{ $selectedPeriod->name }}</h2>
+        <p class="text-xs sm:text-sm text-on-surface-var mt-0.5">Transparansi penuh seluruh matriks perhitungan periode ini — siap diverifikasi dengan Excel.</p>
     </div>
-    <div class="flex flex-wrap gap-2.5 shrink-0">
-        <a href="{{ route('dss.reports.export-csv') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold">Export CSV</a>
-        <a href="{{ route('dss.reports.print') }}" target="_blank" class="btn-metallic px-5 py-2.5 text-xs">Cetak Laporan A4</a>
+    <div class="flex flex-wrap gap-2 shrink-0">
+        <a href="{{ route('dss.reports.export-csv', ['period' => $selectedPeriod->id]) }}" class="btn-ghost px-4 py-2 text-xs font-semibold">Export CSV Periode</a>
+        <a href="{{ route('dss.reports.print', ['period' => $selectedPeriod->id]) }}" target="_blank" class="btn-metallic px-4 py-2 text-xs">Cetak Laporan A4</a>
     </div>
 </div>
 
 <div class="admin-card p-4 sm:p-5 mb-6 border-l-4 border-l-sky-500">
     <p class="text-xs sm:text-sm text-on-surface-var leading-relaxed">
-        <strong class="text-primary">Catatan Metodologi (Semua Kriteria = Benefit):</strong>
-        Seluruh data mentah (hari kerja klaim, persentase persetujuan, komisi kemitraan, dan jumlah unit bengkel) telah dikonversi ke skala skor <strong class="text-primary">1–5 (semakin besar = semakin baik)</strong>. Seluruh kriteria diperlakukan sebagai <strong class="text-primary">BENEFIT</strong> sehingga solusi ideal positif (<code>A⁺ = MAX</code>) dan negatif (<code>A⁻ = MIN</code>) konsisten.
+        <strong class="text-primary">Catatan Metodologi TOPSIS:</strong>
+        Kriteria bertipe <strong class="text-primary">Benefit</strong> memakai solusi ideal positif <code>A⁺ = MAX(Y)</code> &amp; negatif <code>A⁻ = MIN(Y)</code>, sedangkan kriteria bertipe <strong class="text-primary">Cost</strong> memakai <code>A⁺ = MIN(Y)</code> &amp; <code>A⁻ = MAX(Y)</code>. Seluruh perhitungan di bawah ini khusus membaca racikan periode <strong class="text-primary">{{ $selectedPeriod->name }}</strong>.
     </p>
 </div>
 
 @if (!$result['is_valid'])
-    <div class="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-400 text-sm">{{ $result['error'] }}</div>
+    <div class="p-5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span>{{ $result['error'] }}</span>
+        <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives']) }}" class="btn-metallic px-4 py-2 text-xs shrink-0 text-center">
+            Tambah Mitra Asuransi
+        </a>
+    </div>
 @else
     {{-- Tahap 1: Matriks Keputusan X --}}
     <section class="admin-card overflow-hidden mb-6">
         <div class="p-5 sm:p-6 border-b border-outline-variant/30">
             <span class="font-mono text-[10px] uppercase px-2.5 py-0.5 rounded bg-metallic-start/15 text-metallic-start font-bold">Tahap 1</span>
-            <h2 class="font-display text-lg font-bold text-primary mt-2">Matriks Keputusan (X) &amp; Penyebut Normalisasi</h2>
+            <h3 class="font-display text-lg font-bold text-primary mt-2">Matriks Keputusan (X) &amp; Penyebut Normalisasi</h3>
             <p class="text-xs text-on-surface-var">Skor evaluasi 1–5 setiap perusahaan asuransi beserta akar jumlah kuadrat &radic;(&Sigma; X<sub>ij</sub>&sup2;).</p>
         </div>
         <div class="overflow-x-auto">
@@ -75,7 +75,7 @@
     <section class="admin-card overflow-hidden mb-6">
         <div class="p-5 sm:p-6 border-b border-outline-variant/30">
             <span class="font-mono text-[10px] uppercase px-2.5 py-0.5 rounded bg-metallic-start/15 text-metallic-start font-bold">Tahap 2</span>
-            <h2 class="font-display text-lg font-bold text-primary mt-2">Matriks Keputusan Ternormalisasi (R)</h2>
+            <h3 class="font-display text-lg font-bold text-primary mt-2">Matriks Keputusan Ternormalisasi (R)</h3>
             <p class="text-xs text-on-surface-var">Rumus: <code>R_ij = X_ij / sqrt(sum(X_ij^2))</code>.</p>
         </div>
         <div class="overflow-x-auto">
@@ -108,7 +108,7 @@
     <section class="admin-card overflow-hidden mb-6">
         <div class="p-5 sm:p-6 border-b border-outline-variant/30">
             <span class="font-mono text-[10px] uppercase px-2.5 py-0.5 rounded bg-metallic-start/15 text-metallic-start font-bold">Tahap 3</span>
-            <h2 class="font-display text-lg font-bold text-primary mt-2">Matriks Normalisasi Terbobot (Y)</h2>
+            <h3 class="font-display text-lg font-bold text-primary mt-2">Matriks Normalisasi Terbobot (Y)</h3>
             <p class="text-xs text-on-surface-var">Rumus: <code>Y_ij = W_j &times; R_ij</code>.</p>
         </div>
         <div class="overflow-x-auto">
@@ -141,8 +141,8 @@
     <section class="admin-card overflow-hidden mb-6">
         <div class="p-5 sm:p-6 border-b border-outline-variant/30">
             <span class="font-mono text-[10px] uppercase px-2.5 py-0.5 rounded bg-metallic-start/15 text-metallic-start font-bold">Tahap 4</span>
-            <h2 class="font-display text-lg font-bold text-primary mt-2">Solusi Ideal Positif (A⁺) &amp; Solusi Ideal Negatif (A⁻)</h2>
-            <p class="text-xs text-on-surface-var">Untuk kriteria Benefit: <code>A⁺ = MAX(Y)</code> dan <code>A⁻ = MIN(Y)</code>.</p>
+            <h3 class="font-display text-lg font-bold text-primary mt-2">Solusi Ideal Positif (A⁺) &amp; Solusi Ideal Negatif (A⁻)</h3>
+            <p class="text-xs text-on-surface-var">Dihitung otomatis mengikuti tipe Benefit/Cost masing-masing kriteria periode ini.</p>
         </div>
         <div class="overflow-x-auto">
             <table class="admin-table w-full min-w-[620px]">
@@ -180,7 +180,7 @@
     <section class="admin-card overflow-hidden mb-6">
         <div class="p-5 sm:p-6 border-b border-outline-variant/30">
             <span class="font-mono text-[10px] uppercase px-2.5 py-0.5 rounded bg-metallic-start text-white font-bold">Tahap 5 &amp; 6</span>
-            <h2 class="font-display text-lg font-bold text-primary mt-2">Jarak Euclidean (D⁺, D⁻), Nilai Preferensi (V) &amp; Peringkat Final</h2>
+            <h3 class="font-display text-lg font-bold text-primary mt-2">Jarak Euclidean (D⁺, D⁻), Nilai Preferensi (V) &amp; Peringkat Final</h3>
             <p class="text-xs text-on-surface-var">Rumus: <code>V_i = D_i⁻ / (D_i⁻ + D_i⁺)</code>. Diurutkan dari nilai tertinggi ke terendah.</p>
         </div>
         <div class="overflow-x-auto">
@@ -227,26 +227,26 @@
         </div>
     </section>
 
-    {{-- Quick Save Decision Snapshot --}}
+    {{-- Arsip Cepat Snapshot Periode --}}
     <section class="admin-card p-5 sm:p-6">
-        <h2 class="font-display text-lg font-bold text-primary mb-1">Arsipkan Snapshot Keputusan Ini</h2>
-        <p class="text-xs text-on-surface-var mb-4">Simpan hasil perhitungan saat ini ke riwayat keputusan manajemen.</p>
+        <h3 class="font-display text-lg font-bold text-primary mb-1">Arsipkan Snapshot Periode {{ $selectedPeriod->name }}</h3>
+        <p class="text-xs text-on-surface-var mb-4">Simpan hasil perhitungan periode ini ke riwayat arsip keputusan Owner.</p>
         <form action="{{ route('dss.reports.snapshot.store') }}" method="POST" class="space-y-4">
             @csrf
+            <input type="hidden" name="period_id" value="{{ $selectedPeriod->id }}">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="snapshot_title" class="admin-label">Judul Evaluasi / Keputusan</label>
                     <input type="text" id="snapshot_title" name="title" class="admin-input" required
-                           value="Evaluasi Mitra Asuransi Kendaraan — {{ now()->translatedFormat('F Y') }}">
+                           value="Keputusan Mitra Asuransi — Periode {{ $selectedPeriod->name }}">
                 </div>
                 <div>
                     <label for="snapshot_notes" class="admin-label">Catatan Owner (Opsional)</label>
                     <input type="text" id="snapshot_notes" name="notes" class="admin-input"
-                           placeholder="Contoh: Disepakati Top 3 sebagai mitra resmi layanan purna jual.">
+                           placeholder="Contoh: Disepakati Top 3 sebagai mitra resmi periode {{ $selectedPeriod->name }}.">
                 </div>
             </div>
-            <button type="submit" class="btn-metallic px-6 py-2.5 text-xs">Simpan ke Riwayat Keputusan</button>
+            <button type="submit" class="btn-metallic px-6 py-2.5 text-xs">Simpan Snapshot Periode</button>
         </form>
     </section>
 @endif
-@endsection

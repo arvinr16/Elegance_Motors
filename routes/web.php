@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\Es\FactController as AdminEsFactController;
 use App\Http\Controllers\Admin\Es\RuleController as AdminEsRuleController;
 use App\Http\Controllers\Admin\Es\ConsultationController as AdminEsConsultationController;
 use App\Http\Controllers\Dss\DashboardController as DssDashboardController;
+use App\Http\Controllers\Dss\PeriodController as DssPeriodController;
 use App\Http\Controllers\Dss\CriterionController as DssCriterionController;
 use App\Http\Controllers\Dss\AlternativeController as DssAlternativeController;
 use App\Http\Controllers\Dss\ReportController as DssReportController;
@@ -175,18 +176,30 @@ Route::middleware(['auth', 'admin'])->prefix('admin/es')->name('admin.es.')->gro
 // => ADMIN DSS - Sistem Pendukung Keputusan Mitra Asuransi (Metode TOPSIS)
 Route::middleware(['auth', 'admin'])->prefix('admin/dss')->name('dss.')->group(function () {
     Route::get('/', [DssDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/custom', [DssDashboardController::class, 'custom'])->name('custom');
     Route::get('/topsis', [DssDashboardController::class, 'topsis'])->name('topsis');
     Route::get('/simulation', [DssDashboardController::class, 'simulation'])->name('simulation');
 
-    // Kelola Kriteria & Bobot
+    // Kelola Periode Keputusan SPK
+    Route::prefix('periods')->name('periods.')->group(function () {
+        Route::post('/', [DssPeriodController::class, 'store'])->name('store');
+        Route::put('/{period}', [DssPeriodController::class, 'update'])->name('update');
+        Route::patch('/{period}/toggle-status', [DssPeriodController::class, 'toggleStatus'])->name('toggle-status');
+        Route::post('/{period}/clone', [DssPeriodController::class, 'clone'])->name('clone');
+        Route::delete('/{period}', [DssPeriodController::class, 'destroy'])->name('destroy');
+    });
+
+    // Kelola Kriteria & Bobot (terhubung ke Kustom SPK per periode)
     Route::prefix('criteria')->name('criteria.')->group(function () {
         Route::get('/', [DssCriterionController::class, 'index'])->name('index');
+        Route::post('/', [DssCriterionController::class, 'store'])->name('store');
         Route::put('/weights', [DssCriterionController::class, 'updateWeights'])->name('weights.update');
         Route::post('/reset', [DssCriterionController::class, 'resetWeights'])->name('reset');
         Route::put('/{criterion}', [DssCriterionController::class, 'update'])->name('update');
+        Route::delete('/{criterion}', [DssCriterionController::class, 'destroy'])->name('destroy');
     });
 
-    // Kelola Alternatif Mitra Asuransi
+    // Kelola Alternatif Mitra Asuransi (terhubung ke Kustom SPK per periode)
     Route::prefix('alternatives')->name('alternatives.')->group(function () {
         Route::get('/', [DssAlternativeController::class, 'index'])->name('index');
         Route::get('/create', [DssAlternativeController::class, 'create'])->name('create');

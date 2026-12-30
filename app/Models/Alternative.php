@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Alternative extends Model
@@ -13,6 +14,7 @@ class Alternative extends Model
     protected $table = 'dss_alternatives';
 
     protected $fillable = [
+        'period_id',
         'code',
         'name',
         'short_description',
@@ -26,11 +28,17 @@ class Alternative extends Model
     ];
 
     protected $casts = [
+        'period_id' => 'integer',
         'ojk_verified' => 'boolean',
         'is_active' => 'boolean',
         'is_official_partner' => 'boolean',
         'sort_order' => 'integer',
     ];
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(DssPeriod::class, 'period_id');
+    }
 
     public function evaluations(): HasMany
     {

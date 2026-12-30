@@ -143,7 +143,7 @@
 </head>
 <body>
     <div class="toolbar">
-        <a href="{{ route('dss.reports.index') }}" class="btn btn-neutral">&larr; Kembali ke Panel Admin</a>
+        <a href="{{ route('dss.reports.index', isset($selectedPeriod) && $selectedPeriod ? ['period' => $selectedPeriod->id] : []) }}" class="btn btn-neutral">&larr; Kembali ke Panel Admin</a>
         <button type="button" onclick="window.print()" class="btn btn-primary">Cetak / Simpan sebagai PDF</button>
     </div>
 
@@ -158,11 +158,19 @@
                     </svg>
                     <p class="brand-title">Elegance <span>Motors</span></p>
                 </div>
-                <p class="doc-title">Laporan Evaluasi Mitra Asuransi Kendaraan</p>
-                <div style="font-size:11.5px; color:#52525b;">Metode TOPSIS &bull; Evaluasi Kemitraan Layanan Purna Jual</div>
+                <p class="doc-title">Laporan Evaluasi Mitra Asuransi Kendaraan{{ isset($selectedPeriod) && $selectedPeriod ? ' — Periode ' . $selectedPeriod->name : '' }}</p>
+                <div style="font-size:11.5px; color:#52525b;">
+                    Metode TOPSIS &bull; Evaluasi Kemitraan Layanan Purna Jual
+                    @if (isset($selectedPeriod) && $selectedPeriod)
+                        &bull; Status Periode: <strong>{{ $selectedPeriod->status_label }}</strong>
+                    @endif
+                </div>
             </div>
             <div class="meta">
                 <div><strong>Dokumen Internal Manajemen</strong></div>
+                @if (isset($selectedPeriod) && $selectedPeriod)
+                    <div>Periode: <strong>{{ $selectedPeriod->name }}</strong></div>
+                @endif
                 <div>Dicetak: {{ $generatedAt->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB</div>
                 <div>Elegance Motors Indonesia</div>
             </div>

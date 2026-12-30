@@ -5,15 +5,22 @@
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">DSS Asuransi / Form Alternatif</div>
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-outline tracking-widest uppercase mb-1">
+            <span>Kustom SPK / Form Alternatif</span>
+            <span>&bull;</span>
+            <span class="text-metallic-start font-bold">Periode {{ $selectedPeriod->name }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] {{ $selectedPeriod->isActive() ? 'badge-available' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300' }}">
+                {{ $selectedPeriod->status_label }}
+            </span>
+        </div>
         <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">
             {{ $alternative ? 'Edit Alternatif: ' . $alternative->name : 'Tambah Kandidat Mitra Asuransi' }}
         </h1>
         <p class="text-xs sm:text-sm text-on-surface-var mt-1">
-            Pilih langsung dari <strong class="text-primary">Katalog Perusahaan Asuransi Umum Berizin OJK</strong> untuk auto-fill, atau isi manual.
+            Pilih langsung dari <strong class="text-primary">Katalog Perusahaan Asuransi Umum Berizin OJK</strong> untuk auto-fill ke periode <strong class="text-primary">{{ $selectedPeriod->name }}</strong>, atau isi manual.
         </p>
     </div>
-    <a href="{{ route('dss.alternatives.index') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold w-fit">&larr; Kembali ke Daftar</a>
+    <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives']) }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold w-fit">&larr; Kembali ke Kustom SPK</a>
 </div>
 
 {{-- Interactive OJK Reference Catalog Picker --}}
@@ -92,6 +99,7 @@
         @method('PUT')
     @endif
 
+    <input type="hidden" name="period_id" value="{{ $selectedPeriod->id }}">
     <input type="hidden" id="data_source" name="data_source" value="{{ old('data_source', $alternative->data_source ?? 'Manual Owner') }}">
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -198,7 +206,7 @@
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-outline-variant/30">
-                <a href="{{ route('dss.alternatives.index') }}" class="btn-ghost px-6 py-2.5 text-xs font-semibold text-center">Batal</a>
+                <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives']) }}" class="btn-ghost px-6 py-2.5 text-xs font-semibold text-center">Batal</a>
                 <button type="submit" class="btn-metallic px-6 py-2.5 text-xs text-center">
                     {{ $alternative ? 'Simpan Perubahan' : 'Tambahkan Alternatif' }}
                 </button>

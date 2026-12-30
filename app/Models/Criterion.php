@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Criterion extends Model
@@ -13,6 +14,7 @@ class Criterion extends Model
     protected $table = 'dss_criteria';
 
     protected $fillable = [
+        'period_id',
         'code',
         'name',
         'description',
@@ -27,9 +29,15 @@ class Criterion extends Model
     ];
 
     protected $casts = [
+        'period_id' => 'integer',
         'weight' => 'float',
         'sort_order' => 'integer',
     ];
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(DssPeriod::class, 'period_id');
+    }
 
     public function evaluations(): HasMany
     {

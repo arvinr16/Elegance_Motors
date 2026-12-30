@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DecisionLog extends Model
 {
@@ -12,6 +13,7 @@ class DecisionLog extends Model
     protected $table = 'dss_decision_logs';
 
     protected $fillable = [
+        'period_id',
         'title',
         'notes',
         'weights_snapshot',
@@ -22,8 +24,14 @@ class DecisionLog extends Model
     ];
 
     protected $casts = [
+        'period_id' => 'integer',
         'weights_snapshot' => 'array',
         'results_snapshot' => 'array',
         'top_preference_score' => 'float',
     ];
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(DssPeriod::class, 'period_id');
+    }
 }

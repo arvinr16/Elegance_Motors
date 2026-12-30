@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Alternative;
 use App\Models\Criterion;
+use App\Models\DssPeriod;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -16,22 +17,37 @@ class TopsisService
     {
         Cache::forget(self::PUBLIC_PARTNERS_CACHE_KEY);
     }
+
     /**
-     * Execute full TOPSIS calculation across active alternatives and criteria.
+     * Jalankan perhitungan TOPSIS lengkap pada periode tertentu.
      *
      * @param  array<string, float>|null  $customWeights
      * @param  bool  $activeOnly
+     * @param  DssPeriod|int|null  $period
      * @return array<string, mixed>
      */
-    public function calculate(?array $customWeights = null, bool $activeOnly = true): array
+    public function calculate(?array $customWeights = null, bool $activeOnly = true, DssPeriod|int|null $period = null): array
     {
+        $periodModel = $this->resolvePeriodModel($period);
+
+        if (!$periodModel) {
+            return $this->emptyResult(
+                null,
+                collect(),
+                collect(),
+                'Belum ada periode SPK yang tersedia. Buat periode baru terlebih dahulu.'
+            );
+        }
+
         /** @var Collection<int, Criterion> $criteria */
         $criteria = Criterion::query()
+            ->where('period_id', $periodModel->id)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
 
         $alternativesQuery = Alternative::query()
+            ->where('period_id', $periodModel->id)
             ->with('evaluations')
             ->orderBy('sort_order')
             ->orderBy('id');
@@ -44,23 +60,12 @@ class TopsisService
         $alternatives = $alternativesQuery->get();
 
         if ($criteria->isEmpty() || $alternatives->isEmpty()) {
-            return [
-                'is_valid' => false,
-                'error' => 'Data kriteria atau alternatif aktif belum tersedia untuk perhitungan TOPSIS.',
-                'criteria' => $criteria,
-                'alternatives' => $alternatives,
-                'weights' => [],
-                'total_weight' => 0.0,
-                'matrix_x' => [],
-                'sum_squares' => [],
-                'divisors' => [],
-                'matrix_r' => [],
-                'matrix_y' => [],
-                'ideal_positive' => [],
-                'ideal_negative' => [],
-                'distances' => [],
-                'rankings' => [],
-            ];
+            return $this->emptyResult(
+                $periodModel,
+                $criteria,
+                $alternatives,
+                'Data kriteria atau alternatif asuransi aktif pada periode ' . $periodModel->name . ' belum tersedia untuk perhitungan TOPSIS.'
+            );
         }
 
         $weights = [];
@@ -193,6 +198,7 @@ class TopsisService
         return [
             'is_valid' => true,
             'error' => null,
+            'period' => $periodModel,
             'criteria' => $criteria,
             'alternatives' => $alternatives,
             'weights' => $effectiveWeights,
@@ -211,7 +217,65 @@ class TopsisService
     }
 
     /**
-     * Public-safe list of official insurance partners (deliberately excluding internal B2B commission C3).
+     * Ringkasan statistik lintas periode untuk grafik histori & tabel riwayat periode.
+     *
+     * @param  Collection<int, DssPeriod>  $periods
+     * @return array<int, array<string, mixed>>
+     */
+    public function summarizePeriods(Collection $periods): array
+    {
+        $summaries = [];
+
+        foreach ($periods as $period) {
+            $calc = $this->calculate(null, true, $period);
+            $rankings = $calc['rankings'] ?? [];
+            $top = $rankings[0] ?? null;
+
+            $avgPreference = 0.0;
+            $officialNames = [];
+            $tierCounts = [
+                'priority' => 0,
+                'recommended' => 0,
+                'consider' => 0,
+                'warning' => 0,
+            ];
+
+            if (!empty($rankings)) {
+                $sumPref = 0.0;
+                foreach ($rankings as $row) {
+                    $sumPref += $row['preference'];
+                    if ($row['is_official_partner']) {
+                        $officialNames[] = $row['name'];
+                    }
+                    if (isset($tierCounts[$row['tier_badge']])) {
+                        $tierCounts[$row['tier_badge']]++;
+                    }
+                }
+                $avgPreference = $sumPref / count($rankings);
+            }
+
+            $summaries[] = [
+                'period' => $period,
+                'is_valid' => (bool) ($calc['is_valid'] ?? false),
+                'criteria_count' => $calc['criteria']->count(),
+                'active_alternatives_count' => count($rankings),
+                'total_alternatives_count' => (int) ($period->alternatives_count ?? $period->alternatives()->count()),
+                'official_partners_count' => count($officialNames),
+                'official_partner_names' => $officialNames,
+                'top_code' => $top['code'] ?? null,
+                'top_name' => $top['name'] ?? null,
+                'top_preference' => $top ? round((float) $top['preference'], 4) : 0.0,
+                'avg_preference' => round($avgPreference, 4),
+                'tier_counts' => $tierCounts,
+            ];
+        }
+
+        return $summaries;
+    }
+
+    /**
+     * Daftar mitra asuransi resmi aman-publik dari periode berstatus AKTIF
+     * (komisi internal B2B C3 otomatis disembunyikan).
      *
      * @return array<int, array<string, mixed>>
      */
@@ -219,11 +283,20 @@ class TopsisService
     {
         return Cache::remember(self::PUBLIC_PARTNERS_CACHE_KEY, now()->addHour(), function () {
             try {
-                if (!Schema::hasTable('dss_alternatives') || !Schema::hasTable('dss_criteria')) {
+                if (
+                    !Schema::hasTable('dss_periods') ||
+                    !Schema::hasTable('dss_alternatives') ||
+                    !Schema::hasTable('dss_criteria')
+                ) {
                     return [];
                 }
 
-                $result = $this->calculate();
+                $activePeriod = DssPeriod::getActive();
+                if (!$activePeriod) {
+                    return [];
+                }
+
+                $result = $this->calculate(null, true, $activePeriod);
                 if (!$result['is_valid']) {
                     return [];
                 }
@@ -253,6 +326,7 @@ class TopsisService
                         'rank' => $row['rank'],
                         'code' => $row['code'],
                         'name' => $row['name'],
+                        'period_name' => $activePeriod->name,
                         'ojk_verified' => (bool) $row['alternative']->ojk_verified,
                         'ojk_status' => $row['alternative']->ojk_license_number,
                         'contact_info' => $row['alternative']->contact_info,
@@ -299,6 +373,42 @@ class TopsisService
             'label' => 'Kurang Direkomendasikan',
             'badge' => 'warning',
             'summary' => 'Risiko Reputasi Tinggi — Komisi besar tidak sebanding dengan rendahnya performa layanan klaim.',
+        ];
+    }
+
+    private function resolvePeriodModel(DssPeriod|int|null $period): ?DssPeriod
+    {
+        if ($period instanceof DssPeriod) {
+            return $period;
+        }
+
+        if (is_int($period)) {
+            return DssPeriod::find($period);
+        }
+
+        return DssPeriod::getActive() ?? DssPeriod::ordered()->first();
+    }
+
+    private function emptyResult(?DssPeriod $period, Collection $criteria, Collection $alternatives, string $error): array
+    {
+        return [
+            'is_valid' => false,
+            'error' => $error,
+            'period' => $period,
+            'criteria' => $criteria,
+            'alternatives' => $alternatives,
+            'weights' => [],
+            'raw_weights' => [],
+            'total_weight' => 0.0,
+            'matrix_x' => [],
+            'sum_squares' => [],
+            'divisors' => [],
+            'matrix_r' => [],
+            'matrix_y' => [],
+            'ideal_positive' => [],
+            'ideal_negative' => [],
+            'distances' => [],
+            'rankings' => [],
         ];
     }
 }

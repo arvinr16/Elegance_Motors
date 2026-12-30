@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dss;
 use App\Http\Controllers\Controller;
 use App\Models\Alternative;
 use App\Models\Criterion;
+use App\Models\DssPeriod;
 use App\Models\Evaluation;
 use App\Models\OjkReference;
 use App\Services\TopsisService;
@@ -17,51 +18,40 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AlternativeController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): RedirectResponse
     {
-        $criteria = Criterion::query()->orderBy('sort_order')->orderBy('id')->get();
+        $period = DssPeriod::resolveSelected($request->integer('period') ?: null);
+        $params = array_merge($request->query(), [
+            'period' => $period?->id,
+            'tab' => 'alternatives',
+        ]);
 
-        $query = Alternative::query()
-            ->with('evaluations')
-            ->orderBy('sort_order')
-            ->orderBy('id');
-
-        if ($search = trim((string) $request->query('search', ''))) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('code', 'like', "%{$search}%")
-                    ->orWhere('ojk_license_number', 'like', "%{$search}%");
-            });
-        }
-
-        if ($request->query('filter') === 'official') {
-            $query->where('is_official_partner', true);
-        } elseif ($request->query('filter') === 'active') {
-            $query->where('is_active', true);
-        } elseif ($request->query('filter') === 'inactive') {
-            $query->where('is_active', false);
-        } elseif ($request->query('filter') === 'ojk') {
-            $query->where('ojk_verified', true);
-        }
-
-        $alternatives = $query->get();
-        $ojkCount = OjkReference::count();
-
-        return view('dss.alternatives.index', compact('alternatives', 'criteria', 'ojkCount'));
+        return redirect()->route('dss.custom', $params);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        $criteria = Criterion::query()->orderBy('sort_order')->orderBy('id')->get();
-        $suggestedCode = $this->generateNextCode();
+        $selectedPeriod = DssPeriod::resolveSelected($request->integer('period') ?: null)
+            ?? DssBaselineSeeder::ensureDefaultPeriod();
+
+        $criteria = Criterion::query()
+            ->where('period_id', $selectedPeriod->id)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $suggestedCode = $this->generateNextCode($selectedPeriod->id);
         $ojkReferences = OjkReference::query()->orderBy('brand_name')->get();
-        $existingNames = Alternative::pluck('name')
+        $existingNames = Alternative::query()
+            ->where('period_id', $selectedPeriod->id)
+            ->pluck('name')
             ->map(fn (string $n) => mb_strtolower(trim($n)))
             ->all();
 
         $criteriaCodeToId = $criteria->pluck('id', 'code')->toArray();
 
         return view('dss.alternatives.form', [
+            'selectedPeriod' => $selectedPeriod,
             'alternative' => null,
             'criteria' => $criteria,
             'suggestedCode' => $suggestedCode,
@@ -74,10 +64,21 @@ class AlternativeController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $criteria = Criterion::query()->orderBy('sort_order')->get();
+        $selectedPeriod = DssPeriod::resolveSelected($request->integer('period_id') ?: null)
+            ?? DssBaselineSeeder::ensureDefaultPeriod();
+
+        $criteria = Criterion::query()
+            ->where('period_id', $selectedPeriod->id)
+            ->orderBy('sort_order')
+            ->get();
 
         $validated = $request->validate([
-            'code' => ['required', 'string', 'max:10', 'unique:dss_alternatives,code'],
+            'code' => [
+                'required',
+                'string',
+                'max:10',
+                Rule::unique('dss_alternatives', 'code')->where('period_id', $selectedPeriod->id),
+            ],
             'name' => ['required', 'string', 'max:150'],
             'short_description' => ['nullable', 'string', 'max:1000'],
             'contact_info' => ['nullable', 'string', 'max:150'],
@@ -90,8 +91,9 @@ class AlternativeController extends Controller
             'scores.*' => ['required', 'integer', 'min:1', 'max:5'],
         ]);
 
-        DB::transaction(function () use ($validated, $criteria, $request) {
+        DB::transaction(function () use ($validated, $criteria, $request, $selectedPeriod) {
             $alternative = Alternative::create([
+                'period_id' => $selectedPeriod->id,
                 'code' => strtoupper(trim($validated['code'])),
                 'name' => trim($validated['name']),
                 'short_description' => $validated['short_description'] ?? null,
@@ -101,7 +103,7 @@ class AlternativeController extends Controller
                 'data_source' => $validated['data_source'] ?: 'Manual Owner',
                 'is_active' => $request->boolean('is_active', true),
                 'is_official_partner' => $request->boolean('is_official_partner', false),
-                'sort_order' => (Alternative::max('sort_order') ?? 0) + 1,
+                'sort_order' => (int) (Alternative::where('period_id', $selectedPeriod->id)->max('sort_order') ?? 0) + 1,
             ]);
 
             foreach ($criteria as $crit) {
@@ -117,24 +119,37 @@ class AlternativeController extends Controller
             }
         });
 
+        TopsisService::clearPublicPartnersCache();
+
         return redirect()
-            ->route('dss.alternatives.index')
-            ->with('success', "Alternatif asuransi {$validated['name']} berhasil ditambahkan ke matriks keputusan.");
+            ->route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives'])
+            ->with('success', "Alternatif asuransi {$validated['name']} berhasil ditambahkan ke periode {$selectedPeriod->name}.");
     }
 
     public function edit(Alternative $alternative)
     {
-        $alternative->load('evaluations');
-        $criteria = Criterion::query()->orderBy('sort_order')->orderBy('id')->get();
+        $alternative->load(['evaluations', 'period']);
+        $selectedPeriod = $alternative->period ?? DssPeriod::resolveSelected();
+        session(['dss_selected_period_id' => $selectedPeriod->id]);
+
+        $criteria = Criterion::query()
+            ->where('period_id', $selectedPeriod->id)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
         $existingScores = $alternative->evaluations->pluck('score', 'criterion_id')->toArray();
         $ojkReferences = OjkReference::query()->orderBy('brand_name')->get();
-        $existingNames = Alternative::where('id', '!=', $alternative->id)
+        $existingNames = Alternative::query()
+            ->where('period_id', $selectedPeriod->id)
+            ->where('id', '!=', $alternative->id)
             ->pluck('name')
             ->map(fn (string $n) => mb_strtolower(trim($n)))
             ->all();
         $criteriaCodeToId = $criteria->pluck('id', 'code')->toArray();
 
         return view('dss.alternatives.form', [
+            'selectedPeriod' => $selectedPeriod,
             'alternative' => $alternative,
             'criteria' => $criteria,
             'suggestedCode' => $alternative->code,
@@ -147,10 +162,21 @@ class AlternativeController extends Controller
 
     public function update(Request $request, Alternative $alternative): RedirectResponse
     {
-        $criteria = Criterion::query()->orderBy('sort_order')->get();
+        $periodId = $alternative->period_id;
+        $criteria = Criterion::query()
+            ->where('period_id', $periodId)
+            ->orderBy('sort_order')
+            ->get();
 
         $validated = $request->validate([
-            'code' => ['required', 'string', 'max:10', Rule::unique('dss_alternatives', 'code')->ignore($alternative->id)],
+            'code' => [
+                'required',
+                'string',
+                'max:10',
+                Rule::unique('dss_alternatives', 'code')
+                    ->where('period_id', $periodId)
+                    ->ignore($alternative->id),
+            ],
             'name' => ['required', 'string', 'max:150'],
             'short_description' => ['nullable', 'string', 'max:1000'],
             'contact_info' => ['nullable', 'string', 'max:150'],
@@ -189,13 +215,15 @@ class AlternativeController extends Controller
             }
         });
 
+        TopsisService::clearPublicPartnersCache();
+
         return redirect()
-            ->route('dss.alternatives.index')
+            ->route('dss.custom', ['period' => $periodId, 'tab' => 'alternatives'])
             ->with('success', "Data alternatif {$alternative->name} berhasil diperbarui.");
     }
 
     /**
-     * Download CSV template for importing OJK general insurance candidates.
+     * Unduh template CSV impor kandidat asuransi OJK.
      */
     public function downloadCsvTemplate(): StreamedResponse
     {
@@ -251,11 +279,13 @@ class AlternativeController extends Controller
     }
 
     /**
-     * Import one or many insurance alternatives from an OJK / Excel CSV file.
-     * Supports both comma (,) and semicolon (;) delimiters for Indonesian Excel compatibility.
+     * Import data asuransi dari file CSV OJK/Excel khusus ke periode terpilih.
      */
     public function importCsv(Request $request): RedirectResponse
     {
+        $selectedPeriod = DssPeriod::resolveSelected($request->integer('period_id') ?: null)
+            ?? DssBaselineSeeder::ensureDefaultPeriod();
+
         $request->validate([
             'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
         ], [
@@ -269,14 +299,12 @@ class AlternativeController extends Controller
             return back()->withErrors(['csv_file' => 'File CSV kosong atau tidak dapat dibaca.']);
         }
 
-        // Strip UTF-8 BOM if present
         $rawContent = preg_replace('/^\xEF\xBB\xBF/', '', $rawContent);
         $lines = preg_split('/\r\n|\r|\n/', trim($rawContent));
         if (!$lines || count($lines) < 2) {
             return back()->withErrors(['csv_file' => 'File CSV harus memiliki baris header dan minimal 1 baris data.']);
         }
 
-        // Detect delimiter (semicolon vs comma) from header line
         $headerLine = $lines[0];
         $delimiter = substr_count($headerLine, ';') > substr_count($headerLine, ',') ? ';' : ',';
 
@@ -285,14 +313,18 @@ class AlternativeController extends Controller
             str_getcsv($headerLine, $delimiter)
         );
 
-        $criteria = Criterion::query()->orderBy('sort_order')->get()->keyBy(fn ($c) => mb_strtolower($c->code));
+        $criteria = Criterion::query()
+            ->where('period_id', $selectedPeriod->id)
+            ->orderBy('sort_order')
+            ->get()
+            ->keyBy(fn ($c) => mb_strtolower($c->code));
 
         $createdCount = 0;
         $updatedCount = 0;
         $skippedRows = 0;
 
-        DB::transaction(function () use ($lines, $delimiter, $headers, $criteria, &$createdCount, &$updatedCount, &$skippedRows) {
-            $maxSort = (int) (Alternative::max('sort_order') ?? 0);
+        DB::transaction(function () use ($lines, $delimiter, $headers, $criteria, $selectedPeriod, &$createdCount, &$updatedCount, &$skippedRows) {
+            $maxSort = (int) (Alternative::where('period_id', $selectedPeriod->id)->max('sort_order') ?? 0);
 
             for ($i = 1; $i < count($lines); $i++) {
                 $line = trim($lines[$i]);
@@ -315,10 +347,12 @@ class AlternativeController extends Controller
                 $code = strtoupper($row['kode'] ?? $row['code'] ?? '');
                 $existing = null;
                 if ($code !== '') {
-                    $existing = Alternative::where('code', $code)->first();
+                    $existing = Alternative::where('period_id', $selectedPeriod->id)->where('code', $code)->first();
                 }
                 if (!$existing) {
-                    $existing = Alternative::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
+                    $existing = Alternative::where('period_id', $selectedPeriod->id)
+                        ->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])
+                        ->first();
                 }
 
                 $license = $row['nomor_izin_ojk'] ?? $row['status_ojk'] ?? $row['ojk_license_number'] ?? 'Terdaftar & Diawasi OJK — Asuransi Umum';
@@ -339,11 +373,12 @@ class AlternativeController extends Controller
                     $alternative = $existing;
                     $updatedCount++;
                 } else {
-                    if ($code === '' || Alternative::where('code', $code)->exists()) {
-                        $code = $this->generateNextCode();
+                    if ($code === '' || Alternative::where('period_id', $selectedPeriod->id)->where('code', $code)->exists()) {
+                        $code = $this->generateNextCode($selectedPeriod->id);
                     }
                     $maxSort++;
                     $alternative = Alternative::create([
+                        'period_id' => $selectedPeriod->id,
                         'code' => $code,
                         'name' => $name,
                         'ojk_license_number' => $license ?: 'Terdaftar & Diawasi OJK — Asuransi Umum',
@@ -358,7 +393,6 @@ class AlternativeController extends Controller
                     $createdCount++;
                 }
 
-                // Parse C1..C4 scores (clamped between 1 and 5, default 3 if omitted)
                 foreach ($criteria as $codeLower => $crit) {
                     $rawScore = $row[$codeLower]
                         ?? $row[$codeLower . '_skor']
@@ -380,23 +414,27 @@ class AlternativeController extends Controller
             }
         });
 
+        TopsisService::clearPublicPartnersCache();
+
         if ($createdCount === 0 && $updatedCount === 0) {
             return back()->withErrors(['csv_file' => 'Tidak ada baris valid yang dapat diimpor. Pastikan nama kolom sesuai template CSV OJK.']);
         }
 
-        $msg = "Import CSV OJK selesai: {$createdCount} alternatif baru ditambahkan, {$updatedCount} data diperbarui.";
+        $msg = "Import CSV OJK ke periode {$selectedPeriod->name} selesai: {$createdCount} alternatif baru ditambahkan, {$updatedCount} data diperbarui.";
         if ($skippedRows > 0) {
             $msg .= " ({$skippedRows} baris dilewati karena nama perusahaan kosong).";
         }
 
         return redirect()
-            ->route('dss.alternatives.index')
+            ->route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives'])
             ->with('success', $msg);
     }
 
     public function toggleActive(Alternative $alternative): RedirectResponse
     {
         $alternative->update(['is_active' => !$alternative->is_active]);
+        TopsisService::clearPublicPartnersCache();
+
         $statusText = $alternative->is_active ? 'diaktifkan kembali dalam perhitungan TOPSIS' : 'dinonaktifkan dari perhitungan TOPSIS';
 
         return back()->with('success', "{$alternative->name} berhasil {$statusText}.");
@@ -405,6 +443,8 @@ class AlternativeController extends Controller
     public function toggleOfficialPartner(Alternative $alternative): RedirectResponse
     {
         $alternative->update(['is_official_partner' => !$alternative->is_official_partner]);
+        TopsisService::clearPublicPartnersCache();
+
         $statusText = $alternative->is_official_partner
             ? 'ditetapkan sebagai Mitra Resmi Showroom Elegance Motors'
             : 'dilepas dari daftar Mitra Resmi Showroom';
@@ -414,32 +454,37 @@ class AlternativeController extends Controller
 
     public function destroy(Alternative $alternative): RedirectResponse
     {
+        $periodId = $alternative->period_id;
         $name = $alternative->name;
         $alternative->delete();
+        TopsisService::clearPublicPartnersCache();
 
         return redirect()
-            ->route('dss.alternatives.index')
+            ->route('dss.custom', ['period' => $periodId, 'tab' => 'alternatives'])
             ->with('success', "Alternatif {$name} berhasil dihapus.");
     }
 
     /**
-     * Restore exact 15 OJK/validated baseline insurance companies and 4 criteria.
+     * Pulihkan hanya periode terpilih ke 4 kriteria dan 15 alternatif acuan OJK.
      */
-    public function resetBaseline(): RedirectResponse
+    public function resetBaseline(Request $request): RedirectResponse
     {
-        DssBaselineSeeder::resetAllToBaseline();
+        $selectedPeriod = DssPeriod::resolveSelected($request->integer('period_id') ?: null)
+            ?? DssBaselineSeeder::ensureDefaultPeriod();
+
+        DssBaselineSeeder::resetPeriodToBaseline($selectedPeriod);
         TopsisService::clearPublicPartnersCache();
 
         return redirect()
-            ->route('dss.alternatives.index')
-            ->with('success', 'Seluruh data kriteria dan 15 alternatif asuransi berhasil dipulihkan ke Data Acuan Final (OJK/IKNB).');
+            ->route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives'])
+            ->with('success', "Racikan periode {$selectedPeriod->name} berhasil dipulihkan ke Data Acuan Final OJK (4 kriteria & 15 alternatif) tanpa mengubah periode lainnya.");
     }
 
-    private function generateNextCode(): string
+    private function generateNextCode(int $periodId): string
     {
-        $nextNumber = Alternative::count() + 1;
+        $nextNumber = Alternative::where('period_id', $periodId)->count() + 1;
         $code = 'A' . $nextNumber;
-        while (Alternative::where('code', $code)->exists()) {
+        while (Alternative::where('period_id', $periodId)->where('code', $code)->exists()) {
             $nextNumber++;
             $code = 'A' . $nextNumber;
         }

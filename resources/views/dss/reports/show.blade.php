@@ -5,13 +5,19 @@
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-        <div class="font-mono text-[11px] text-outline tracking-widest uppercase mb-1">DSS Asuransi / Arsip Snapshot</div>
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-outline tracking-widest uppercase mb-1">
+            <span>SPK Asuransi / Arsip Snapshot</span>
+            @if ($decisionLog->period)
+                <span>&bull;</span>
+                <span class="text-metallic-start font-bold">Periode {{ $decisionLog->period->name }}</span>
+            @endif
+        </div>
         <h1 class="font-display font-bold text-xl sm:text-2xl text-primary">{{ $decisionLog->title }}</h1>
         <p class="text-xs text-outline font-mono mt-1">
             Diarsipkan pada {{ $decisionLog->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB
         </p>
     </div>
-    <a href="{{ route('dss.reports.index') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold w-fit">&larr; Kembali ke Laporan</a>
+    <a href="{{ route('dss.reports.index', $decisionLog->period_id ? ['period' => $decisionLog->period_id] : []) }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold w-fit">&larr; Kembali ke Laporan</a>
 </div>
 
 @if ($decisionLog->notes)

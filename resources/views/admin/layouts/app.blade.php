@@ -161,11 +161,11 @@
 
         @keyframes adminFadeIn {
             from { opacity: 0; transform: translate3d(0, 8px, 0); }
-            to { opacity: 1; transform: translate3d(0, 0, 0); }
+            to { opacity: 1; transform: none; }
         }
 
         .animate-fade-in {
-            animation: adminFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: adminFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
         }
 
         .theme-icon-sun { display: none; }
@@ -487,7 +487,7 @@
                 </button>
             </div>
 
-            <nav class="flex-1 p-4 overflow-y-auto">
+            <nav id="adminSidebarNav" class="flex-1 p-4 overflow-y-auto">
                 <a href="{{ route('admin.dashboard') }}"
                     class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px]">dashboard</span>
@@ -591,28 +591,10 @@
                     <span class="font-medium text-sm">Ringkasan SPK</span>
                 </a>
 
-                <a href="{{ route('dss.topsis') }}"
-                    class="sidebar-link {{ request()->routeIs('dss.topsis') ? 'active' : 'text-on-surface-var' }}">
-                    <span class="material-symbols-outlined text-[20px]">calculate</span>
-                    <span class="font-medium text-sm">Matriks TOPSIS</span>
-                </a>
-
-                <a href="{{ route('dss.simulation') }}"
-                    class="sidebar-link {{ request()->routeIs('dss.simulation') ? 'active' : 'text-on-surface-var' }}">
-                    <span class="material-symbols-outlined text-[20px]">tune</span>
-                    <span class="font-medium text-sm">Simulasi Bobot</span>
-                </a>
-
-                <a href="{{ route('dss.criteria.index') }}"
-                    class="sidebar-link {{ request()->routeIs('dss.criteria.*') ? 'active' : 'text-on-surface-var' }}">
-                    <span class="material-symbols-outlined text-[20px]">rule</span>
-                    <span class="font-medium text-sm">Kriteria &amp; Bobot</span>
-                </a>
-
-                <a href="{{ route('dss.alternatives.index') }}"
-                    class="sidebar-link {{ request()->routeIs('dss.alternatives.*') ? 'active' : 'text-on-surface-var' }}">
-                    <span class="material-symbols-outlined text-[20px]">verified_user</span>
-                    <span class="font-medium text-sm">Mitra Asuransi</span>
+                <a href="{{ route('dss.custom') }}"
+                    class="sidebar-link {{ request()->routeIs('dss.custom', 'dss.topsis', 'dss.simulation', 'dss.criteria.*', 'dss.alternatives.*') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px] shrink-0">tune</span>
+                    <span class="font-medium text-sm leading-snug">Kustom Sistem Pendukung Keputusan</span>
                 </a>
 
                 <a href="{{ route('dss.reports.index') }}"
@@ -621,6 +603,17 @@
                     <span class="font-medium text-sm">Laporan &amp; Snapshot</span>
                 </a>
             </nav>
+            <script>
+                (function () {
+                    try {
+                        var nav = document.getElementById('adminSidebarNav');
+                        var savedTop = sessionStorage.getItem('em_admin_sidebar_scroll');
+                        if (nav && savedTop !== null) {
+                            nav.scrollTop = parseInt(savedTop, 10) || 0;
+                        }
+                    } catch (e) {}
+                })();
+            </script>
 
             <!-- User Profile & Logout -->
             <div class="p-4 border-t border-outline-variant/40 shrink-0">
@@ -725,6 +718,8 @@
         </div>
     </div>
 
+    @stack('modals')
+
     <script>
         (function () {
             function applyTheme(theme) {
@@ -753,11 +748,56 @@
                 }
             });
 
-            // Mobile Sidebar Drawer
+            // Mobile Sidebar Drawer & Pertahankan Posisi Scroll Sidebar
             var sidebar = document.getElementById('adminSidebar');
+            var sidebarNav = document.getElementById('adminSidebarNav');
             var backdrop = document.getElementById('sidebarBackdrop');
             var openBtn = document.getElementById('openSidebarBtn');
             var closeBtn = document.getElementById('closeSidebarBtn');
+            var SIDEBAR_SCROLL_KEY = 'em_admin_sidebar_scroll';
+
+            function saveSidebarScroll() {
+                if (!sidebarNav) return;
+                try {
+                    sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(sidebarNav.scrollTop));
+                } catch (e) {}
+            }
+
+            function restoreSidebarScroll() {
+                if (!sidebarNav) return;
+                try {
+                    var saved = sessionStorage.getItem(SIDEBAR_SCROLL_KEY);
+                    if (saved !== null) {
+                        sidebarNav.scrollTop = parseInt(saved, 10) || 0;
+                    } else {
+                        var activeLink = sidebarNav.querySelector('.sidebar-link.active');
+                        if (activeLink && typeof activeLink.scrollIntoView === 'function') {
+                            activeLink.scrollIntoView({ block: 'nearest' });
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (sidebarNav) {
+                restoreSidebarScroll();
+
+                var scrollTicking = false;
+                sidebarNav.addEventListener('scroll', function () {
+                    if (!scrollTicking) {
+                        requestAnimationFrame(function () {
+                            saveSidebarScroll();
+                            scrollTicking = false;
+                        });
+                        scrollTicking = true;
+                    }
+                }, { passive: true });
+
+                sidebarNav.querySelectorAll('a.sidebar-link').forEach(function (link) {
+                    link.addEventListener('click', saveSidebarScroll);
+                });
+
+                window.addEventListener('beforeunload', saveSidebarScroll);
+            }
 
             function openSidebar() {
                 if (!sidebar || !backdrop) return;
@@ -765,6 +805,7 @@
                 backdrop.classList.remove('opacity-0', 'pointer-events-none');
                 backdrop.classList.add('opacity-100');
                 document.body.style.overflow = 'hidden';
+                restoreSidebarScroll();
             }
 
             function closeSidebar() {

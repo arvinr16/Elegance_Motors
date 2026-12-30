@@ -4,16 +4,19 @@ namespace Database\Seeders;
 
 use App\Models\Alternative;
 use App\Models\Criterion;
+use App\Models\DecisionLog;
+use App\Models\DssPeriod;
 use App\Models\Evaluation;
+use App\Services\TopsisService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class DssBaselineSeeder extends Seeder
 {
     /**
-     * Exact baseline criteria from keteranganProjek_v1.txt.
-     * Note: Raw metrics (days, %, units) are already converted into 1-5 "higher is better" scores,
-     * so ALL criteria are treated as BENEFIT in TOPSIS to avoid inverted cost/benefit logic.
+     * Kriteria acuan standar Elegance Motors.
+     * Seluruh indikator mentah dikonversi ke skala skor 1-5 (semakin tinggi semakin baik),
+     * sehingga semua kriteria bertipe BENEFIT agar konsisten pada perhitungan TOPSIS.
      */
     public static function baselineCriteria(): array
     {
@@ -74,8 +77,7 @@ class DssBaselineSeeder extends Seeder
     }
 
     /**
-     * Exact 15 validated alternatives from keteranganProjek_v1.txt.
-     * Source: Statistik IKNB OJK (2023), Annual Reports (2023-2024), Honggowibowo et al. (2025).
+     * 15 alternatif acuan terverifikasi OJK / IKNB.
      */
     public static function baselineAlternatives(): array
     {
@@ -100,27 +102,77 @@ class DssBaselineSeeder extends Seeder
 
     public function run(): void
     {
-        self::seedBaseline();
+        $activePeriod = self::ensureDefaultPeriod();
+        self::seedBaseline($activePeriod);
+        self::seedHistoricalSamplePeriod();
     }
 
-    public static function seedBaseline(): void
+    public static function ensureDefaultPeriod(): DssPeriod
     {
-        DB::transaction(function () {
-            // Upsert criteria
+        $period = DssPeriod::query()->where('code', '2026-12')->first()
+            ?? DssPeriod::getActive()
+            ?? DssPeriod::ordered()->first();
+
+        if ($period) {
+            return $period;
+        }
+
+        return DssPeriod::create([
+            'name' => 'Desember 2026',
+            'code' => '2026-12',
+            'year' => 2026,
+            'month' => 12,
+            'status' => 'active',
+            'notes' => 'Periode evaluasi aktif saat ini — racikan acuan resmi mitra asuransi Elegance Motors.',
+        ]);
+    }
+
+    /**
+     * Isi 4 kriteria acuan saja untuk periode baru dengan mode mulai kosong (kustom penuh).
+     */
+    public static function seedBaselineCriteriaOnly(DssPeriod $period): void
+    {
+        DB::transaction(function () use ($period) {
+            foreach (self::baselineCriteria() as $item) {
+                Criterion::updateOrCreate(
+                    [
+                        'period_id' => $period->id,
+                        'code' => $item['code'],
+                    ],
+                    array_merge($item, ['period_id' => $period->id])
+                );
+            }
+        });
+    }
+
+    /**
+     * Isi 4 kriteria + 15 alternatif acuan OJK ke dalam periode tertentu.
+     */
+    public static function seedBaseline(?DssPeriod $period = null): void
+    {
+        $targetPeriod = $period ?? self::ensureDefaultPeriod();
+
+        DB::transaction(function () use ($targetPeriod) {
             $criteriaMap = [];
             foreach (self::baselineCriteria() as $item) {
                 $criterion = Criterion::updateOrCreate(
-                    ['code' => $item['code']],
-                    $item
+                    [
+                        'period_id' => $targetPeriod->id,
+                        'code' => $item['code'],
+                    ],
+                    array_merge($item, ['period_id' => $targetPeriod->id])
                 );
                 $criteriaMap[$criterion->code] = $criterion->id;
             }
 
-            // Upsert alternatives & evaluations
             foreach (self::baselineAlternatives() as $index => $alt) {
                 $alternative = Alternative::updateOrCreate(
-                    ['code' => $alt['code']],
                     [
+                        'period_id' => $targetPeriod->id,
+                        'code' => $alt['code'],
+                    ],
+                    [
+                        'period_id' => $targetPeriod->id,
                         'name' => $alt['name'],
                         'short_description' => $alt['desc'],
                         'ojk_license_number' => 'Terdaftar & Diawasi OJK (IKNB Asuransi Umum)',
@@ -146,18 +198,142 @@ class DssBaselineSeeder extends Seeder
                 }
             }
         });
+
+        TopsisService::clearPublicPartnersCache();
     }
 
     /**
-     * Full reset to the exact 4 criteria and 15 baseline alternatives.
+     * Tambahkan contoh periode histori November 2026 (Tidak Aktif) agar Owner bisa langsung
+     * menguji perbandingan riwayat periode November 2026 vs Desember 2026.
+     */
+    public static function seedHistoricalSamplePeriod(): void
+    {
+        if (DssPeriod::where('code', '2026-11')->exists()) {
+            return;
+        }
+
+        $novPeriod = null;
+
+        DB::transaction(function () use (&$novPeriod) {
+            $novPeriod = DssPeriod::create([
+                'name' => 'November 2026',
+                'code' => '2026-11',
+                'year' => 2026,
+                'month' => 11,
+                'status' => 'inactive',
+                'notes' => 'Evaluasi periode November 2026 dengan fokus utama pada kecepatan klaim (40%) sebelum penyesuaian komisi akhir tahun.',
+            ]);
+
+            $novWeights = [
+                'C1' => 0.40,
+                'C2' => 0.30,
+                'C3' => 0.15,
+                'C4' => 0.15,
+            ];
+
+            $criteriaMap = [];
+            foreach (self::baselineCriteria() as $item) {
+                $item['weight'] = $novWeights[$item['code']] ?? $item['weight'];
+                $criterion = Criterion::create(array_merge($item, ['period_id' => $novPeriod->id]));
+                $criteriaMap[$criterion->code] = $criterion->id;
+            }
+
+            // Sedikit variasi racikan histori November 2026 (misal Adira komisi 3, Astra 4, Tugu 3, AXA 4)
+            $novOverrides = [
+                'A1' => ['C3' => 4],
+                'A2' => ['C3' => 3],
+                'A3' => ['C3' => 3, 'official' => false],
+                'A8' => ['C1' => 5, 'C3' => 4, 'official' => true],
+                'A13' => ['C2' => 3],
+            ];
+
+            foreach (self::baselineAlternatives() as $index => $alt) {
+                $override = $novOverrides[$alt['code']] ?? [];
+                $isOfficial = array_key_exists('official', $override) ? $override['official'] : $alt['official'];
+
+                $alternative = Alternative::create([
+                    'period_id' => $novPeriod->id,
+                    'code' => $alt['code'],
+                    'name' => $alt['name'],
+                    'short_description' => $alt['desc'],
+                    'ojk_license_number' => 'Terdaftar & Diawasi OJK (IKNB Asuransi Umum)',
+                    'ojk_verified' => true,
+                    'data_source' => 'Evaluasi Periode Nov 2026',
+                    'is_active' => true,
+                    'is_official_partner' => $isOfficial,
+                    'sort_order' => $index + 1,
+                ]);
+
+                foreach ($alt['scores'] as $criterionCode => $score) {
+                    $finalScore = $override[$criterionCode] ?? $score;
+                    Evaluation::create([
+                        'alternative_id' => $alternative->id,
+                        'criterion_id' => $criteriaMap[$criterionCode],
+                        'score' => $finalScore,
+                        'notes' => 'Skor evaluasi periode November 2026',
+                    ]);
+                }
+            }
+        });
+
+        if ($novPeriod) {
+            $topsis = app(TopsisService::class);
+            $result = $topsis->calculate(null, true, $novPeriod);
+            if ($result['is_valid'] && !empty($result['rankings'])) {
+                $weightsSnapshot = [];
+                foreach ($result['criteria'] as $crit) {
+                    $weightsSnapshot[] = [
+                        'code' => $crit->code,
+                        'name' => $crit->name,
+                        'weight' => round($result['weights'][$crit->id], 4),
+                        'type' => $crit->type,
+                    ];
+                }
+                $resultsSnapshot = [];
+                foreach ($result['rankings'] as $row) {
+                    $resultsSnapshot[] = [
+                        'rank' => $row['rank'],
+                        'code' => $row['code'],
+                        'name' => $row['name'],
+                        'd_plus' => round($row['d_plus'], 6),
+                        'd_minus' => round($row['d_minus'], 6),
+                        'preference' => round($row['preference'], 6),
+                        'tier_label' => $row['tier_label'],
+                        'is_official_partner' => $row['is_official_partner'],
+                    ];
+                }
+                $top = $result['rankings'][0];
+                DecisionLog::create([
+                    'period_id' => $novPeriod->id,
+                    'title' => 'Keputusan Mitra Asuransi — Periode November 2026',
+                    'notes' => 'Arsip final evaluasi bulan November 2026 sebelum penyesuaian komposisi bobot Desember 2026.',
+                    'weights_snapshot' => $weightsSnapshot,
+                    'results_snapshot' => $resultsSnapshot,
+                    'top_alternative_code' => $top['code'],
+                    'top_alternative_name' => $top['name'],
+                    'top_preference_score' => round($top['preference'], 6),
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Pulihkan satu periode tertentu ke 4 kriteria dan 15 alternatif acuan OJK tanpa mengganggu periode lain.
+     */
+    public static function resetPeriodToBaseline(DssPeriod $period): void
+    {
+        DB::transaction(function () use ($period) {
+            Alternative::where('period_id', $period->id)->delete();
+            Criterion::where('period_id', $period->id)->delete();
+            self::seedBaseline($period);
+        });
+    }
+
+    /**
+     * Kompatibilitas lama: reset periode aktif ke data acuan.
      */
     public static function resetAllToBaseline(): void
     {
-        DB::transaction(function () {
-            Evaluation::query()->delete();
-            Alternative::query()->delete();
-            Criterion::query()->delete();
-            self::seedBaseline();
-        });
+        self::resetPeriodToBaseline(self::ensureDefaultPeriod());
     }
 }

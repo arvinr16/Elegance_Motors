@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Alternative;
 use App\Models\Criterion;
+use App\Models\DssPeriod;
 use App\Models\Evaluation;
 use App\Models\Message;
 use App\Services\TopsisService;
@@ -29,8 +30,10 @@ class AppServiceProvider extends ServiceProvider
         date_default_timezone_set(config('app.timezone', 'Asia/Jakarta'));
         Carbon::setLocale(config('app.locale', 'id'));
 
-        // Bersihkan cache mitra resmi publik saat data SPK TOPSIS berubah
+        // Bersihkan cache mitra resmi publik saat data SPK TOPSIS atau periode berubah
         $clearPartners = static fn () => TopsisService::clearPublicPartnersCache();
+        DssPeriod::saved($clearPartners);
+        DssPeriod::deleted($clearPartners);
         Alternative::saved($clearPartners);
         Alternative::deleted($clearPartners);
         Criterion::saved($clearPartners);

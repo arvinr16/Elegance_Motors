@@ -1,35 +1,49 @@
 @extends('admin.layouts.app')
-@section('title', 'DSS Dashboard')
-@section('page-title', 'DSS — Mitra Asuransi (TOPSIS)')
+@section('title', 'Ringkasan SPK — ' . $selectedPeriod->name)
+@section('page-title', 'Ringkasan SPK Periode (TOPSIS)')
 
 @section('content')
-{{-- Executive Hero Banner --}}
+{{-- Bar Pemilih Periode & Manajemen Cepat --}}
+@include('dss.partials.period-bar', [
+    'targetRoute' => 'dss.dashboard',
+    'extraParams' => [],
+])
+
+{{-- Executive Hero Banner untuk Periode Terpilih --}}
 <section class="admin-card p-6 sm:p-8 mb-6 border-l-4 border-l-metallic-start relative overflow-hidden">
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-center relative z-10">
         <div class="xl:col-span-7">
-            <div class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-metallic-start mb-2">
-                <span>Decision Support System</span>
+            <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-metallic-start mb-2">
+                <span>Ringkasan SPK Periode</span>
                 <span>&bull;</span>
-                <span>Metode TOPSIS</span>
+                <span>{{ $selectedPeriod->name }}</span>
+                <span>&bull;</span>
+                <span class="{{ $selectedPeriod->isActive() ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400' }}">
+                    {{ $selectedPeriod->status_label }}
+                </span>
             </div>
             <h1 class="font-display text-2xl sm:text-3xl font-bold text-primary mb-2">
-                Optimalisasi Mitra Asuransi Kendaraan <span class="text-metallic-start">Elegance Motors</span>
+                Keputusan Mitra Asuransi — <span class="text-metallic-start">{{ $selectedPeriod->name }}</span>
             </h1>
             <p class="text-sm text-on-surface-var leading-relaxed mb-5 max-w-2xl">
-                Evaluasi objektif berbasis referensi OJK &amp; performa layanan purna jual untuk menentukan perusahaan asuransi rekanan terbaik — menyeimbangkan <strong class="text-primary">profit komisi kemitraan</strong> dan <strong class="text-primary">reputasi layanan klaim pelanggan</strong>.
+                {{ $selectedPeriod->notes ?: 'Evaluasi objektif berbasis referensi OJK & performa layanan purna jual untuk menentukan perusahaan asuransi rekanan terbaik — menyeimbangkan profit komisi kemitraan dan reputasi layanan klaim pelanggan.' }}
             </p>
             <div class="flex flex-wrap gap-2.5">
-                <a href="{{ route('dss.topsis') }}" class="btn-metallic px-5 py-2.5 text-xs inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[17px]">calculate</span>
-                    <span>6 Tahap TOPSIS</span>
-                </a>
-                <a href="{{ route('dss.simulation') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
+                <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'topsis']) }}" class="btn-metallic px-5 py-2.5 text-xs inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[17px]">tune</span>
+                    <span>Kustom Racikan Periode Ini</span>
+                </a>
+                <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'simulation']) }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[17px]">science</span>
                     <span>Simulasi Bobot</span>
                 </a>
-                <a href="{{ route('dss.reports.export-csv') }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
+                <a href="{{ route('dss.reports.export-csv', ['period' => $selectedPeriod->id]) }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[17px]">download</span>
                     <span>Export CSV</span>
+                </a>
+                <a href="{{ route('dss.reports.print', ['period' => $selectedPeriod->id]) }}" target="_blank" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[17px]">print</span>
+                    <span>Cetak A4</span>
                 </a>
             </div>
         </div>
@@ -39,7 +53,7 @@
                 <div class="p-5 sm:p-6 rounded-xl bg-surface-container-mid border border-metallic-start/30">
                     <div class="flex items-center justify-between gap-2 mb-2">
                         <span class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-metallic-start text-white font-bold">
-                            Rekomendasi Terbaik #1
+                            Juara #1 &bull; {{ $selectedPeriod->name }}
                         </span>
                         <span class="font-mono text-xs text-outline">Kode {{ $topPartner['code'] }}</span>
                     </div>
@@ -63,17 +77,29 @@
                     </div>
                 </div>
             </div>
+        @else
+            <div class="xl:col-span-5">
+                <div class="p-5 sm:p-6 rounded-xl bg-surface-container-mid border border-outline-variant/40 text-center">
+                    <span class="material-symbols-outlined text-3xl text-outline mb-2 block">inventory_2</span>
+                    <div class="font-display font-bold text-primary mb-1">Racikan Periode Masih Kosong</div>
+                    <p class="text-xs text-on-surface-var mb-4">Tambahkan alternatif asuransi dari Katalog OJK atau input manual pada periode {{ $selectedPeriod->name }}.</p>
+                    <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives']) }}" class="btn-metallic px-5 py-2 text-xs inline-block">
+                        Isi Racikan Asuransi
+                    </a>
+                </div>
+            </div>
         @endif
     </div>
 </section>
 
-{{-- KPI Summary Strip --}}
+{{-- KPI Summary Strip untuk Periode Terpilih --}}
 <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
     <div class="admin-card p-5">
-        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Peringkat #1 Saat Ini</div>
+        <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Peringkat #1 &amp; Rata-Rata V</div>
         <div class="font-display text-xl font-bold text-primary truncate">{{ $topPartner['name'] ?? '—' }}</div>
         <div class="text-xs text-on-surface-var mt-1">
-            Skor V = <strong class="text-metallic-start font-mono">{{ $topPartner ? number_format($topPartner['preference'], 3) : '0.000' }}</strong> (Skala 0–1)
+            V #1 = <strong class="text-metallic-start font-mono">{{ $topPartner ? number_format($topPartner['preference'], 3) : '0.000' }}</strong>
+            &bull; Rata-rata = <strong class="text-primary font-mono">{{ number_format($avgPreference, 3) }}</strong>
         </div>
     </div>
 
@@ -82,38 +108,45 @@
         <div class="font-display text-2xl font-bold text-primary">
             {{ $activeAlternatives }} <span class="text-sm font-normal text-outline">/ {{ $totalAlternatives }}</span>
         </div>
-        <div class="text-xs text-on-surface-var mt-1">Aktif dihitung dalam matriks TOPSIS</div>
+        <div class="text-xs text-on-surface-var mt-1">Aktif dihitung pada periode {{ $selectedPeriod->name }}</div>
     </div>
 
     <div class="admin-card p-5">
         <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Kriteria &amp; Total Bobot</div>
         <div class="font-display text-2xl font-bold text-primary">{{ $result['criteria']->count() }} Kriteria</div>
         <div class="text-xs text-on-surface-var mt-1">
-            Total Bobot = <strong class="text-primary">{{ number_format(($result['total_weight'] ?? 0) * 100, 0) }}%</strong> (Semua Benefit)
+            Total Bobot = <strong class="{{ abs(($result['total_weight'] ?? 0) - 1.0) <= 0.01 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400' }}">{{ number_format(($result['total_weight'] ?? 0) * 100, 1) }}%</strong>
         </div>
     </div>
 
     <div class="admin-card p-5">
         <div class="font-mono text-[11px] uppercase text-outline mb-1.5">Mitra Resmi Terpilih</div>
-        <div class="font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ $officialPartnersCount }} Mitra</div>
-        <div class="text-xs text-on-surface-var mt-1">Tampil otomatis di halaman publik Web Profile</div>
+        <div class="font-display text-2xl font-bold {{ $selectedPeriod->isActive() ? 'text-emerald-600 dark:text-emerald-400' : 'text-primary' }}">
+            {{ $officialPartnersCount }} Mitra
+        </div>
+        <div class="text-xs text-on-surface-var mt-1">
+            {{ $selectedPeriod->isActive() ? 'Tampil aktif di Web Profile publik' : 'Tersimpan sebagai histori (periode tidak aktif)' }}
+        </div>
     </div>
 </section>
 
 @if (!$result['is_valid'])
-    <div class="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-400 text-sm">
-        {{ $result['error'] }}
+    <div class="p-5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span>{{ $result['error'] }}</span>
+        <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives']) }}" class="btn-metallic px-4 py-2 text-xs shrink-0 text-center">
+            Tambah Asuransi di Periode Ini
+        </a>
     </div>
 @else
-    {{-- Top 3 Podium Recommendations --}}
+    {{-- Top 3 Podium Rekomendasi --}}
     <section class="mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-                <h2 class="font-display text-lg sm:text-xl font-bold text-primary">Top 3 Mitra Asuransi Terbaik (Podium Rekomendasi)</h2>
-                <p class="text-xs sm:text-sm text-on-surface-var">Kandidat prioritas untuk kerja sama MoU resmi layanan purna jual Elegance Motors.</p>
+                <h2 class="font-display text-lg sm:text-xl font-bold text-primary">Top 3 Mitra Asuransi — {{ $selectedPeriod->name }}</h2>
+                <p class="text-xs sm:text-sm text-on-surface-var">Kandidat prioritas tertinggi berdasarkan racikan bobot &amp; penilaian periode ini.</p>
             </div>
-            <a href="{{ route('dss.alternatives.index') }}" class="btn-ghost px-4 py-2 text-xs font-semibold w-fit">
-                Kelola Data Alternatif
+            <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives']) }}" class="btn-ghost px-4 py-2 text-xs font-semibold w-fit">
+                Kustom Alternatif Periode Ini
             </a>
         </div>
 
@@ -151,7 +184,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-4 gap-2 mb-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
                         @foreach ($result['criteria'] as $crit)
                             @php $sc = (int) ($item['scores'][$crit->id] ?? 0); @endphp
                             <div class="text-center p-2 rounded-lg bg-surface-container-mid border border-outline-variant/25">
@@ -165,7 +198,7 @@
                         @csrf
                         @method('PATCH')
                         <button type="submit" class="w-full py-2.5 px-4 rounded-lg text-xs font-bold transition-colors {{ $item['is_official_partner'] ? 'btn-metallic text-white' : 'btn-ghost' }}">
-                            {{ $item['is_official_partner'] ? '★ Terpilih: Mitra Resmi Showroom' : '+ Tetapkan Mitra Resmi' }}
+                            {{ $item['is_official_partner'] ? '★ Terpilih: Mitra Resmi Periode Ini' : '+ Tetapkan Mitra Resmi' }}
                         </button>
                     </form>
                 </div>
@@ -173,11 +206,14 @@
         </div>
     </section>
 
-    {{-- Visual Analytics Charts --}}
+    {{-- Baris Grafik Statistik 1: Bar Preferensi + Radar Top 3 --}}
     <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 mb-6">
         <div class="admin-card p-5 sm:p-6 xl:col-span-7">
-            <h2 class="font-display text-base sm:text-lg font-bold text-primary">Grafik Peringkat Nilai Preferensi (V)</h2>
-            <p class="text-xs text-on-surface-var mb-4">Semakin mendekati 1.000, semakin optimal bagi bisnis &amp; layanan after-sales showroom.</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <h2 class="font-display text-base sm:text-lg font-bold text-primary">Grafik Nilai Preferensi (V) — {{ $selectedPeriod->name }}</h2>
+                <span class="font-mono text-[10px] px-2.5 py-0.5 rounded bg-surface-container-mid text-outline">{{ count($result['rankings']) }} Alternatif</span>
+            </div>
+            <p class="text-xs text-on-surface-var mb-4">Semakin mendekati 1.000, semakin optimal bagi bisnis &amp; layanan purna jual showroom.</p>
             <div class="relative h-[380px] sm:h-[420px]">
                 <canvas id="topsisBarChart"></canvas>
             </div>
@@ -185,14 +221,14 @@
 
         <div class="admin-card p-5 sm:p-6 xl:col-span-5 flex flex-col">
             <h2 class="font-display text-base sm:text-lg font-bold text-primary">Komparasi Profil Top 3 Mitra</h2>
-            <p class="text-xs text-on-surface-var mb-4">Perbandingan skor C1–C4 (skala 1–5) pada tiga kandidat tertinggi.</p>
+            <p class="text-xs text-on-surface-var mb-4">Perbandingan skor per kriteria (skala 1–5) pada periode {{ $selectedPeriod->name }}.</p>
             <div class="relative h-[280px] sm:h-[310px]">
                 <canvas id="topsisRadarChart"></canvas>
             </div>
             <div class="flex flex-wrap gap-1.5 mt-4">
                 @foreach ($result['criteria'] as $crit)
                     <span class="font-mono text-[10px] px-2.5 py-1 rounded bg-surface-container-mid border border-outline-variant/30 text-on-surface-var">
-                        <strong class="text-primary">{{ $crit->code }}</strong>: {{ $crit->name }}
+                        <strong class="text-primary">{{ $crit->code }}</strong>: {{ $crit->name }} ({{ number_format(($result['weights'][$crit->id] ?? $crit->weight) * 100, 0) }}%)
                     </span>
                 @endforeach
             </div>
@@ -202,16 +238,198 @@
         </div>
     </section>
 
-    {{-- Complete Ranking Table --}}
+    {{-- Baris Grafik Statistik 2: Distribusi Bobot & Kategori + Tren Antar Periode --}}
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-5 mb-6">
+        <div class="admin-card p-5 sm:p-6 xl:col-span-5 flex flex-col justify-between">
+            <div>
+                <h2 class="font-display text-base sm:text-lg font-bold text-primary">Komposisi Bobot &amp; Sebaran Rekomendasi</h2>
+                <p class="text-xs text-on-surface-var mb-4">Proporsi bobot racikan periode {{ $selectedPeriod->name }} beserta distribusi kategori hasil.</p>
+                <div class="relative h-[220px] mb-5">
+                    <canvas id="weightDoughnutChart"></canvas>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-outline-variant/30">
+                <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                    <div class="font-mono text-[10px] text-emerald-700 dark:text-emerald-400 uppercase">Sangat Direkom.</div>
+                    <div class="font-display text-xl font-bold text-primary mt-0.5">{{ $tierCounts['priority'] }}</div>
+                </div>
+                <div class="p-3 rounded-lg bg-sky-500/10 border border-sky-500/20">
+                    <div class="font-mono text-[10px] text-sky-700 dark:text-sky-400 uppercase">Direkomendasikan</div>
+                    <div class="font-display text-xl font-bold text-primary mt-0.5">{{ $tierCounts['recommended'] }}</div>
+                </div>
+                <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                    <div class="font-mono text-[10px] text-amber-700 dark:text-amber-300 uppercase">Dipertimbangkan</div>
+                    <div class="font-display text-xl font-bold text-primary mt-0.5">{{ $tierCounts['consider'] }}</div>
+                </div>
+                <div class="p-3 rounded-lg bg-red-500/10 border border-red-500/20">
+                    <div class="font-mono text-[10px] text-red-700 dark:text-red-400 uppercase">Kurang Direkom.</div>
+                    <div class="font-display text-xl font-bold text-primary mt-0.5">{{ $tierCounts['warning'] }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-card p-5 sm:p-6 xl:col-span-7 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <h2 class="font-display text-base sm:text-lg font-bold text-primary">Statistik Tren Keputusan Antar Periode</h2>
+                <span class="font-mono text-[10px] px-2.5 py-0.5 rounded bg-surface-container-mid text-outline">{{ count($periodSummaries) }} Periode Tersimpan</span>
+            </div>
+            <p class="text-xs text-on-surface-var mb-4">Perbandingan skor preferensi tertinggi (Juara #1) dan rata-rata skor V dari waktu ke waktu.</p>
+            <div class="relative flex-1 min-h-[260px] sm:min-h-[300px]">
+                <canvas id="periodTrendChart"></canvas>
+            </div>
+        </div>
+    </section>
+@endif
+
+{{-- Riwayat Seluruh Periode Keputusan Owner --}}
+<section class="admin-card overflow-hidden mb-6">
+    <div class="p-5 sm:p-6 border-b border-outline-variant/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h2 class="font-display text-lg font-bold text-primary">Riwayat Periode Keputusan SPK Owner</h2>
+            <p class="text-xs text-on-surface-var">Pilih periode mana saja (misal November 2026 vs Desember 2026) untuk melihat histori racikan, grafik, atau mengubah statusnya.</p>
+        </div>
+        <button type="button" onclick="openCreatePeriodModal()" class="btn-metallic px-4 py-2 text-xs inline-flex items-center gap-1.5 w-fit">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            <span>Tambah Periode Baru</span>
+        </button>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="admin-table w-full min-w-[860px]">
+            <thead>
+                <tr>
+                    <th>Periode Keputusan</th>
+                    <th class="text-center">Status</th>
+                    <th>Juara #1 Periode</th>
+                    <th class="text-right">Skor V #1</th>
+                    <th class="text-center">Alternatif</th>
+                    <th>Mitra Resmi Terpilih</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($periodSummaries as $summary)
+                    @php
+                        $p = $summary['period'];
+                        $isViewing = $p->id === $selectedPeriod->id;
+                    @endphp
+                    <tr class="{{ $isViewing ? 'bg-metallic-start/5' : '' }}">
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <span class="font-display font-bold text-primary">{{ $p->name }}</span>
+                                @if ($isViewing)
+                                    <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-metallic-start/15 text-metallic-start font-bold">Sedang Dilihat</span>
+                                @endif
+                            </div>
+                            @if ($p->notes)
+                                <div class="text-xs text-on-surface-var mt-0.5">{{ \Illuminate\Support\Str::limit($p->notes, 75) }}</div>
+                            @endif
+                        </td>
+                        <td class="text-center">
+                            <form action="{{ route('dss.periods.toggle-status', $p) }}" method="POST" class="inline">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                        title="Klik untuk mengubah status Aktif / Tidak Aktif"
+                                        class="font-mono text-[10px] px-3 py-1 rounded-full cursor-pointer font-bold transition-colors {{ $p->isActive() ? 'badge-available' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-emerald-500/15 hover:text-emerald-600' }}">
+                                    {{ $p->status_label }}
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            @if ($summary['top_name'])
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-metallic-start/15 text-metallic-start font-bold mr-1">{{ $summary['top_code'] }}</span>
+                                <span class="font-semibold text-primary">{{ $summary['top_name'] }}</span>
+                            @else
+                                <span class="text-xs text-outline">Belum ada data</span>
+                            @endif
+                        </td>
+                        <td class="text-right font-mono text-xs font-bold text-metallic-start">
+                            {{ $summary['is_valid'] ? number_format($summary['top_preference'], 3) : '—' }}
+                        </td>
+                        <td class="text-center font-mono text-xs text-on-surface-var">
+                            {{ $summary['active_alternatives_count'] }}/{{ $summary['total_alternatives_count'] }}
+                        </td>
+                        <td>
+                            @if (!empty($summary['official_partner_names']))
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach (array_slice($summary['official_partner_names'], 0, 3) as $partnerName)
+                                        <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-surface-container-mid border border-outline-variant/30 text-primary">
+                                            {{ $partnerName }}
+                                        </span>
+                                    @endforeach
+                                    @if (count($summary['official_partner_names']) > 3)
+                                        <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-surface-container-mid text-outline">
+                                            +{{ count($summary['official_partner_names']) - 3 }}
+                                        </span>
+                                    @endif
+                                </div>
+                            @else
+                                <span class="text-xs text-outline">Belum dipilih</span>
+                            @endif
+                        </td>
+                        <td class="text-right">
+                            <div class="flex justify-end flex-wrap gap-1.5">
+                                @if (!$isViewing)
+                                    <a href="{{ route('dss.dashboard', ['period' => $p->id]) }}" class="btn-edit">Lihat</a>
+                                @endif
+                                <a href="{{ route('dss.custom', ['period' => $p->id, 'tab' => 'topsis']) }}" class="btn-edit">Edit Data Periode</a>
+                                <button type="button"
+                                        onclick="openClonePeriodModal(this)"
+                                        data-url="{{ route('dss.periods.clone', $p) }}"
+                                        data-name="{{ $p->name }}"
+                                        class="btn-edit cursor-pointer"
+                                        title="Salin racikan periode ini ke periode baru">
+                                    Duplikasi
+                                </button>
+                                <button type="button"
+                                        onclick="openEditPeriodModal(this)"
+                                        data-url="{{ route('dss.periods.update', $p) }}"
+                                        data-name="{{ $p->name }}"
+                                        data-year="{{ $p->year }}"
+                                        data-month="{{ $p->month ?? '' }}"
+                                        data-status="{{ $p->status }}"
+                                        data-notes="{{ $p->notes ?? '' }}"
+                                        class="btn-edit cursor-pointer">
+                                    Edit Info Periode
+                                </button>
+                                @if (!$p->isActive() && $periods->count() > 1)
+                                    <button type="button"
+                                            class="btn-danger"
+                                            data-url="{{ route('dss.periods.destroy', $p) }}"
+                                            data-message='Yakin ingin menghapus periode "{{ $p->name }}" beserta seluruh racikan kriteria & alternatif asuransinya? Tindakan ini tidak dapat dibatalkan.'
+                                            onclick="confirmDelete(this.dataset.url, this.dataset.message)">
+                                        Hapus
+                                    </button>
+                                @else
+                                    <button type="button"
+                                            disabled
+                                            title="{{ $p->isActive() ? 'Nonaktifkan periode terlebih dahulu sebelum menghapus' : 'Minimal harus tersisa 1 periode' }}"
+                                            class="btn-edit opacity-45 cursor-not-allowed">
+                                        Hapus
+                                    </button>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{{-- Tabel Peringkat Lengkap Seluruh Alternatif Periode Terpilih --}}
+@if ($result['is_valid'])
     <section class="admin-card overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-outline-variant/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-                <h2 class="font-display text-lg font-bold text-primary">Peringkat Lengkap Seluruh Alternatif Asuransi</h2>
-                <p class="text-xs text-on-surface-var">Urutan keputusan final berdasarkan perhitungan TOPSIS real-time.</p>
+                <h2 class="font-display text-lg font-bold text-primary">Peringkat Lengkap Alternatif — {{ $selectedPeriod->name }}</h2>
+                <p class="text-xs text-on-surface-var">Urutan keputusan final berdasarkan perhitungan TOPSIS real-time periode ini.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('dss.topsis') }}" class="btn-ghost px-3.5 py-2 text-xs font-semibold">Audit Rumus TOPSIS</a>
-                <a href="{{ route('dss.reports.index') }}" class="btn-metallic px-4 py-2 text-xs">Arsipkan Snapshot</a>
+                <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'topsis']) }}" class="btn-ghost px-3.5 py-2 text-xs font-semibold">Audit 6 Tahap TOPSIS</a>
+                <a href="{{ route('dss.reports.index', ['period' => $selectedPeriod->id]) }}" class="btn-metallic px-4 py-2 text-xs">Arsipkan Snapshot</a>
             </div>
         </div>
 
@@ -287,7 +505,7 @@
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit"
-                                            title="Klik untuk mengubah status Mitra Resmi di Web Profile"
+                                            title="Klik untuk mengubah status Mitra Resmi pada periode ini"
                                             class="font-mono text-[11px] px-3 py-1 rounded-full transition-colors cursor-pointer {{ $row['is_official_partner'] ? 'bg-metallic-start text-white font-bold' : 'bg-surface-container-high text-on-surface-var hover:text-primary' }}">
                                         {{ $row['is_official_partner'] ? '★ Mitra Resmi' : '☆ Kandidat' }}
                                     </button>
@@ -300,6 +518,9 @@
         </div>
     </section>
 @endif
+
+{{-- Modal Buat & Edit Periode --}}
+@include('dss.partials.period-modals', ['periodRedirectTo' => 'dashboard'])
 @endsection
 
 @push('scripts')
@@ -313,9 +534,18 @@
         var rawBarColors = @json($chartColors);
         var rawRadarLabels = @json($radarLabels);
         var rawRadarDatasets = @json($radarDatasets);
+        var rawWeightLabels = @json($weightChartLabels);
+        var rawWeightValues = @json($weightChartValues);
+        var rawWeightColors = @json($weightChartColors);
+        var rawTrendLabels = @json($trendLabels);
+        var rawTrendTopScores = @json($trendTopScores);
+        var rawTrendAvgScores = @json($trendAvgScores);
+        var rawTrendTopNames = @json($trendTopNames);
 
         var barChartInstance = null;
         var radarChartInstance = null;
+        var weightChartInstance = null;
+        var trendChartInstance = null;
 
         function buildCompactBarLabel(lbl) {
             var parts = lbl.split(' - ');
@@ -346,9 +576,11 @@
 
             if (barChartInstance) barChartInstance.destroy();
             if (radarChartInstance) radarChartInstance.destroy();
+            if (weightChartInstance) weightChartInstance.destroy();
+            if (trendChartInstance) trendChartInstance.destroy();
 
             var barCtx = document.getElementById('topsisBarChart');
-            if (barCtx) {
+            if (barCtx && rawBarLabels.length > 0) {
                 barChartInstance = new Chart(barCtx, {
                     type: 'bar',
                     data: {
@@ -391,7 +623,7 @@
             }
 
             var radarCtx = document.getElementById('topsisRadarChart');
-            if (radarCtx) {
+            if (radarCtx && rawRadarLabels.length >= 3) {
                 radarChartInstance = new Chart(radarCtx, {
                     type: 'radar',
                     data: {
@@ -420,6 +652,107 @@
                     }
                 });
             }
+
+            var weightCtx = document.getElementById('weightDoughnutChart');
+            if (weightCtx && rawWeightLabels.length > 0) {
+                weightChartInstance = new Chart(weightCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: rawWeightLabels,
+                        datasets: [{
+                            data: rawWeightValues,
+                            backgroundColor: rawWeightColors.slice(0, rawWeightLabels.length),
+                            borderWidth: 2,
+                            borderColor: isDark ? '#1b1b1e' : '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: textColor, usePointStyle: true, boxWidth: 8, font: { size: 10.5 } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (ctx) { return ' Bobot: ' + Number(ctx.raw).toFixed(1) + '%'; }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            var trendCtx = document.getElementById('periodTrendChart');
+            if (trendCtx && rawTrendLabels.length > 0) {
+                trendChartInstance = new Chart(trendCtx, {
+                    type: rawTrendLabels.length > 1 ? 'line' : 'bar',
+                    data: {
+                        labels: rawTrendLabels,
+                        datasets: [
+                            {
+                                label: 'Skor V Juara #1',
+                                data: rawTrendTopScores,
+                                borderColor: '#e23644',
+                                backgroundColor: 'rgba(226, 54, 68, 0.16)',
+                                borderWidth: 2.5,
+                                tension: 0.3,
+                                fill: true,
+                                pointRadius: 5,
+                                pointBackgroundColor: '#e23644',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Rata-rata Skor V',
+                                data: rawTrendAvgScores,
+                                borderColor: '#38bdf8',
+                                backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                                borderWidth: 2,
+                                borderDash: [5, 4],
+                                tension: 0.3,
+                                fill: false,
+                                pointRadius: 4,
+                                pointBackgroundColor: '#38bdf8',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: textColor, usePointStyle: true, boxWidth: 8, font: { size: 11 } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    afterLabel: function (ctx) {
+                                        if (ctx.datasetIndex === 0 && rawTrendTopNames[ctx.dataIndex]) {
+                                            return ' Juara #1: ' + rawTrendTopNames[ctx.dataIndex];
+                                        }
+                                        return '';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: textColor, font: { size: 11 } }
+                            },
+                            y: {
+                                min: 0,
+                                max: 1,
+                                grid: { color: gridColor },
+                                ticks: { color: textColor, font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
         }
 
         renderCharts();
@@ -430,7 +763,6 @@
             resizeTimer = setTimeout(renderCharts, 150);
         });
 
-        // Re-render chart colors smoothly when White/Dark mode toggles
         var observer = new MutationObserver(function () { renderCharts(); });
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     })();
