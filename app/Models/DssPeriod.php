@@ -183,6 +183,7 @@ class DssPeriod extends Model
             foreach ($sourceAlternatives as $alt) {
                 $newAlt = Alternative::create([
                     'period_id' => $this->id,
+                    'ojk_reference_id' => $alt->ojk_reference_id,
                     'code' => $alt->code,
                     'name' => $alt->name,
                     'short_description' => $alt->short_description,

@@ -29,6 +29,9 @@ class AlternativeController extends Controller
         return redirect()->route('dss.custom', $params);
     }
 
+    /**
+     * Form Penilaian Manual Asuransi (terpisah dari halaman Master Asuransi).
+     */
     public function create(Request $request)
     {
         $selectedPeriod = DssPeriod::resolveSelected($request->integer('period') ?: null)
@@ -41,14 +44,6 @@ class AlternativeController extends Controller
             ->get();
 
         $suggestedCode = $this->generateNextCode($selectedPeriod->id);
-        $ojkReferences = OjkReference::query()->orderBy('brand_name')->get();
-        $existingNames = Alternative::query()
-            ->where('period_id', $selectedPeriod->id)
-            ->pluck('name')
-            ->map(fn (string $n) => mb_strtolower(trim($n)))
-            ->all();
-
-        $criteriaCodeToId = $criteria->pluck('id', 'code')->toArray();
 
         return view('dss.alternatives.form', [
             'selectedPeriod' => $selectedPeriod,
@@ -56,12 +51,12 @@ class AlternativeController extends Controller
             'criteria' => $criteria,
             'suggestedCode' => $suggestedCode,
             'existingScores' => [],
-            'ojkReferences' => $ojkReferences,
-            'existingNames' => $existingNames,
-            'criteriaCodeToId' => $criteriaCodeToId,
         ]);
     }
 
+    /**
+     * Simpan penilaian asuransi manual ke periode terpilih, dengan opsi opt-in simpan ke Master Asuransi.
+     */
     public function store(Request $request): RedirectResponse
     {
         $selectedPeriod = DssPeriod::resolveSelected($request->integer('period_id') ?: null)
@@ -80,6 +75,7 @@ class AlternativeController extends Controller
                 Rule::unique('dss_alternatives', 'code')->where('period_id', $selectedPeriod->id),
             ],
             'name' => ['required', 'string', 'max:150'],
+            'company_name' => ['nullable', 'string', 'max:180'],
             'short_description' => ['nullable', 'string', 'max:1000'],
             'contact_info' => ['nullable', 'string', 'max:150'],
             'ojk_license_number' => ['nullable', 'string', 'max:140'],
@@ -87,13 +83,28 @@ class AlternativeController extends Controller
             'data_source' => ['nullable', 'string', 'max:80'],
             'is_active' => ['nullable', 'boolean'],
             'is_official_partner' => ['nullable', 'boolean'],
+            'sync_to_master' => ['nullable', 'boolean'],
             'scores' => ['required', 'array'],
             'scores.*' => ['required', 'integer', 'min:1', 'max:5'],
         ]);
 
-        DB::transaction(function () use ($validated, $criteria, $request, $selectedPeriod) {
+        $syncedMaster = false;
+
+        DB::transaction(function () use ($validated, $criteria, $request, $selectedPeriod, &$syncedMaster) {
+            $masterId = null;
+
+            if ($request->boolean('sync_to_master')) {
+                $master = $this->upsertMasterFromScores($validated, $criteria, $request, null);
+                $masterId = $master->id;
+                $syncedMaster = true;
+            } else {
+                $existingMaster = OjkReference::whereRaw('LOWER(brand_name) = ?', [mb_strtolower(trim($validated['name']))])->first();
+                $masterId = $existingMaster?->id;
+            }
+
             $alternative = Alternative::create([
                 'period_id' => $selectedPeriod->id,
+                'ojk_reference_id' => $masterId,
                 'code' => strtoupper(trim($validated['code'])),
                 'name' => trim($validated['name']),
                 'short_description' => $validated['short_description'] ?? null,
@@ -121,14 +132,16 @@ class AlternativeController extends Controller
 
         TopsisService::clearPublicPartnersCache();
 
+        $extra = $syncedMaster ? ' dan disimpan ke Master Asuransi sebagai nilai template baru.' : '.';
+
         return redirect()
             ->route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives'])
-            ->with('success', "Alternatif asuransi {$validated['name']} berhasil ditambahkan ke periode {$selectedPeriod->name}.");
+            ->with('success', "Penilaian asuransi {$validated['name']} berhasil ditambahkan ke periode {$selectedPeriod->name}{$extra}");
     }
 
     public function edit(Alternative $alternative)
     {
-        $alternative->load(['evaluations', 'period']);
+        $alternative->load(['evaluations', 'period', 'masterReference']);
         $selectedPeriod = $alternative->period ?? DssPeriod::resolveSelected();
         session(['dss_selected_period_id' => $selectedPeriod->id]);
 
@@ -139,14 +152,6 @@ class AlternativeController extends Controller
             ->get();
 
         $existingScores = $alternative->evaluations->pluck('score', 'criterion_id')->toArray();
-        $ojkReferences = OjkReference::query()->orderBy('brand_name')->get();
-        $existingNames = Alternative::query()
-            ->where('period_id', $selectedPeriod->id)
-            ->where('id', '!=', $alternative->id)
-            ->pluck('name')
-            ->map(fn (string $n) => mb_strtolower(trim($n)))
-            ->all();
-        $criteriaCodeToId = $criteria->pluck('id', 'code')->toArray();
 
         return view('dss.alternatives.form', [
             'selectedPeriod' => $selectedPeriod,
@@ -154,9 +159,6 @@ class AlternativeController extends Controller
             'criteria' => $criteria,
             'suggestedCode' => $alternative->code,
             'existingScores' => $existingScores,
-            'ojkReferences' => $ojkReferences,
-            'existingNames' => $existingNames,
-            'criteriaCodeToId' => $criteriaCodeToId,
         ]);
     }
 
@@ -178,6 +180,7 @@ class AlternativeController extends Controller
                     ->ignore($alternative->id),
             ],
             'name' => ['required', 'string', 'max:150'],
+            'company_name' => ['nullable', 'string', 'max:180'],
             'short_description' => ['nullable', 'string', 'max:1000'],
             'contact_info' => ['nullable', 'string', 'max:150'],
             'ojk_license_number' => ['nullable', 'string', 'max:140'],
@@ -185,12 +188,24 @@ class AlternativeController extends Controller
             'data_source' => ['nullable', 'string', 'max:80'],
             'is_active' => ['nullable', 'boolean'],
             'is_official_partner' => ['nullable', 'boolean'],
+            'sync_to_master' => ['nullable', 'boolean'],
             'scores' => ['required', 'array'],
             'scores.*' => ['required', 'integer', 'min:1', 'max:5'],
         ]);
 
-        DB::transaction(function () use ($validated, $alternative, $criteria, $request) {
+        $syncedMaster = false;
+
+        DB::transaction(function () use ($validated, $alternative, $criteria, $request, &$syncedMaster) {
+            $masterId = $alternative->ojk_reference_id;
+
+            if ($request->boolean('sync_to_master')) {
+                $master = $this->upsertMasterFromScores($validated, $criteria, $request, $alternative->masterReference);
+                $masterId = $master->id;
+                $syncedMaster = true;
+            }
+
             $alternative->update([
+                'ojk_reference_id' => $masterId,
                 'code' => strtoupper(trim($validated['code'])),
                 'name' => trim($validated['name']),
                 'short_description' => $validated['short_description'] ?? null,
@@ -217,9 +232,59 @@ class AlternativeController extends Controller
 
         TopsisService::clearPublicPartnersCache();
 
+        $extra = $syncedMaster ? ' Nilai template di Master Asuransi juga ikut diperbarui.' : '';
+
         return redirect()
             ->route('dss.custom', ['period' => $periodId, 'tab' => 'alternatives'])
-            ->with('success', "Data alternatif {$alternative->name} berhasil diperbarui.");
+            ->with('success', "Penilaian {$alternative->name} berhasil diperbarui.{$extra}");
+    }
+
+    /**
+     * Simpan perubahan skor penilaian secara cepat (bulk matrix save) pada tab Penilaian Asuransi.
+     */
+    public function bulkUpdateScores(Request $request): RedirectResponse
+    {
+        $selectedPeriod = DssPeriod::resolveSelected($request->integer('period_id') ?: null)
+            ?? DssBaselineSeeder::ensureDefaultPeriod();
+
+        $validated = $request->validate([
+            'scores' => ['required', 'array'],
+            'scores.*' => ['array'],
+            'scores.*.*' => ['required', 'integer', 'min:1', 'max:5'],
+        ]);
+
+        $validAltIds = Alternative::where('period_id', $selectedPeriod->id)->pluck('id')->all();
+        $validCritIds = Criterion::where('period_id', $selectedPeriod->id)->pluck('id')->all();
+        $validAltLookup = array_flip($validAltIds);
+        $validCritLookup = array_flip($validCritIds);
+
+        DB::transaction(function () use ($validated, $validAltLookup, $validCritLookup) {
+            foreach ($validated['scores'] as $altId => $critScores) {
+                if (!isset($validAltLookup[(int) $altId])) {
+                    continue;
+                }
+                foreach ($critScores as $critId => $scoreVal) {
+                    if (!isset($validCritLookup[(int) $critId])) {
+                        continue;
+                    }
+                    Evaluation::updateOrCreate(
+                        [
+                            'alternative_id' => (int) $altId,
+                            'criterion_id' => (int) $critId,
+                        ],
+                        [
+                            'score' => max(1, min(5, (int) $scoreVal)),
+                        ]
+                    );
+                }
+            }
+        });
+
+        TopsisService::clearPublicPartnersCache();
+
+        return redirect()
+            ->route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives'])
+            ->with('success', "Seluruh skor penilaian periode {$selectedPeriod->name} berhasil disimpan. Matriks TOPSIS & Ringkasan SPK otomatis diperbarui.");
     }
 
     /**
@@ -319,11 +384,16 @@ class AlternativeController extends Controller
             ->get()
             ->keyBy(fn ($c) => mb_strtolower($c->code));
 
+        $masterMap = OjkReference::query()
+            ->get(['id', 'brand_name'])
+            ->mapWithKeys(fn ($m) => [mb_strtolower(trim($m->brand_name)) => $m->id])
+            ->all();
+
         $createdCount = 0;
         $updatedCount = 0;
         $skippedRows = 0;
 
-        DB::transaction(function () use ($lines, $delimiter, $headers, $criteria, $selectedPeriod, &$createdCount, &$updatedCount, &$skippedRows) {
+        DB::transaction(function () use ($lines, $delimiter, $headers, $criteria, $selectedPeriod, $masterMap, &$createdCount, &$updatedCount, &$skippedRows) {
             $maxSort = (int) (Alternative::where('period_id', $selectedPeriod->id)->max('sort_order') ?? 0);
 
             for ($i = 1; $i < count($lines); $i++) {
@@ -359,9 +429,11 @@ class AlternativeController extends Controller
                 $contact = $row['kontak'] ?? $row['contact_info'] ?? null;
                 $desc = $row['deskripsi'] ?? $row['short_description'] ?? null;
                 $isOfficial = in_array(mb_strtolower($row['mitra_resmi'] ?? '0'), ['1', 'ya', 'yes', 'true'], true);
+                $masterId = $masterMap[mb_strtolower(trim($name))] ?? null;
 
                 if ($existing) {
                     $existing->update([
+                        'ojk_reference_id' => $existing->ojk_reference_id ?: $masterId,
                         'name' => $name,
                         'ojk_license_number' => $license ?: $existing->ojk_license_number,
                         'ojk_verified' => true,
@@ -379,6 +451,7 @@ class AlternativeController extends Controller
                     $maxSort++;
                     $alternative = Alternative::create([
                         'period_id' => $selectedPeriod->id,
+                        'ojk_reference_id' => $masterId,
                         'code' => $code,
                         'name' => $name,
                         'ojk_license_number' => $license ?: 'Terdaftar & Diawasi OJK — Asuransi Umum',
@@ -461,7 +534,7 @@ class AlternativeController extends Controller
 
         return redirect()
             ->route('dss.custom', ['period' => $periodId, 'tab' => 'alternatives'])
-            ->with('success', "Alternatif {$name} berhasil dihapus.");
+            ->with('success', "Alternatif {$name} berhasil dihapus dari periode ini (data induk di Master Asuransi tetap tersimpan).");
     }
 
     /**
@@ -478,6 +551,59 @@ class AlternativeController extends Controller
         return redirect()
             ->route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives'])
             ->with('success', "Racikan periode {$selectedPeriod->name} berhasil dipulihkan ke Data Acuan Final OJK (4 kriteria & 15 alternatif) tanpa mengubah periode lainnya.");
+    }
+
+    /**
+     * Sinkronisasi opt-in nilai & profil ke data induk Master Asuransi.
+     */
+    private function upsertMasterFromScores(array $validated, $criteria, Request $request, ?OjkReference $existingMaster): OjkReference
+    {
+        $brandName = trim($validated['name']);
+        $master = $existingMaster
+            ?? OjkReference::whereRaw('LOWER(brand_name) = ?', [mb_strtolower($brandName)])->first();
+
+        $stdScores = [
+            'C1' => $master?->suggested_c1 ?? 3,
+            'C2' => $master?->suggested_c2 ?? 3,
+            'C3' => $master?->suggested_c3 ?? 3,
+            'C4' => $master?->suggested_c4 ?? 3,
+        ];
+        $extraScores = $master?->extra_scores ?? [];
+
+        foreach ($criteria as $crit) {
+            if (!isset($validated['scores'][$crit->id])) {
+                continue;
+            }
+            $codeUpper = strtoupper($crit->code);
+            $scoreInt = max(1, min(5, (int) $validated['scores'][$crit->id]));
+            if (array_key_exists($codeUpper, $stdScores)) {
+                $stdScores[$codeUpper] = $scoreInt;
+            } else {
+                $extraScores[$codeUpper] = $scoreInt;
+            }
+        }
+
+        $payload = [
+            'brand_name' => $brandName,
+            'company_name' => trim((string) ($validated['company_name'] ?? '')) ?: ($master?->company_name ?: $brandName),
+            'ojk_status' => $validated['ojk_license_number'] ?: ($master?->ojk_status ?: 'Terdaftar & Diawasi OJK — Asuransi Umum'),
+            'ojk_verified' => $request->boolean('ojk_verified', $master?->ojk_verified ?? true),
+            'contact_info' => $validated['contact_info'] ?: $master?->contact_info,
+            'description' => $validated['short_description'] ?: $master?->description,
+            'suggested_c1' => $stdScores['C1'],
+            'suggested_c2' => $stdScores['C2'],
+            'suggested_c3' => $stdScores['C3'],
+            'suggested_c4' => $stdScores['C4'],
+            'extra_scores' => !empty($extraScores) ? $extraScores : null,
+            'source_note' => $master ? $master->source_note : 'Disimpan dari Penilaian Owner',
+        ];
+
+        if ($master) {
+            $master->update($payload);
+            return $master;
+        }
+
+        return OjkReference::create($payload);
     }
 
     private function generateNextCode(int $periodId): string

@@ -20,11 +20,15 @@
                 Kustom Sistem Pendukung Keputusan
             </h1>
             <p class="text-xs sm:text-sm text-on-surface-var mt-1">
-                Seluruh pengaturan <strong>Matriks TOPSIS</strong>, <strong>Simulasi Bobot</strong>, <strong>Kriteria &amp; Bobot</strong>, dan <strong>Mitra Asuransi</strong> terpusat dan tersinkronisasi untuk periode <strong class="text-primary">{{ $selectedPeriod->name }}</strong>.
+                Seluruh pengaturan <strong>Matriks TOPSIS</strong>, <strong>Simulasi Bobot</strong>, <strong>Kriteria &amp; Bobot</strong>, dan <strong>Penilaian Asuransi</strong> terpusat dan tersinkronisasi untuk periode <strong class="text-primary">{{ $selectedPeriod->name }}</strong>.
             </p>
         </div>
 
         <div class="flex flex-wrap gap-2 shrink-0">
+            <a href="{{ route('dss.master.index', ['period' => $selectedPeriod->id]) }}" class="btn-ghost px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px]">domain</span>
+                <span>Master Asuransi</span>
+            </a>
             <a href="{{ route('dss.dashboard', ['period' => $selectedPeriod->id]) }}" class="btn-ghost px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[16px]">analytics</span>
                 <span>Ringkasan &amp; Grafik</span>
@@ -55,8 +59,8 @@
                 'badge' => $criteria->count() . ' Kriteria',
             ],
             'alternatives' => [
-                'label' => 'Mitra Asuransi',
-                'icon' => 'verified_user',
+                'label' => 'Penilaian Asuransi',
+                'icon' => 'fact_check',
                 'badge' => $selectedPeriod->alternatives()->count() . ' Unit',
             ],
         ];

@@ -29,13 +29,13 @@
                 {{ $selectedPeriod->notes ?: 'Evaluasi objektif berbasis referensi OJK & performa layanan purna jual untuk menentukan perusahaan asuransi rekanan terbaik — menyeimbangkan profit komisi kemitraan dan reputasi layanan klaim pelanggan.' }}
             </p>
             <div class="flex flex-wrap gap-2.5">
-                <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'topsis']) }}" class="btn-metallic px-5 py-2.5 text-xs inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[17px]">tune</span>
-                    <span>Kustom Racikan Periode Ini</span>
+                <a href="{{ route('dss.master.index', ['period' => $selectedPeriod->id]) }}" class="btn-metallic px-5 py-2.5 text-xs inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[17px]">domain</span>
+                    <span>Pilih di Master Asuransi</span>
                 </a>
-                <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'simulation']) }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[17px]">science</span>
-                    <span>Simulasi Bobot</span>
+                <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'topsis']) }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[17px]">tune</span>
+                    <span>Kustom Racikan</span>
                 </a>
                 <a href="{{ route('dss.reports.export-csv', ['period' => $selectedPeriod->id]) }}" class="btn-ghost px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[17px]">download</span>
@@ -82,10 +82,15 @@
                 <div class="p-5 sm:p-6 rounded-xl bg-surface-container-mid border border-outline-variant/40 text-center">
                     <span class="material-symbols-outlined text-3xl text-outline mb-2 block">inventory_2</span>
                     <div class="font-display font-bold text-primary mb-1">Racikan Periode Masih Kosong</div>
-                    <p class="text-xs text-on-surface-var mb-4">Tambahkan alternatif asuransi dari Katalog OJK atau input manual pada periode {{ $selectedPeriod->name }}.</p>
-                    <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives']) }}" class="btn-metallic px-5 py-2 text-xs inline-block">
-                        Isi Racikan Asuransi
-                    </a>
+                    <p class="text-xs text-on-surface-var mb-4">Pilih perusahaan asuransi langsung dari Master Asuransi (nilai otomatis terisi) atau tambah penilaian manual.</p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <a href="{{ route('dss.master.index', ['period' => $selectedPeriod->id]) }}" class="btn-metallic px-4 py-2 text-xs inline-block">
+                            Pilih dari Master Asuransi
+                        </a>
+                        <a href="{{ route('dss.custom', ['period' => $selectedPeriod->id, 'tab' => 'alternatives']) }}" class="btn-ghost px-4 py-2 text-xs font-semibold inline-block">
+                            Penilaian Manual
+                        </a>
+                    </div>
                 </div>
             </div>
         @endif

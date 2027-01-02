@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\Es\RuleController as AdminEsRuleController;
 use App\Http\Controllers\Admin\Es\ConsultationController as AdminEsConsultationController;
 use App\Http\Controllers\Dss\DashboardController as DssDashboardController;
 use App\Http\Controllers\Dss\PeriodController as DssPeriodController;
+use App\Http\Controllers\Dss\MasterInsuranceController as DssMasterInsuranceController;
 use App\Http\Controllers\Dss\CriterionController as DssCriterionController;
 use App\Http\Controllers\Dss\AlternativeController as DssAlternativeController;
 use App\Http\Controllers\Dss\ReportController as DssReportController;
@@ -189,6 +190,22 @@ Route::middleware(['auth', 'admin'])->prefix('admin/dss')->name('dss.')->group(f
         Route::delete('/{period}', [DssPeriodController::class, 'destroy'])->name('destroy');
     });
 
+    // Master Asuransi (Bank Data Perusahaan, Import Resmi OJK Excel/CSV & Pilih Cepat ke Periode SPK)
+    Route::prefix('master-asuransi')->name('master.')->group(function () {
+        Route::get('/', [DssMasterInsuranceController::class, 'index'])->name('index');
+        Route::post('/', [DssMasterInsuranceController::class, 'store'])->name('store');
+        Route::get('/template-xlsx', [DssMasterInsuranceController::class, 'downloadTemplateXlsx'])->name('template-xlsx');
+        Route::get('/template-csv', [DssMasterInsuranceController::class, 'downloadTemplateCsv'])->name('template-csv');
+        Route::post('/import-preview', [DssMasterInsuranceController::class, 'previewImport'])->name('import-preview');
+        Route::post('/import-confirm', [DssMasterInsuranceController::class, 'confirmImport'])->name('import-confirm');
+        Route::post('/import-cancel', [DssMasterInsuranceController::class, 'cancelImportPreview'])->name('import-cancel');
+        Route::post('/bulk-attach', [DssMasterInsuranceController::class, 'attachBulk'])->name('bulk-attach');
+        Route::post('/{masterInsurance}/attach', [DssMasterInsuranceController::class, 'attachSingle'])->name('attach');
+        Route::delete('/{masterInsurance}/detach', [DssMasterInsuranceController::class, 'detachFromPeriod'])->name('detach');
+        Route::put('/{masterInsurance}', [DssMasterInsuranceController::class, 'update'])->name('update');
+        Route::delete('/{masterInsurance}', [DssMasterInsuranceController::class, 'destroy'])->name('destroy');
+    });
+
     // Kelola Kriteria & Bobot (terhubung ke Kustom SPK per periode)
     Route::prefix('criteria')->name('criteria.')->group(function () {
         Route::get('/', [DssCriterionController::class, 'index'])->name('index');
@@ -199,11 +216,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin/dss')->name('dss.')->group(f
         Route::delete('/{criterion}', [DssCriterionController::class, 'destroy'])->name('destroy');
     });
 
-    // Kelola Alternatif Mitra Asuransi (terhubung ke Kustom SPK per periode)
+    // Kelola Penilaian & Alternatif Asuransi (terhubung ke Kustom SPK per periode)
     Route::prefix('alternatives')->name('alternatives.')->group(function () {
         Route::get('/', [DssAlternativeController::class, 'index'])->name('index');
         Route::get('/create', [DssAlternativeController::class, 'create'])->name('create');
         Route::post('/', [DssAlternativeController::class, 'store'])->name('store');
+        Route::put('/bulk-scores', [DssAlternativeController::class, 'bulkUpdateScores'])->name('bulk-scores');
         Route::get('/template-csv', [DssAlternativeController::class, 'downloadCsvTemplate'])->name('template-csv');
         Route::post('/import-csv', [DssAlternativeController::class, 'importCsv'])->name('import-csv');
         Route::post('/reset-baseline', [DssAlternativeController::class, 'resetBaseline'])->name('reset-baseline');

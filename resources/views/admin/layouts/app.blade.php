@@ -591,6 +591,12 @@
                     <span class="font-medium text-sm">Ringkasan SPK</span>
                 </a>
 
+                <a href="{{ route('dss.master.index') }}"
+                    class="sidebar-link {{ request()->routeIs('dss.master.*') ? 'active' : 'text-on-surface-var' }}">
+                    <span class="material-symbols-outlined text-[20px]">domain</span>
+                    <span class="font-medium text-sm">Master Asuransi</span>
+                </a>
+
                 <a href="{{ route('dss.custom') }}"
                     class="sidebar-link {{ request()->routeIs('dss.custom', 'dss.topsis', 'dss.simulation', 'dss.criteria.*', 'dss.alternatives.*') ? 'active' : 'text-on-surface-var' }}">
                     <span class="material-symbols-outlined text-[20px] shrink-0">tune</span>

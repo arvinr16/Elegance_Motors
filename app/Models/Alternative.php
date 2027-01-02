@@ -15,6 +15,7 @@ class Alternative extends Model
 
     protected $fillable = [
         'period_id',
+        'ojk_reference_id',
         'code',
         'name',
         'short_description',
@@ -29,6 +30,7 @@ class Alternative extends Model
 
     protected $casts = [
         'period_id' => 'integer',
+        'ojk_reference_id' => 'integer',
         'ojk_verified' => 'boolean',
         'is_active' => 'boolean',
         'is_official_partner' => 'boolean',
@@ -38,6 +40,11 @@ class Alternative extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(DssPeriod::class, 'period_id');
+    }
+
+    public function masterReference(): BelongsTo
+    {
+        return $this->belongsTo(OjkReference::class, 'ojk_reference_id');
     }
 
     public function evaluations(): HasMany

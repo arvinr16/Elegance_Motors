@@ -7,6 +7,7 @@ use App\Models\Criterion;
 use App\Models\DecisionLog;
 use App\Models\DssPeriod;
 use App\Models\Evaluation;
+use App\Models\OjkReference;
 use App\Services\TopsisService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -165,7 +166,13 @@ class DssBaselineSeeder extends Seeder
                 $criteriaMap[$criterion->code] = $criterion->id;
             }
 
+            $masterMap = OjkReference::query()
+                ->get(['id', 'brand_name'])
+                ->mapWithKeys(fn ($m) => [mb_strtolower(trim($m->brand_name)) => $m->id])
+                ->all();
+
             foreach (self::baselineAlternatives() as $index => $alt) {
+                $masterId = $masterMap[mb_strtolower(trim($alt['name']))] ?? null;
                 $alternative = Alternative::updateOrCreate(
                     [
                         'period_id' => $targetPeriod->id,
@@ -173,6 +180,7 @@ class DssBaselineSeeder extends Seeder
                     ],
                     [
                         'period_id' => $targetPeriod->id,
+                        'ojk_reference_id' => $masterId,
                         'name' => $alt['name'],
                         'short_description' => $alt['desc'],
                         'ojk_license_number' => 'Terdaftar & Diawasi OJK (IKNB Asuransi Umum)',

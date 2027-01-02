@@ -76,16 +76,20 @@ class PeriodController extends Controller
         };
 
         $redirectTarget = $validated['redirect_to'] ?? 'custom';
+        if ($validated['recipe_source'] === 'empty') {
+            return redirect()
+                ->route('dss.master.index', ['period' => $period->id])
+                ->with('success', "Periode SPK \"{$period->name}\" berhasil dibuat {$recipeLabel}. Silakan pilih perusahaan dari Master Asuransi untuk langsung dimasukkan ke periode ini.");
+        }
+
         if ($redirectTarget === 'dashboard') {
             return redirect()
                 ->route('dss.dashboard', ['period' => $period->id])
                 ->with('success', "Periode SPK \"{$period->name}\" berhasil dibuat {$recipeLabel}.");
         }
 
-        $defaultTab = $validated['recipe_source'] === 'empty' ? 'alternatives' : 'topsis';
-
         return redirect()
-            ->route('dss.custom', ['period' => $period->id, 'tab' => $defaultTab])
+            ->route('dss.custom', ['period' => $period->id, 'tab' => 'topsis'])
             ->with('success', "Periode SPK \"{$period->name}\" berhasil dibuat {$recipeLabel}. Silakan sesuaikan racikan asuransinya.");
     }
 

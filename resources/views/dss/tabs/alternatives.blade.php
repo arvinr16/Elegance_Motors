@@ -1,59 +1,32 @@
-{{-- TAB 4: MITRA ASURANSI (ALTERNATIF PER PERIODE) --}}
+{{-- TAB 4: PENILAIAN ASURANSI (NILAI DATA PER PERUSAHAAN KHUSUS PERIODE INI) --}}
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
     <div>
-        <h2 class="font-display font-bold text-lg sm:text-xl text-primary">Data Alternatif Mitra Asuransi — {{ $selectedPeriod->name }}</h2>
+        <h2 class="font-display font-bold text-lg sm:text-xl text-primary">Penilaian Asuransi (Nilai Data Kriteria) — {{ $selectedPeriod->name }}</h2>
         <p class="text-xs sm:text-sm text-on-surface-var mt-0.5">
-            Racik daftar perusahaan asuransi khusus periode ini dari <strong class="text-primary">Katalog OJK ({{ $ojkCount }} perusahaan)</strong>, input manual, atau impor CSV.
+            Atur nilai skor (1–5) per kriteria khusus periode ini, tetapkan Mitra Resmi, atau tambah penilaian manual.
+            Untuk memilih perusahaan cepat dengan nilai template otomatis, gunakan halaman <a href="{{ route('dss.master.index', ['period' => $selectedPeriod->id]) }}" class="text-metallic-start font-semibold hover:underline">Master Asuransi</a>.
         </p>
     </div>
-    <div class="flex flex-wrap gap-2.5 shrink-0">
+    <div class="flex flex-wrap gap-2 shrink-0">
+        <a href="{{ route('dss.master.index', ['period' => $selectedPeriod->id]) }}" class="btn-metallic px-4 py-2 text-xs inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">domain</span>
+            <span>Pilih dari Master</span>
+        </a>
+        <a href="{{ route('dss.alternatives.create', ['period' => $selectedPeriod->id]) }}" class="btn-ghost px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px]">add</span>
+            <span>Tambah Manual</span>
+        </a>
         <form action="{{ route('dss.alternatives.reset-baseline') }}" method="POST"
               onsubmit="return confirm('Pulihkan seluruh alternatif & kriteria periode {{ $selectedPeriod->name }} ke 15 Data Acuan Final OJK? Periode lain tidak akan berubah.');">
             @csrf
             <input type="hidden" name="period_id" value="{{ $selectedPeriod->id }}">
-            <button type="submit" class="btn-ghost px-4 py-2 text-xs font-semibold">Reset 15 Data Acuan</button>
+            <button type="submit" class="btn-ghost px-3.5 py-2 text-xs font-semibold">Reset 15 Acuan</button>
         </form>
-        <a href="{{ route('dss.alternatives.create', ['period' => $selectedPeriod->id]) }}" class="btn-metallic px-5 py-2 text-xs inline-flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[17px]">add</span>
-            <span>Tambah / Pilih OJK</span>
-        </a>
     </div>
 </div>
 
-{{-- OJK Hybrid Import CSV Card --}}
-<section class="admin-card p-5 sm:p-6 mb-6">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-        <div>
-            <span class="font-mono text-[10px] uppercase px-2.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 font-bold">
-                Referensi Resmi OJK &bull; Periode {{ $selectedPeriod->name }}
-            </span>
-            <h3 class="font-display text-base sm:text-lg font-bold text-primary mt-1.5">Import Data Alternatif dari CSV (Format OJK / Excel)</h3>
-            <p class="text-xs text-on-surface-var">Mendukung pemisah koma (<code>,</code>) maupun titik koma (<code>;</code>) dari Excel Indonesia.</p>
-        </div>
-        <div class="flex flex-wrap gap-2 shrink-0">
-            <a href="{{ route('dss.alternatives.template-csv') }}" class="btn-ghost px-3.5 py-2 text-xs font-semibold">Download Template CSV</a>
-            <a href="https://www.ojk.go.id/id/kanal/iknb/data-dan-statistik/direktori/asuransi/Default.aspx"
-               target="_blank" rel="noopener noreferrer" class="btn-ghost px-3.5 py-2 text-xs font-semibold">
-                Direktori OJK.go.id &nearr;
-            </a>
-        </div>
-    </div>
-
-    <form action="{{ route('dss.alternatives.import-csv') }}" method="POST" enctype="multipart/form-data"
-          class="flex flex-col sm:flex-row sm:items-end gap-3 p-4 rounded-xl bg-surface-container-mid border border-outline-variant/30">
-        @csrf
-        <input type="hidden" name="period_id" value="{{ $selectedPeriod->id }}">
-        <div class="flex-1">
-            <label for="csv_file" class="admin-label">Pilih File CSV Data Asuransi OJK</label>
-            <input type="file" id="csv_file" name="csv_file" accept=".csv,.txt" required
-                   class="admin-input file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:bg-surface-container-highest file:text-primary file:text-xs">
-        </div>
-        <button type="submit" class="btn-metallic px-5 py-2.5 text-xs shrink-0">Import ke {{ $selectedPeriod->name }}</button>
-    </form>
-</section>
-
 {{-- Search & Filter Bar --}}
-<section class="admin-card p-4 sm:p-5 mb-6">
+<section class="admin-card p-4 sm:p-5 mb-5">
     <form action="{{ route('dss.custom') }}" method="GET" class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <input type="hidden" name="period" value="{{ $selectedPeriod->id }}">
         <input type="hidden" name="tab" value="alternatives">
@@ -74,20 +47,48 @@
                 @endif
             </div>
         </div>
-        <div class="font-mono text-xs text-outline shrink-0">Total: <strong class="text-primary">{{ $alternatives->count() }}</strong> alternatif</div>
+        <div class="font-mono text-xs text-outline shrink-0">Total: <strong class="text-primary">{{ $alternatives->count() }}</strong> perusahaan</div>
     </form>
 </section>
 
-{{-- Tabel Alternatif Periode Terpilih --}}
-<section class="admin-card overflow-hidden">
+{{-- Form Simpan Cepat Nilai Skor Langsung di Tabel --}}
+<form id="bulkScoresForm" action="{{ route('dss.alternatives.bulk-scores') }}" method="POST">
+    @csrf
+    @method('PUT')
+    <input type="hidden" name="period_id" value="{{ $selectedPeriod->id }}">
+</form>
+
+{{-- Tabel Matriks Penilaian Asuransi Periode Terpilih --}}
+<section class="admin-card overflow-hidden mb-6">
+    <div class="p-4 sm:p-5 border-b border-outline-variant/30 bg-surface-container-mid/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h3 class="font-display text-base font-bold text-primary">Matriks Nilai Data Kriteria (Skala 1–5)</h3>
+            <p class="text-xs text-on-surface-var">
+                Ubah skor langsung di kolom kriteria lalu klik <strong>Simpan Semua Nilai</strong>. Perubahan hanya berlaku untuk periode <strong>{{ $selectedPeriod->name }}</strong> (tidak menimpa Master Asuransi).
+            </p>
+        </div>
+        @if ($alternatives->isNotEmpty() && $criteria->isNotEmpty())
+            <button type="submit"
+                    form="bulkScoresForm"
+                    id="saveMatrixScoresBtn"
+                    class="btn-metallic px-4 py-2 text-xs inline-flex items-center gap-1.5 shrink-0">
+                <span class="material-symbols-outlined text-[16px]">save</span>
+                <span>Simpan Semua Nilai</span>
+            </button>
+        @endif
+    </div>
+
     <div class="overflow-x-auto">
-        <table class="admin-table w-full min-w-[860px]">
+        <table class="admin-table w-full min-w-[900px]">
             <thead>
                 <tr>
                     <th>Kode</th>
-                    <th>Perusahaan Asuransi &amp; Legalitas OJK</th>
+                    <th>Perusahaan Asuransi</th>
                     @foreach ($criteria as $crit)
-                        <th class="text-center" title="{{ $crit->name }}">{{ $crit->code }}</th>
+                        <th class="text-center" title="{{ $crit->name }}">
+                            <div>{{ $crit->code }}</div>
+                            <div class="text-[9px] font-normal text-outline normal-case">{{ \Illuminate\Support\Str::limit($crit->name, 16) }}</div>
+                        </th>
                     @endforeach
                     <th class="text-center">Status TOPSIS</th>
                     <th class="text-center">Mitra Resmi</th>
@@ -99,7 +100,7 @@
                     <tr class="{{ $alt->is_active ? '' : 'opacity-60' }}">
                         <td class="font-mono text-xs font-bold text-primary">{{ $alt->code }}</td>
                         <td>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="font-semibold text-primary">{{ $alt->name }}</span>
                                 @if ($alt->ojk_verified)
                                     <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 font-bold">OJK</span>
@@ -107,14 +108,20 @@
                             </div>
                             <div class="text-[11px] text-outline mt-0.5">
                                 Sumber: <strong>{{ $alt->data_source ?: 'Manual Owner' }}</strong>
-                                @if ($alt->ojk_license_number)
-                                    &bull; {{ \Illuminate\Support\Str::limit($alt->ojk_license_number, 55) }}
-                                @endif
                             </div>
                         </td>
                         @foreach ($criteria as $crit)
-                            @php $sc = $alt->scoreForCriterion($crit->id) ?? 0; @endphp
-                            <td class="text-center font-mono text-xs font-bold text-primary">{{ $sc }}</td>
+                            @php $sc = $alt->scoreForCriterion($crit->id) ?? 3; @endphp
+                            <td class="text-center">
+                                <select form="bulkScoresForm"
+                                        name="scores[{{ $alt->id }}][{{ $crit->id }}]"
+                                        aria-label="Skor {{ $crit->code }} untuk {{ $alt->name }}"
+                                        class="score-inline-select admin-input !w-16 !px-2 !py-1.5 text-center font-mono text-xs font-bold mx-auto">
+                                    @for ($v = 5; $v >= 1; $v--)
+                                        <option value="{{ $v }}" {{ $sc === $v ? 'selected' : '' }}>{{ $v }}</option>
+                                    @endfor
+                                </select>
+                            </td>
                         @endforeach
                         <td class="text-center">
                             <form action="{{ route('dss.alternatives.toggle-active', $alt) }}" method="POST" class="inline">
@@ -136,11 +143,11 @@
                         </td>
                         <td class="text-right">
                             <div class="flex justify-end gap-2">
-                                <a href="{{ route('dss.alternatives.edit', $alt) }}" class="btn-edit">Edit</a>
+                                <a href="{{ route('dss.alternatives.edit', $alt) }}" class="btn-edit">Edit Detail</a>
                                 <button type="button"
                                         class="btn-danger"
                                         data-url="{{ route('dss.alternatives.destroy', $alt) }}"
-                                        data-message='Hapus alternatif asuransi "{{ $alt->name }}" dari periode {{ $selectedPeriod->name }}?'
+                                        data-message='Hapus "{{ $alt->name }}" dari penilaian periode {{ $selectedPeriod->name }}? (Data induk di Master Asuransi tetap tersimpan.)'
                                         onclick="confirmDelete(this.dataset.url, this.dataset.message)">
                                     Hapus
                                 </button>
@@ -150,9 +157,9 @@
                 @empty
                     <tr>
                         <td colspan="{{ $criteria->count() + 5 }}" class="text-center py-10 text-outline text-sm">
-                            Belum ada data alternatif asuransi pada periode {{ $selectedPeriod->name }}.
-                            <a href="{{ route('dss.alternatives.create', ['period' => $selectedPeriod->id]) }}" class="text-metallic-start font-semibold hover:underline ml-1">
-                                Tambah dari Katalog OJK &rarr;
+                            Belum ada perusahaan asuransi pada periode {{ $selectedPeriod->name }}.
+                            <a href="{{ route('dss.master.index', ['period' => $selectedPeriod->id]) }}" class="text-metallic-start font-semibold hover:underline ml-1">
+                                Pilih cepat dari Master Asuransi &rarr;
                             </a>
                         </td>
                     </tr>
